@@ -9,6 +9,7 @@ Start here. Triage on the summary lines; open at most 2–3 pages.
 ## Wiki
 
 - [accounts-and-profiles](wiki/accounts-and-profiles.md) — Seller profiles and the upload flow (2026-05-29), and sign-in since 2026-11-03 — owner only (create-owner), no sign-up or email reset, Sign in with Ward linked by subject.
+- [ai-tells](wiki/ai-tells.md) — What an unslop pass would change in Mercatus's UI text and look, researched 2026-12-01 (brief 31, nothing changed). Words, 99 findings in Romanian (74 Change, 7 Owner, 18 Keep), mostly Romanian title case and padding; look, 2 detector hits (both Keep) and 20 judged findings (9 Change, 2 Owner, 9 Keep). The Change rows wait in the todo for the owner's go.
 - [asset](wiki/asset.md) — The Asset entity: a downloadable file on a listing, its columns, file-format and license rules, and how a download is gated.
 - [bundles](wiki/bundles.md) — Event-template bundles: a listing that sells several child listings at one price, and how buying it grants their downloads.
 - [business-rules](wiki/business-rules.md) — The enforced marketplace rules (listing rate limit, expiry, the publish requirement, pricing, the platform fee) and where each is checked.

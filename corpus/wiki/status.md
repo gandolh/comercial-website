@@ -40,6 +40,7 @@ updates 2026-10-23. On 2026-11-03 the owner decided it becomes a deployed demo
 - 27 (done, ready for deploy): the code name my-olx is retired: `@mercatus/app`, `mercatus-backend`, the database file `mercatus.db`, Mercatus in the legal pages and the new-message email, the contact addresses `@mercatus.example` with a line on Contact saying they are examples; `e2e/rename.spec.ts` checks the six legal pages. [Brief 27](../briefs/done/27-retire-the-code-name-my-olx.md).
 - 28 (done, ready for deploy): Termeni section 4 cites OUG 34/2014 art. 9 alin. (1) and art. 16 alin. (1) lit. m) with its three conditions (GEO 141/2021 gone); section 8's SAL item links ANPC's SAL platform and the closed ODR link is gone; `e2e/legal-citations.spec.ts`. Open owner decision: a consent tick at checkout. [Brief 28](../briefs/done/28-the-terms-cite-the-right-consumer-law.md).
 - 30 (done, ready for deploy): the colour mode is kept under `piataro.theme` instead of the bare `theme` that seven apps on the shared domain wrote; the old value carries over once, in the boot script and the store, and the bare key is never written. [Brief 30](../briefs/done/30-the-colour-mode-is-kept-under-its-own-key.md).
+- 31 (research, nothing changed): what an unslop pass would change in the UI text and look, 2026-12-01: 99 word findings (74 Change, 7 Owner, 18 Keep) and 20 look findings (9 Change, 2 Owner, 9 Keep); [ai-tells](ai-tells.md), the Change rows in [the todo](../todos/unslop-the-ui.md), waiting for the owner's go.
 
 ## Owed by the owner
 
