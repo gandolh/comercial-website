@@ -388,3 +388,7 @@ never writing or deleting it; unit tests for the store, the e2e fixture seeds th
 the page staying dark after another app set the bare key to light. brief-board was not updated because it was not
 available in this session. Ready for deploy: `node cli.ts piataro deploy`. See
 [briefs/done/30-the-colour-mode-is-kept-under-its-own-key.md](briefs/done/30-the-colour-mode-is-kept-under-its-own-key.md).
+
+## [2026-12-01] brief | Task 31: Find the AI tells in Mercatus's UI text
+
+Filed from the owner's ask of 2026-12-01 to unslop the UIs, one research brief per project with an interface. It reads the UI text against the unslop skill's patterns, presents the findings in `wiki/ui-text.md`, and puts the proposed changes in a todo for the owner's go. No code changes. See [briefs/todo/31-find-the-ai-tells-in-the-ui-text.md](briefs/todo/31-find-the-ai-tells-in-the-ui-text.md).
