@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ListingImage } from "@app/types/listing";
 
-import { commitImage, deleteImage, putImageToSignedUrl, reorderImages, requestUploadUrl } from "../services/images";
+import { deleteImage, reorderImages, uploadImage } from "../services/images";
 
 const MAX_CONCURRENT_UPLOADS = 3;
 
@@ -10,9 +10,9 @@ export function useListingImagesMutations(listingId: string) {
   const queryClient = useQueryClient();
   const [progressByFile, setProgressByFile] = useState<Record<string, number>>({});
 
-  const commitMutation = useMutation({
-    mutationFn: (payload: { s3_key: string; width?: number; height?: number; bytes?: number }) =>
-      commitImage(listingId, payload),
+  const uploadMutation = useMutation({
+    mutationFn: ({ file, onUploadProgress }: { file: File; onUploadProgress: (progress: number) => void }) =>
+      uploadImage(listingId, file, { onUploadProgress }),
     onSuccess: invalidateListing,
   });
 
@@ -41,16 +41,11 @@ export function useListingImagesMutations(listingId: string) {
 
         const fileKey = `${file.name}-${file.lastModified}`;
 
-        const upload = await requestUploadUrl(listingId, file);
-        await putImageToSignedUrl(upload.upload_url, file, {
+        const image = await uploadMutation.mutateAsync({
+          file,
           onUploadProgress: (progress) => {
             setProgressByFile((prev) => ({ ...prev, [fileKey]: progress }));
           },
-        });
-
-        const image = await commitMutation.mutateAsync({
-          s3_key: upload.s3_key,
-          bytes: file.size,
         });
 
         uploaded.push(image);
@@ -68,7 +63,7 @@ export function useListingImagesMutations(listingId: string) {
     void queryClient.invalidateQueries({ queryKey: ["favorites"] });
   }
 
-  const isUploading = commitMutation.isPending;
+  const isUploading = uploadMutation.isPending;
 
   return {
     uploadFiles,

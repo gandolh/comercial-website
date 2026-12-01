@@ -17,10 +17,6 @@ export interface UploadAssetOptions {
   onUploadProgress?: (progress: number) => void;
 }
 
-export interface PutFileOptions {
-  onUploadProgress?: (progress: number) => void;
-}
-
 export async function uploadAsset(listingId: string, file: File, options?: UploadAssetOptions): Promise<ListingAsset> {
   const form = new FormData();
   form.append("file", file, file.name);
@@ -34,47 +30,6 @@ export async function uploadAsset(listingId: string, file: File, options?: Uploa
   });
 
   return mapAsset(response.data);
-}
-
-const _pendingAssets = new Map<string, ListingAsset>();
-
-/**
- * @deprecated Use uploadAsset() instead.
- */
-export async function requestAssetUploadUrl(
-  listingId: string,
-  file: File,
-  options?: PutFileOptions,
-): Promise<{ upload_url: string; s3_key: string; public_url: string }> {
-  const asset = await uploadAsset(listingId, file, options);
-  const token = `__done__${asset.id}`;
-  _pendingAssets.set(token, asset);
-  return {
-    upload_url: token,
-    s3_key: token,
-    public_url: asset.publicUrl ?? "",
-  };
-}
-
-export async function putAssetToSignedUrl(_uploadUrl: string, _file: File, _options?: PutFileOptions): Promise<void> {
-  // Upload was already performed.
-}
-
-export async function commitAsset(
-  _listingId: string,
-  data: {
-    s3_key: string;
-    original_filename: string;
-    file_size_bytes: number;
-    content_type: string;
-  },
-): Promise<ListingAsset> {
-  const stashed = _pendingAssets.get(data.s3_key);
-  if (stashed) {
-    _pendingAssets.delete(data.s3_key);
-    return stashed;
-  }
-  throw new Error("commitAsset: no pending upload found for key " + data.s3_key);
 }
 
 export async function deleteAsset(listingId: string, assetId: string): Promise<void> {

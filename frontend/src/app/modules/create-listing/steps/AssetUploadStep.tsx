@@ -1,6 +1,6 @@
 import { PAGE_TITLE } from "@core/components/brand";
 import { useState } from "react";
-import { requestAssetUploadUrl, putAssetToSignedUrl, commitAsset, deleteAsset } from "../services/assets";
+import { uploadAsset, deleteAsset } from "../services/assets";
 import type { ListingAsset } from "../services/assets";
 
 interface AssetUploadStepProps {
@@ -39,16 +39,7 @@ export function AssetUploadStep({
 
     try {
       for (const file of files) {
-        const { upload_url, s3_key } = await requestAssetUploadUrl(listingId, file);
-
-        await putAssetToSignedUrl(upload_url, file);
-
-        await commitAsset(listingId, {
-          s3_key,
-          original_filename: file.name,
-          file_size_bytes: file.size,
-          content_type: file.type || "application/octet-stream",
-        });
+        await uploadAsset(listingId, file);
       }
 
       onAssetsChange();
