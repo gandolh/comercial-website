@@ -8,10 +8,6 @@ import { Button, Input } from "@core/components/ui";
 import { tooManyTriesMessage } from "@app/modules/auth/services/too-many-tries";
 import { fetchWardLinkTicket, fetchWardStatus, wardErrorMessage, wardStartUrl } from "@app/modules/auth/services/ward";
 
-/**
- * "Sign in with Ward": link it once here, signed in with the password; after that "Intră cu Ward"
- * on the sign-in page works. Hidden when the API has no Ward configured.
- */
 export function WardSection() {
   const { user } = useAuth();
   const [searchParams] = useSearchParams();

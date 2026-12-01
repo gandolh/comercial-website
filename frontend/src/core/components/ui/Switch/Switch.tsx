@@ -13,16 +13,13 @@ const TONES = {
 } as const;
 
 interface SwitchProps extends Omit<ComponentProps<typeof BaseSwitch.Root>, "className" | "children"> {
-  /** The visible label. Without it, name the switch with `aria-label` or `aria-labelledby`. */
   label?: ReactNode;
-  /** The label before the track, with the two pushed apart. */
   labelFirst?: boolean;
   size?: keyof typeof SIZES;
   tone?: keyof typeof TONES;
   className?: string;
 }
 
-/** An on/off setting that applies at once. With a `label`, the whole row is the click target. */
 export function Switch({ label, labelFirst = false, size = "md", tone = "primary", className, ...props }: SwitchProps) {
   const control = (
     <BaseSwitch.Root

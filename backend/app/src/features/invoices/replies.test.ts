@@ -4,9 +4,6 @@ import { startTestApp } from "../../testing/test-app.js";
 
 type TestApp = Awaited<ReturnType<typeof startTestApp>>;
 
-// GET /invoices/profile answers the stored row itself (selectAll), so it shows what a response schema does
-// to a row: a column the schema doesn't name never leaves the server, and a stored value the schema refuses
-// is a logged 500 with no detail, never the row.
 describe("the replies through their response schemas", () => {
   let t: TestApp;
   afterEach(async () => {

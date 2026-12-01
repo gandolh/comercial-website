@@ -1,34 +1,17 @@
-/**
- * Tests for buildUblXml and validateUblInvoice (e-Factura RO_CIUS hardening).
- *
- * UNVERIFIED (no live ANAF credentials in this environment):
- *   - Actual XSD schema validation against the full CIUS-RO 1.0.1 schema
- *   - Submission to the ANAF e-Factura OAuth2 test/production endpoint
- * These tests verify structural invariants and internal consistency only.
- */
-
 import { describe, it, expect } from "vitest";
 import { buildUblXml, validateUblInvoice } from "./routes.js";
 import { startTestApp } from "../../testing/test-app.js";
 import type { InvoiceResponse } from "./routes.js";
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-/** Minimal balanced-tag XML well-formedness check (no external XML parser). */
 function isWellFormedXml(xml: string): { ok: boolean; reason?: string } {
-  // Must start with XML declaration
   if (!xml.trim().startsWith("<?xml")) {
     return { ok: false, reason: "missing XML declaration" };
   }
 
-  // Check that every opened tag has a corresponding close (simple stack check)
-  // We handle: <tag>, </tag>, <tag/>, and ignore attributes.
-  // This is intentionally simple — not a full XML validator.
   const tagRe = /<\/?([a-zA-Z][a-zA-Z0-9:_.-]*)(?:\s[^>]*)?\/?>/g;
   const stack: string[] = [];
   let match: RegExpExecArray | null;
 
-  // Strip processing instructions and XML declaration before checking
   const body = xml.replace(/<\?[^>]*\?>/g, "").replace(/<!--[\s\S]*?-->/g, "");
 
   while ((match = tagRe.exec(body)) !== null) {
@@ -36,11 +19,9 @@ function isWellFormedXml(xml: string): { ok: boolean; reason?: string } {
     const name = match[1]!;
 
     if (full.endsWith("/>")) {
-      // Self-closing — no stack change
       continue;
     }
     if (full.startsWith("</")) {
-      // Closing tag
       if (stack.length === 0 || stack[stack.length - 1] !== name) {
         return {
           ok: false,
@@ -49,7 +30,6 @@ function isWellFormedXml(xml: string): { ok: boolean; reason?: string } {
       }
       stack.pop();
     } else {
-      // Opening tag
       stack.push(name);
     }
   }
@@ -88,8 +68,6 @@ function makeValidInvoice(overrides: Partial<InvoiceResponse> = {}): InvoiceResp
     ...overrides,
   };
 }
-
-// ─── validateUblInvoice ───────────────────────────────────────────────────────
 
 describe("validateUblInvoice", () => {
   it("returns no errors for a fully valid invoice", () => {
@@ -149,9 +127,6 @@ describe("validateUblInvoice", () => {
 
   it("rejects malformed due_date", () => {
     validateUblInvoice(makeValidInvoice({ due_date: "2026-13-99" }));
-    // Pattern check only — the regex ensures format, not calendar validity
-    // A date like 2026-13-99 still matches \d{4}-\d{2}-\d{2}, so no error expected here.
-    // Let's test a truly malformed one instead:
     const errors2 = validateUblInvoice(makeValidInvoice({ due_date: "not-a-date" }));
     expect(errors2.some((e) => e.field === "due_date")).toBe(true);
   });
@@ -207,7 +182,7 @@ describe("validateUblInvoice", () => {
   });
 
   it("rejects mismatched total (subtotal + vat != total)", () => {
-    const inv = makeValidInvoice({ total: 200.0 }); // should be 119.00
+    const inv = makeValidInvoice({ total: 200.0 });
     const errors = validateUblInvoice(inv);
     expect(errors.some((e) => e.field === "total")).toBe(true);
   });
@@ -233,16 +208,14 @@ describe("validateUblInvoice", () => {
         { description: "Produs A", qty: 2, unit_price: 50.0, vat_rate: 19 },
         { description: "Produs B", qty: 1, unit_price: 100.0, vat_rate: 9 },
       ],
-      subtotal: 200.0, // 2*50 + 1*100
-      vat_amount: 28.0, // 2*50*0.19 + 1*100*0.09 = 19 + 9
+      subtotal: 200.0,
+      vat_amount: 28.0,
       total: 228.0,
     });
     const errors = validateUblInvoice(inv);
     expect(errors).toHaveLength(0);
   });
 });
-
-// ─── buildUblXml ──────────────────────────────────────────────────────────────
 
 describe("buildUblXml", () => {
   it("produces well-formed XML for a valid invoice", () => {
@@ -319,19 +292,14 @@ describe("buildUblXml", () => {
     });
     const xml = buildUblXml(inv);
 
-    // Diacritics must appear in the XML (ă, â, î, ș, ț survive)
     expect(xml).toContain("Văncă");
     expect(xml).toContain("Cumpărătorul");
     expect(xml).toContain("Șabloane grafice");
 
-    // Dangerous XML chars must be escaped
-    expect(xml).toContain("&amp;"); // & escaped
-    expect(xml).toContain("&lt;"); // < escaped
-    expect(xml).toContain("&gt;"); // > escaped
+    expect(xml).toContain("&amp;");
+    expect(xml).toContain("&lt;");
+    expect(xml).toContain("&gt;");
 
-    // Raw unescaped angle brackets from user data must NOT appear inside element content
-    // (only the structural angle brackets of the tags themselves are OK)
-    // After escaping, "Cumpărătorul <Bun>" becomes "Cumpărătorul &lt;Bun&gt;"
     expect(xml).not.toContain("Cumpărătorul <Bun>");
     expect(xml).toContain("Cumpărătorul &lt;Bun&gt;");
 

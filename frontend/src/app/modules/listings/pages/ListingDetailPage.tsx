@@ -26,9 +26,7 @@ import { BundleContents } from "@app/modules/bundles/components/BundleContents";
 interface AssetFileListProps {
   listingId: string;
   assets: ListingAsset[];
-  /** If true, the listing is paid and the user must have an order to download. */
   isPaidListing?: boolean;
-  /** If true, the current user has a paid order for this listing. */
   canDownload?: boolean;
 }
 
@@ -47,7 +45,6 @@ function AssetFileList({ listingId, assets, isPaidListing = false, canDownload =
       navigate("/autentificare");
       return;
     }
-    // For paid listings that the user hasn't purchased, block download
     if (isPaidListing && !canDownload) {
       return;
     }
@@ -163,7 +160,6 @@ export function ListingDetailPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
 
-  // Track whether the authenticated buyer has a paid order for this listing.
   const [hasPaidOrder, setHasPaidOrder] = useState(false);
 
   useEffect(() => {
@@ -199,10 +195,9 @@ export function ListingDetailPage() {
     return data?.priceRon != null && data.priceRon > 0;
   }, [data?.priceRon]);
 
-  // Buyer can download if: listing is free, OR they own it, OR they have a paid order.
   const canDownload = useMemo(() => {
-    if (!isPaidListing) return true; // free listing
-    if (user?.id === data?.seller?.id) return true; // seller owns it
+    if (!isPaidListing) return true;
+    if (user?.id === data?.seller?.id) return true;
     return hasPaidOrder;
   }, [isPaidListing, user?.id, data?.seller?.id, hasPaidOrder]);
 

@@ -2,7 +2,6 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { test, SCREENS, openScreen } from "./fixtures";
 
-// Writes <screen>-<theme>-<width>.png into SHOTS_DIR (kept out of git): SHOTS_DIR=<dir> npx playwright test shots
 const dir = process.env.SHOTS_DIR;
 
 for (const width of [1280, 390]) {

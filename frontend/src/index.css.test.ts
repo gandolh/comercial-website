@@ -2,11 +2,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { THEME_COLORS } from "@core/lib/theme";
 
-// Read as text: the build rewrites the stylesheet (Tailwind drops unused variables), and this checks the source.
 const css = readFileSync(new URL("index.css", import.meta.url), "utf8");
 const indexHtml = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
-/** The value of a colour role in one block of the stylesheet. */
 function role(block: string, name: string): string {
   const match = block.match(new RegExp(`--color-${name}:\\s*(#[0-9a-fA-F]{6})`));
   if (!match?.[1]) throw new Error(`no --color-${name} in the block`);

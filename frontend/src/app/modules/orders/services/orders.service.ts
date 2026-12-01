@@ -21,10 +21,6 @@ export interface CreateOrderResponse {
 }
 
 export const ordersService = {
-  /**
-   * Create an order for a paid listing. Returns the checkout URL to redirect to.
-   * If already_paid is true, no redirect is needed.
-   */
   async createOrder(listingId: string, returnUrl?: string, cancelUrl?: string): Promise<CreateOrderResponse> {
     const res = await axiosInstance.post<CreateOrderResponse>("/orders", {
       listing_id: listingId,
@@ -34,26 +30,16 @@ export const ordersService = {
     return res.data;
   },
 
-  /**
-   * List all orders for the authenticated buyer.
-   */
   async listOrders(): Promise<Order[]> {
     const res = await axiosInstance.get<Order[]>("/orders");
     return res.data;
   },
 
-  /**
-   * Get a single order by ID.
-   */
   async getOrder(orderId: string): Promise<Order> {
     const res = await axiosInstance.get<Order>(`/orders/${orderId}`);
     return res.data;
   },
 
-  /**
-   * DEV/TEST ONLY: mark an order as paid (only works with FakePaymentProvider).
-   * This is available in test mode so the full buy→pay→download flow is testable.
-   */
   async markPaid(orderId: string): Promise<{ message: string; order: Order }> {
     const res = await axiosInstance.post<{ message: string; order: Order }>(`/orders/${orderId}/mark-paid`);
     return res.data;

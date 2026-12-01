@@ -37,12 +37,9 @@ function toISOString(val: string | Date): string {
 
 const favoriteParamsSchema = z.object({ listing_id: z.string() });
 
-// ─── Reply schemas ────────────────────────────────────────────────────────────
-
 const favoriteIdsSchema = z.object({ ids: z.array(z.string()) });
 
 export const favoritesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) => {
-  // POST /favorites/:listing_id — add to favorites
   app.post(
     "/favorites/:listing_id",
     { preHandler: app.authenticate, schema: { params: favoriteParamsSchema, response: { 200: z.object({}) } } },
@@ -50,7 +47,6 @@ export const favoritesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
       const { listing_id } = request.params;
       const userId = requireUserId(request);
 
-      // Insert with ON CONFLICT DO NOTHING
       await ctx.db
         .insertInto("favorites")
         .values({
@@ -64,7 +60,6 @@ export const favoritesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
     },
   );
 
-  // DELETE /favorites/:listing_id — remove from favorites
   app.delete(
     "/favorites/:listing_id",
     { preHandler: app.authenticate, schema: { params: favoriteParamsSchema, response: { 200: z.object({}) } } },
@@ -78,14 +73,12 @@ export const favoritesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
     },
   );
 
-  // GET /me/favorites — list favorited listings as cards
   app.get(
     "/me/favorites",
     { preHandler: app.authenticate, schema: { response: { 200: z.array(listingCardSchema) } } },
     async (request, reply) => {
       const userId = requireUserId(request);
 
-      // Get favorite listing IDs
       const favorites = await ctx.db
         .selectFrom("favorites")
         .select(["listing_id"])
@@ -98,14 +91,12 @@ export const favoritesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
         return reply.send([]);
       }
 
-      // Get the listings
       const listings = await ctx.db
         .selectFrom("listings")
         .select(["id", "title", "price_ron", "category", "active", "expires_at", "created_at", "user_id"])
         .where("id", "in", favoriteListingIds)
         .execute();
 
-      // Get cover images
       const coverImages = await ctx.db
         .selectFrom("listing_images")
         .select(["listing_id", "s3_key"])
@@ -114,7 +105,6 @@ export const favoritesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
 
       const coverMap = new Map(coverImages.map((img) => [img.listing_id, img.s3_key]));
 
-      // Get seller info for each listing
       const sellerIds = [...new Set(listings.map((l) => l.user_id))];
       const sellers = await ctx.db
         .selectFrom("users")
@@ -140,7 +130,6 @@ export const favoritesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
     },
   );
 
-  // GET /me/favorites/ids — list favorite IDs
   app.get(
     "/me/favorites/ids",
     { preHandler: app.authenticate, schema: { response: { 200: favoriteIdsSchema } } },

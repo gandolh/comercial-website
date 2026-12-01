@@ -1,5 +1,3 @@
-// Runs all SQL migrations in backend/migrations against DATABASE_PATH.
-// Usage: npm run migrate  (from backend/ or backend/app/)
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
@@ -7,7 +5,6 @@ import { runMigrations } from "./db/migrator.js";
 import { loadEnvFile, resolveDataPaths } from "./config.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-// src/migrate.ts -> ../../migrations (backend/migrations)
 const migrationsDir = path.resolve(here, "../../migrations");
 
 async function main(): Promise<void> {

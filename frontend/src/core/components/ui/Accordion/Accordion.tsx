@@ -7,12 +7,10 @@ interface AccordionProps extends Omit<
   "className" | "value" | "onValueChange" | "defaultValue"
 > {
   className?: string;
-  /** The values of the open items. With `multiple` off, at most one. */
   value?: string[];
   onValueChange?: (value: string[]) => void;
 }
 
-/** The items under one root open one at a time: pass `value` and `onValueChange` to control it. */
 export function Accordion({ className, onValueChange, ...props }: AccordionProps) {
   return (
     <BaseAccordion.Root

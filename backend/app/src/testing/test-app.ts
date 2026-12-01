@@ -1,5 +1,3 @@
-// Tests only: the real API (buildApp) on a temporary database and data folders, plus helpers
-// to sign a user in. Each call gets its own folder, so tests don't share state.
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -32,7 +30,6 @@ export async function startTestApp(overrides: Partial<Config> = {}, ward: WardCl
   await prepareStorage(config);
   const { app, ctx } = await buildApp(config, { ward });
   await app.ready();
-  /** An Authorization header for `userId`. */
   const bearer = (userId: string) => ({ authorization: `Bearer ${signToken(userId, TEST_JWT_SECRET, 3600)}` });
   return { app, ctx, config, root, bearer };
 }

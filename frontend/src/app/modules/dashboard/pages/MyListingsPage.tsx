@@ -119,7 +119,6 @@ export function MyListingsPage() {
         <></>
       </Tabs>
 
-      {/* Expired-tab banner */}
       {activeTab === "expired" && (data?.listings?.length ?? 0) > 0 && (
         <div
           role="status"
@@ -186,7 +185,6 @@ export function MyListingsPage() {
                       : "border-outline-variant",
                 ].join(" ")}
               >
-                {/* Image */}
                 <div className="h-32 w-full shrink-0 overflow-hidden rounded-xl bg-surface-container-low md:w-48">
                   {listing.coverUrl ? (
                     <img src={listing.coverUrl} alt={listing.title} className="h-full w-full object-cover" />
@@ -197,7 +195,6 @@ export function MyListingsPage() {
                   )}
                 </div>
 
-                {/* Info */}
                 <div className="flex min-w-0 flex-1 flex-col justify-between py-1">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-on-surface-variant">
@@ -220,7 +217,6 @@ export function MyListingsPage() {
                   </div>
                 </div>
 
-                {/* Actions */}
                 <div className="flex flex-row flex-wrap justify-center gap-2 md:flex-col">
                   <Link
                     to={`/anunturi/${listing.id}/editeaza`}
@@ -250,7 +246,6 @@ export function MyListingsPage() {
                     </button>
                   )}
 
-                  {/* RenewButton shown for expired tab or expiring-soon active listings */}
                   {(activeTab === "expired" || isExpiringSoon) && (
                     <RenewButton
                       listingId={listing.id}

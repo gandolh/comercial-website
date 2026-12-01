@@ -1,7 +1,6 @@
 import type { ComponentProps } from "react";
 import { cn } from "@core/lib/cn";
 
-/** A raised white panel on the grey field: the detail page's unit (gallery, price, seller, description). */
 export function Panel({ className, ...props }: ComponentProps<"section">) {
   return (
     <section

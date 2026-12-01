@@ -42,7 +42,6 @@ export function DashboardPage() {
     );
   }
 
-  // Filter listings expiring within 7 days for the ExpiringSection
   const filteredExpiring =
     activeListings?.listings?.filter((l: { expiresAt: string }) => {
       const expiresAt = new Date(l.expiresAt);
@@ -55,7 +54,6 @@ export function DashboardPage() {
 
   return (
     <main className="mx-auto min-h-screen w-full max-w-310 space-y-12 px-4 py-12 pt-8 md:px-6">
-      {/* Header */}
       <header className="space-y-2">
         <h1 className="font-headline text-4xl font-extrabold text-on-surface">
           {t("dashboard.greeting", "Bună")}, {displayName}!
@@ -65,7 +63,6 @@ export function DashboardPage() {
         </p>
       </header>
 
-      {/* Expiring-soon warning banner */}
       {expiringSoonCount > 0 && (
         <div
           role="alert"
@@ -89,7 +86,6 @@ export function DashboardPage() {
         </div>
       )}
 
-      {/* Stats Grid */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
         <StatCard
           title={t("dashboard.stats.activeListings", "Anunțuri active")}
@@ -126,27 +122,21 @@ export function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-        {/* Main Content Area */}
         <div className="space-y-12 lg:col-span-2">
-          {/* Quota */}
           <QuotaCard
             count={stats?.listings.weeklyPostCount || 0}
             limit={stats?.listings.weeklyPostLimit || 5}
             resetsAt={stats?.listings.weekResetsAt || new Date().toISOString()}
           />
 
-          {/* Earnings and the simulated payout */}
           <EarningsSection />
 
-          {/* Expiring Section */}
           <ExpiringSection listings={filteredExpiring} />
         </div>
 
-        {/* Sidebar Area */}
         <div className="space-y-8">
           <RecentConversations />
 
-          {/* Quick Actions */}
           <div className="space-y-4 rounded-2xl bg-nav-band p-6">
             <h3 className="font-bold text-on-nav-band">{t("dashboard.quickActions.title", "Acțiuni rapide")}</h3>
             <div className="grid gap-2">

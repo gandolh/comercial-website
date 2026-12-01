@@ -1,5 +1,3 @@
--- Re-theme the seed listings as digital assets and attach downloadable files.
-
 UPDATE listings SET
     title = 'Pachet 500 Iconițe SVG',
     description = 'Colecție de 500 de pictograme vectoriale SVG, optimizate pentru web și aplicații. Format editabil, scalabil fără pierderi.',

@@ -5,10 +5,8 @@ import { useChangePassword } from "../hooks/useProfile";
 import { Input, Button, toast } from "@core/components/ui";
 import { tooManyTriesMessage } from "@app/modules/auth/services/too-many-tries";
 
-/** The floor the API enforces for a new password (backend `changePasswordSchema`). */
 const MIN_PASSWORD_LENGTH = 12;
 
-/** The message for a failed change: the API answers 403 for a wrong current password, 429 past the try limit and 422 for a bad body. */
 function failureMessage(err: unknown): string {
   const tooMany = tooManyTriesMessage(err);
   if (tooMany) return tooMany;
@@ -19,7 +17,6 @@ function failureMessage(err: unknown): string {
   return "A apărut o eroare la schimbarea parolei. Încearcă din nou.";
 }
 
-/** "Securitate": changes the local password. Every account has one (Ward links to it). */
 export function PasswordSection() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");

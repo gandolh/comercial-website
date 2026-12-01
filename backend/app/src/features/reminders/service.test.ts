@@ -1,24 +1,7 @@
-/**
- * Tests for the expiry-reminder job.
- *
- * Strategy: mock the ListingsRepository and EmailService so we test:
- *  1. Which listings are selected (3-day vs expiry-day variant).
- *  2. That opted-out users (email_notifications = 0) are not emailed
- *     (enforced by the repo query — verified via mock returning empty).
- *  3. That already-sent reminders are not re-sent
- *     (enforced by the repo query — verified via mock returning empty).
- *  4. That after a successful send the correct mark-sent method is called.
- *  5. That a failed send does not throw (job continues for other listings).
- */
-
 import { describe, it, expect, vi } from "vitest";
 import type { ExpiryReminderRow } from "../../db/listings-store.js";
 import type { EmailMessage, EmailService } from "../../lib/email.js";
 import { expiryReminderEmail } from "../../lib/email.js";
-
-// ---------------------------------------------------------------------------
-// Minimal mock helpers
-// ---------------------------------------------------------------------------
 
 function makeEmailService(): { service: EmailService; sentMessages: EmailMessage[] } {
   const sentMessages: EmailMessage[] = [];
@@ -35,17 +18,13 @@ function makeRow(overrides: Partial<ExpiryReminderRow> = {}): ExpiryReminderRow 
     listing_id: "listing-1",
     user_id: "user-1",
     title: "Template Prezentare",
-    expires_at: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(), // in 2 days
+    expires_at: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
     owner_email: "owner@example.com",
     owner_display_name: "Ion Popescu",
     reminder_type: "3zile",
     ...overrides,
   };
 }
-
-// ---------------------------------------------------------------------------
-// Re-implement the core job logic for in-process testing without setInterval.
-// ---------------------------------------------------------------------------
 
 async function simulateJobRun(
   due: ExpiryReminderRow[],
@@ -86,10 +65,6 @@ async function simulateJobRun(
   return { sent, errors };
 }
 
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
-
 describe("expiry-reminders job", () => {
   describe("email sending", () => {
     it("sends a 3-day reminder email and marks it sent", async () => {
@@ -119,7 +94,7 @@ describe("expiry-reminders job", () => {
 
       const row = makeRow({
         reminder_type: "azi",
-        expires_at: new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString(), // in 3 hours
+        expires_at: new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString(),
       });
 
       const { sent, errors } = await simulateJobRun([row], service, mark3day, markExpiry);
@@ -192,15 +167,12 @@ describe("expiry-reminders job", () => {
 
       expect(errors).toEqual(["listing-fail"]);
       expect(sent).toEqual(["listing-ok"]);
-      // mark-sent must NOT be called for the failed listing
       expect(mark3day).toHaveBeenCalledExactlyOnceWith("listing-ok");
     });
   });
 
   describe("opted-out users and duplicate prevention", () => {
     it("does not send to opted-out users (repo returns empty list)", async () => {
-      // The SQL query filters WHERE email_notifications = 1.
-      // When the repo returns an empty list (opted-out user excluded), no email is sent.
       const { service, sentMessages } = makeEmailService();
       const mark3day = vi.fn();
       const markExpiry = vi.fn();
@@ -212,8 +184,6 @@ describe("expiry-reminders job", () => {
     });
 
     it("does not re-send already-sent reminders (repo returns empty list)", async () => {
-      // The SQL query filters WHERE reminder_3day_sent_at IS NULL.
-      // After first send, the column is stamped and the next run finds no rows.
       const { service, sentMessages } = makeEmailService();
       const mark3day = vi.fn();
       const markExpiry = vi.fn();

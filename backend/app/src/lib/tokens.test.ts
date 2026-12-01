@@ -4,7 +4,7 @@ import { signToken, verifyToken, hashPassword, verifyPassword } from "./tokens.j
 describe("JWT Auth", () => {
   const secret = "test-secret-key-do-not-use-in-production";
   const userId = "user-uuid-12345";
-  const expirySeconds = 3600; // 1 hour
+  const expirySeconds = 3600;
 
   describe("signToken / verifyToken", () => {
     it("should sign and verify a token, returning the correct userId", async () => {
@@ -22,7 +22,6 @@ describe("JWT Auth", () => {
       const header = parts[0];
       const payload = parts[1];
 
-      // Tamper with the payload by changing a character
       const tamperedToken = `${header}.${payload?.slice(0, -1)}X.signature`;
 
       expect(() => verifyToken(tamperedToken, secret)).toThrow("Invalid token signature");
@@ -42,7 +41,7 @@ describe("JWT Auth", () => {
     });
 
     it("should throw on expired token", () => {
-      const expiredToken = signToken(userId, secret, -1); // Already expired
+      const expiredToken = signToken(userId, secret, -1);
       expect(() => verifyToken(expiredToken, secret)).toThrow("Token expired");
     });
   });
@@ -125,11 +124,8 @@ describe("JWT Auth", () => {
 
     it("should produce different tokens for the same userId at different times", () => {
       const token1 = signToken(userId, secret, expirySeconds);
-      // Small delay to ensure different 'iat' timestamp
       const token2 = signToken(userId, secret, expirySeconds);
 
-      // Tokens may be different due to different 'iat' timestamps
-      // Both should verify correctly
       expect(verifyToken(token1, secret)).toBe(userId);
       expect(verifyToken(token2, secret)).toBe(userId);
     });

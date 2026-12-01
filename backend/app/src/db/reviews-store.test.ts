@@ -1,25 +1,12 @@
-/**
- * Tests for the reviews feature:
- *   - Verified-purchase gate (no paid order → 403/forbidden)
- *   - One review per buyer (second submit updates, not duplicates)
- *   - Aggregate computation
- *
- * Uses an in-memory SQLite database via better-sqlite3 and Kysely, so no mocks
- * are needed for the repository layer — we test against real SQL.
- */
-
 import { describe, it, expect, beforeEach } from "vitest";
 import Database from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
 import type { Database as AppDatabase } from "./schema.js";
 import { ReviewsRepository } from "./reviews-store.js";
 
-// ─── Minimal in-memory DB setup ───────────────────────────────────────────────
-
 function createTestDb(): Kysely<AppDatabase> {
   const sqlite = new Database(":memory:");
 
-  // Minimal tables needed for reviews tests
   sqlite.exec(`
     CREATE TABLE users (
       id TEXT PRIMARY KEY DEFAULT (lower(hex(randomblob(16)))),
@@ -91,8 +78,6 @@ function createTestDb(): Kysely<AppDatabase> {
   });
 }
 
-// ─── Seed helpers ─────────────────────────────────────────────────────────────
-
 async function seedUser(
   db: Kysely<AppDatabase>,
   overrides: { id?: string; display_name?: string } = {},
@@ -146,8 +131,6 @@ async function seedPaidOrder(
     .execute();
 }
 
-// ─── Tests ────────────────────────────────────────────────────────────────────
-
 describe("ReviewsRepository", () => {
   let db: Kysely<AppDatabase>;
   let repo: ReviewsRepository;
@@ -165,7 +148,6 @@ describe("ReviewsRepository", () => {
 
   describe("verified-purchase gate simulation", () => {
     it("buyer with no paid order has no existing review and cannot review (gate enforced at module level)", async () => {
-      // No order seeded — simulate the gate check (hasPaidOrder returns false)
       const order = await db
         .selectFrom("orders")
         .select("id")
@@ -175,8 +157,6 @@ describe("ReviewsRepository", () => {
         .executeTakeFirst();
 
       expect(order).toBeUndefined();
-      // The module will throw AppError.forbidden() — here we verify the
-      // underlying data state is correct before gating.
     });
 
     it("buyer with a paid order passes the gate check", async () => {
@@ -209,7 +189,6 @@ describe("ReviewsRepository", () => {
       await repo.upsert(listingId, buyerId, 4, "Good");
       await repo.upsert(listingId, buyerId, 2, "Changed my mind");
 
-      // Count reviews in DB — must be exactly 1.
       const allReviews = await repo.listByListing(listingId);
       expect(allReviews).toHaveLength(1);
       expect(allReviews[0]!.rating).toBe(2);
@@ -249,13 +228,11 @@ describe("ReviewsRepository", () => {
 
       const agg = await repo.getAggregate(listingId);
       expect(agg.rating_count).toBe(3);
-      // avg = (5 + 3 + 4) / 3 = 4.0
       expect(agg.rating_avg).toBeCloseTo(4.0, 2);
     });
 
     it("average only updates after an upsert, not duplicates", async () => {
       await repo.upsert(listingId, buyerId, 5, null);
-      // Same buyer updates to 1 — avg should be 1, not (5+1)/2=3
       await repo.upsert(listingId, buyerId, 1, null);
 
       const agg = await repo.getAggregate(listingId);
@@ -307,7 +284,6 @@ describe("ReviewsRepository", () => {
       const reviews = await repo.listByListing(listingId);
       expect(reviews).toHaveLength(2);
 
-      // Both display names should be present.
       const names = reviews.map((r) => r.buyer_display_name);
       expect(names).toContain("Buyer");
       expect(names).toContain("Second Buyer");

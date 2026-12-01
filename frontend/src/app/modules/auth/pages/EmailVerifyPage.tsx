@@ -10,7 +10,7 @@ export function EmailVerifyPage() {
 
   const verifyMutation = useVerifyEmailMutation();
 
-  const verify = verifyMutation.mutate; // stable between renders
+  const verify = verifyMutation.mutate;
   useEffect(() => {
     if (token) {
       verify(token);

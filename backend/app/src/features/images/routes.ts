@@ -25,8 +25,6 @@ const reorderSchema = z.object({
 const listingParamsSchema = z.object({ id: z.string() });
 const imageParamsSchema = z.object({ id: z.string(), image_id: z.string() });
 
-// ─── Reply schemas: output only, separate from the input ones ────────────────
-
 const imageSchema = z.object({
   id: z.string(),
   listing_id: z.string(),
@@ -44,8 +42,6 @@ function toImageResponse(
 }
 
 export const imagesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) => {
-  // POST /listings/:id/images  (multipart upload — replaces the two-step presign+commit flow)
-  // The body is multipart, read by request.file(): no body schema.
   app.post(
     "/listings/:id/images",
     { preHandler: app.authenticate, schema: { params: listingParamsSchema, response: { 200: imageSchema } } },
@@ -111,7 +107,6 @@ export const imagesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
     },
   );
 
-  // PATCH /listings/:id/images/reorder
   app.patch(
     "/listings/:id/images/reorder",
     {
@@ -170,7 +165,6 @@ export const imagesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
     },
   );
 
-  // DELETE /listings/:id/images/:image_id
   app.delete(
     "/listings/:id/images/:image_id",
     { preHandler: app.authenticate, schema: { params: imageParamsSchema, response: { 200: z.object({}) } } },

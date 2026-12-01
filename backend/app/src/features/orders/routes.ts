@@ -1,11 +1,3 @@
-/**
- * Orders module — the buy/pay/download flow for paid listings.
- *
- * Payments are fake (the demo decision of 2026-11-03, corpus decisions.md): `FakePaymentProvider`
- * returns a local return URL, and the buyer's own `POST /orders/:id/mark-paid` marks the order paid.
- * No money moves and there is no payment-provider webhook. The Stripe provider was removed then.
- */
-
 import type { FastifyPluginAsyncZod } from "@fastify/type-provider-zod";
 import { z } from "zod";
 import { AppError } from "../../lib/api-error.js";
@@ -19,8 +11,6 @@ import { requireUserId } from "../../plugins/auth.js";
 
 const psp: PaymentProvider = new FakePaymentProvider();
 
-// ─── Validation schemas ───────────────────────────────────────────────────────
-
 const CreateOrderSchema = z.object({
   listing_id: z.string().min(1),
   return_url: z.url().optional(),
@@ -28,8 +18,6 @@ const CreateOrderSchema = z.object({
 });
 
 const orderParamsSchema = z.object({ id: z.string() });
-
-// ─── Reply schemas: output only, separate from the input one ─────────────────
 
 const orderSchema = z.object({
   id: z.string(),
@@ -51,8 +39,6 @@ const checkoutReplySchema = z.object({
 });
 const markPaidReplySchema = z.object({ message: z.string(), order: orderSchema });
 
-// ─── Response mapper ─────────────────────────────────────────────────────────
-
 function toOrderResponse(row: Selectable<OrdersTable>) {
   return {
     id: row.id,
@@ -69,14 +55,7 @@ function toOrderResponse(row: Selectable<OrdersTable>) {
   };
 }
 
-// ─── Route plugin ────────────────────────────────────────────────────────────
-
 export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) => {
-  /**
-   * POST /orders
-   * Create an order for a paid listing and return a checkout URL.
-   * Free listings are rejected — callers should check price_ron first.
-   */
   app.post(
     "/orders",
     {
@@ -87,7 +66,6 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
       const userId = requireUserId(request);
       const { listing_id: listingId, return_url, cancel_url } = request.body;
 
-      // Resolve listing
       const listing = await ctx.db
         .selectFrom("listings")
         .select(["id", "user_id", "title", "price_ron", "active"])
@@ -102,7 +80,6 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
         throw AppError.validation("Nu poți cumpăra propriul anunț");
       }
 
-      // Idempotency: return existing pending/paid order if one exists
       const existingOrder = await ctx.db
         .selectFrom("orders")
         .selectAll()
@@ -120,17 +97,14 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
         });
       }
 
-      // Build return/cancel URLs (fallback to config base URL)
       const baseUrl = ctx.config.publicBaseUrl ?? "http://localhost:5173";
       const returnUrl = return_url ?? `${baseUrl}/comenzi/confirmare`;
       const cancelUrl = cancel_url ?? `${baseUrl}/anunturi/${listingId}`;
 
-      // Re-use pending order if fresh (< 30 min)
       let orderId: string;
       if (existingOrder && existingOrder.status === "pending") {
         orderId = existingOrder.id;
       } else {
-        // Create a new order row
         const insertResult = await ctx.db
           .insertInto("orders")
           .values({
@@ -149,7 +123,6 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
         orderId = insertResult.id;
       }
 
-      // Initiate checkout with PSP
       let checkoutResult: CheckoutResult;
       try {
         checkoutResult = await psp.createCheckout({
@@ -160,12 +133,10 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
           cancelUrl,
         });
       } catch {
-        // Mark order failed and rethrow
         await ctx.db.updateTable("orders").set({ status: "failed" }).where("id", "=", orderId).execute();
         throw AppError.internal();
       }
 
-      // Store provider_ref
       await ctx.db
         .updateTable("orders")
         .set({ provider_ref: checkoutResult.providerRef })
@@ -182,10 +153,6 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
     },
   );
 
-  /**
-   * GET /orders
-   * List all orders for the authenticated buyer (most recent first).
-   */
   app.get(
     "/orders",
     { preHandler: app.authenticate, schema: { response: { 200: z.array(orderSchema) } } },
@@ -201,10 +168,6 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
     },
   );
 
-  /**
-   * GET /orders/:id
-   * Get a single order by ID (must belong to authenticated user).
-   */
   app.get(
     "/orders/:id",
     { preHandler: app.authenticate, schema: { params: orderParamsSchema, response: { 200: orderSchema } } },
@@ -222,10 +185,6 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
     },
   );
 
-  /**
-   * POST /orders/:id/mark-paid
-   * The fake payment: the buyer marks their own order paid. Protected by JWT (must be the buyer).
-   */
   {
     app.post(
       "/orders/:id/mark-paid",
@@ -254,7 +213,6 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
           .set({
             status: "paid",
             paid_at: new Date().toISOString(),
-            // The ledger: the fee and the seller's net at the moment of payment.
             platform_fee_ron: splitOrderAmount(order.amount_ron).feeRon,
             seller_net_ron: splitOrderAmount(order.amount_ron).netRon,
           })

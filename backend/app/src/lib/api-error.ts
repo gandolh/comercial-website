@@ -1,11 +1,6 @@
-/**
- * AppError — domain error class mirroring the Rust backend's error enum.
- * Each instance carries statusCode and publicMessage for HTTP responses.
- */
 export class AppError extends Error {
   readonly statusCode: number;
   readonly publicMessage: string;
-  /** Seconds the client should wait, answered as a `Retry-After` header (429 only). */
   retryAfterSeconds?: number;
   override readonly cause?: unknown;
 
@@ -48,11 +43,6 @@ export class AppError extends Error {
   }
 }
 
-/**
- * A route's `schemaErrorFormatter` for a route that has always answered one fixed message when its input
- * fails, whichever field it was ("Invalid query parameters"): the error plugin answers it as any AppError,
- * 422 with that message. Routes without one answer the first issue's message.
- */
 export function fixedValidationMessage(message: string): () => AppError {
   return () => AppError.validation(message);
 }

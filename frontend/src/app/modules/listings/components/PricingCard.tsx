@@ -75,7 +75,6 @@ export function PricingCard({
         </h1>
         <FavoriteToggle listingId={listingId} className="size-11 flex-none bg-surface-container-low shadow-none" />
       </div>
-      {/* The price: bronze, 800, lining tabular figures, a smaller RON (brief 25). */}
       <p className="text-3xl leading-9 font-extrabold text-gold-ink tabular-nums">
         {priceRon != null ? (
           <>

@@ -1,14 +1,9 @@
--- Seed data for demo purposes.
--- Password is '12345678' hashed with Argon2id.
-
 INSERT OR IGNORE INTO users (id, email, password_hash, display_name, phone, phone_verified, email_verified)
 VALUES
     ('00000000000000000000000000000001', 'demo@example.com', '$argon2id$v=19$m=19456,t=2,p=1$gZaUUCmO8PXoFiBzyvCJgA$aF1EoN1LsSwC9vSWFhAxdl6ylh8QNL3a61qIBxy5uA8', 'Andrei Popescu', '+40722111222', 1, 1),
     ('00000000000000000000000000000002', 'seller@example.com', '$argon2id$v=19$m=19456,t=2,p=1$gZaUUCmO8PXoFiBzyvCJgA$aF1EoN1LsSwC9vSWFhAxdl6ylh8QNL3a61qIBxy5uA8', 'Maria Ionescu', '+40733444555', 1, 1),
     ('00000000000000000000000000000003', 'jane.doe@example.com', '$argon2id$v=19$m=19456,t=2,p=1$gZaUUCmO8PXoFiBzyvCJgA$aF1EoN1LsSwC9vSWFhAxdl6ylh8QNL3a61qIBxy5uA8', 'Jane Doe', '+40755666777', 1, 1);
 
--- The rows keep the shape they had when this was a migration (before the city and
--- is_negotiable columns were dropped): they go through a temp table with the old columns.
 CREATE TEMP TABLE seed_listings (id, user_id, title, description, price_ron, is_negotiable, category, city, expires_at);
 INSERT INTO seed_listings (id, user_id, title, description, price_ron, is_negotiable, category, city, expires_at)
 VALUES

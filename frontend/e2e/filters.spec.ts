@@ -22,7 +22,6 @@ test("the phone sheet applies its picks together from Aplică filtrele", async (
   const sheet = page.getByRole("dialog", { name: "Filtre" });
   await sheet.getByRole("radiogroup", { name: "Tip Licență" }).getByRole("radio", { name: "Comercială" }).click();
   await sheet.getByRole("radiogroup", { name: "Format Fișier" }).getByRole("radio", { name: "ZIP" }).click();
-  // Nothing is applied until the footer button is pressed.
   await expect(page).not.toHaveURL(/licenta=/);
   if (dir) await page.screenshot({ path: path.join(dir, "category-sheet-light-390.png") });
   await sheet.getByRole("button", { name: "Aplică filtrele" }).click();

@@ -20,7 +20,6 @@ export const ConversationsPage: React.FC = () => {
   return (
     <div className="flex h-[calc(100svh-4rem)] flex-col pt-8">
       <div className="mx-auto flex min-h-0 w-full max-w-310 flex-1 gap-4 px-4 pb-6">
-        {/* Sidebar */}
         <aside
           className={`flex w-full shrink-0 flex-col overflow-hidden rounded-xl bg-surface-container-lowest shadow-ambient md:w-80 ${
             conversationId ? "hidden md:flex" : "flex"
@@ -51,7 +50,6 @@ export const ConversationsPage: React.FC = () => {
           </div>
         </aside>
 
-        {/* Right panel */}
         <main
           className={`flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-surface-container-lowest shadow-ambient ${
             !conversationId ? "hidden md:flex" : "flex"

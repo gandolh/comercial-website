@@ -8,42 +8,21 @@ import type { ListingCard } from "@app/types/listing";
 import { Checkbox, Switch } from "@core/components/ui";
 
 interface BundleManagerSectionProps {
-  /** The listing being edited (the bundle parent). */
   listingId: string;
-  /** Whether the listing is currently marked as a bundle by the server. */
   isBundle: boolean;
-  /** The listing's own price (for the discount helper). */
   priceRon: number | null;
-  /** Called when the user saves; parent should refetch the listing. */
   onSaved?: () => void;
 }
 
-/**
- * BundleManagerSection — lets the listing owner toggle is_bundle and pick
- * child listings. Rendered inside EditListingPage.
- *
- * Reuses:
- *  - useBundleItems / useSetBundleItems  (bundles/hooks/useBundleItems)
- *  - useMyListings                        (dashboard/hooks/useMyListings)
- *  - setBundleItems service               (indirectly via useSetBundleItems)
- *
- * State strategy:
- *  - `localIsBundle` is purely local UI (initialized from prop, driven by toggle).
- *  - `localSelectedIds` is `null` until the user interacts; while null we fall back
- *    to the server-fetched children IDs. This avoids init-from-async-data effects.
- */
 export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }: BundleManagerSectionProps) {
   const { t } = useTranslation();
   const toggleLabelId = useId();
 
   const [localIsBundle, setLocalIsBundle] = useState(isBundle);
-  // null = not yet touched by user; string[] = user has interacted
   const [localSelectedIds, setLocalSelectedIds] = useState<string[] | null>(null);
 
-  // ---- existing children (pre-populate when bundle is on) ----
   const { data: existingChildren, isLoading: childrenLoading } = useBundleItems(listingId, localIsBundle);
 
-  // Effective selection: user-driven list OR server data, whichever is available.
   const effectiveSelectedIds: string[] = useMemo(() => {
     if (localSelectedIds !== null) return localSelectedIds;
     return existingChildren?.map((c) => c.id) ?? [];
@@ -51,7 +30,6 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
 
   const selectedSet = useMemo(() => new Set(effectiveSelectedIds), [effectiveSelectedIds]);
 
-  // ---- owner's own listings for the picker ----
   const { data: myListingsData, isLoading: pickListLoading } = useMyListings({
     active: true,
   });
@@ -61,7 +39,6 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
     return items.filter((l) => l.id !== listingId);
   }, [myListingsData, listingId]);
 
-  // ---- save mutation ----
   const setItems = useSetBundleItems(listingId);
 
   const handleToggleChild = (id: string) => {
@@ -84,7 +61,6 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
     }
   };
 
-  // ---- price comparison helper ----
   const selectedListings = candidateListings.filter((l) => selectedSet.has(l.id));
   const allFreeOrNone =
     selectedListings.length === 0 || selectedListings.every((l) => l.priceRon == null || l.priceRon === 0);
@@ -103,7 +79,6 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
     <section className="space-y-6 rounded-2xl border border-outline-variant bg-surface p-6">
       <h2 className={`${SECTION_TITLE} ${SECTION_RULE}`}>{t("bundles.edit.sectionTitle")}</h2>
 
-      {/* Toggle */}
       <div className="flex items-center justify-between gap-4">
         <div>
           <p id={toggleLabelId} className="font-semibold text-on-surface">
@@ -118,17 +93,14 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
           onCheckedChange={() => {
             setLocalIsBundle((v) => !v);
             if (!localIsBundle) {
-              // Toggling off — clear local selection
               setLocalSelectedIds([]);
             } else {
-              // Toggling on — reset to server state
               setLocalSelectedIds(null);
             }
           }}
         />
       </div>
 
-      {/* Child picker — only shown when bundle is enabled */}
       {localIsBundle && (
         <div className="space-y-4">
           <p className="text-sm font-medium text-on-surface">{t("bundles.edit.childPickerLabel")}</p>
@@ -184,7 +156,6 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
             </ul>
           )}
 
-          {/* Price comparison helper */}
           {showPriceHelper && (
             <div
               className={[
@@ -216,7 +187,6 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
         </div>
       )}
 
-      {/* Save button */}
       <div className="flex justify-end">
         <button
           type="button"

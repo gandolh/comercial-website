@@ -14,7 +14,6 @@ const NUMERALS: readonly (readonly [number, string])[] = [
   [1, "I"],
 ];
 
-/** A whole number from 1 to 3999 in Roman numerals (the footer's year: 2026 is MMXXVI). */
 export function toRoman(n: number): string {
   if (!Number.isInteger(n) || n < 1 || n > 3999)
     throw new RangeError(`toRoman takes a whole number from 1 to 3999, not ${n}`);

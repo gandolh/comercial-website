@@ -1,8 +1,5 @@
 import { test, expect, openScreen, type Theme } from "./fixtures";
 
-// Category and search in the Roman identity (brief 24): Cinzel titles that never truncate, red only for the
-// selected state and the phone's one Filtre fill, the readout's spaced en dash.
-
 const longest = { name: "category-longest", path: "/categorii/documente" };
 const search = { name: "search", path: "/anunturi?q=Pachet" };
 const allListings = { name: "all", path: "/anunturi" };
@@ -29,7 +26,6 @@ for (const width of [390, 360]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(
         0,
       );
-      // The phone's one filled red control is Filtre.
       const filled = await page
         .locator("main button, section button, section a")
         .evaluateAll(
@@ -49,15 +45,16 @@ for (const theme of ["light", "dark"] as Theme[]) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await openScreen(page, { name: "set", path: "/categorii/grafica?format=zip&verificat=1" }, theme);
     const band = page.getByRole("region", { name: "Rezultate" });
-    const filled = await band.locator("*").evaluateAll(
-      // The slider's 4px track is red as a control in use, not a fill.
-      (els, reds) =>
-        els.filter((e) => e.getBoundingClientRect().height >= 10 && reds.includes(getComputedStyle(e).backgroundColor))
-          .length,
-      RED_FILLS,
-    );
+    const filled = await band
+      .locator("*")
+      .evaluateAll(
+        (els, reds) =>
+          els.filter(
+            (e) => e.getBoundingClientRect().height >= 10 && reds.includes(getComputedStyle(e).backgroundColor),
+          ).length,
+        RED_FILLS,
+      );
     expect(filled).toBe(0);
-    // The selected state is an outline and a tint, and the switch that is on is porphyry.
     const chosen = band.getByRole("radio", { name: "ZIP" });
     await expect(chosen).toBeChecked();
     const look = await chosen.evaluate((el) => {
@@ -84,6 +81,5 @@ test("the search results' title is user text when it repeats the query, and Cinz
   expect(await page.locator("h1").evaluate((el) => getComputedStyle(el).fontFamily)).not.toContain("Cinzel");
   await openScreen(page, allListings);
   expect(await page.locator("h1").evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Cinzel");
-  // The count reads as Romanian: no "de" under 20.
   await expect(page.getByText(/^\d+ anunțuri găsite$|^1 anunț găsit$|^\d+ de anunțuri găsite$/)).toBeVisible();
 });

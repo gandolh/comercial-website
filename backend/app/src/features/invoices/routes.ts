@@ -7,13 +7,11 @@ import type { AppContext } from "../../context.js";
 import { requireUserId } from "../../plugins/auth.js";
 import { invoiceProfileSchema, invoiceSchema } from "./schemas.js";
 
-// ─── Types ───────────────────────────────────────────────────────────────────
-
 export interface LineItem {
   description: string;
   qty: number;
   unit_price: number;
-  vat_rate: number; // 0 | 5 | 9 | 19
+  vat_rate: number;
 }
 
 export interface InvoiceResponse {
@@ -41,8 +39,6 @@ export interface InvoiceResponse {
   order_id: number | null;
   created_at: string;
 }
-
-// ─── Validation schemas ───────────────────────────────────────────────────────
 
 const LineItemSchema = z.object({
   description: z.string().min(1),
@@ -86,14 +82,11 @@ const CreateInvoiceSchema = z.object({
   currency: z.string().length(3).optional().default("RON"),
 });
 
-// ─── PDF generator (no external deps — hand-rolled minimal PDF) ───────────────
-
 function escPdf(text: string): string {
   return text.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
 }
 
 function latin2ToWinAnsi(text: string): string {
-  // Map common Romanian diacritics (UTF-8) → WinAnsi code points readable in basic PDF
   return text
     .replace(/ă/g, "\xe3")
     .replace(/Ă/g, "\xc3")
@@ -101,11 +94,11 @@ function latin2ToWinAnsi(text: string): string {
     .replace(/Â/g, "\xc2")
     .replace(/î/g, "\xee")
     .replace(/Î/g, "\xce")
-    .replace(/ș/g, "\x15") // not in WinAnsi — keep as best-effort
+    .replace(/ș/g, "\x15")
     .replace(/Ș/g, "\x14")
     .replace(/ț/g, "\x16")
     .replace(/Ț/g, "\x17")
-    .replace(/ş/g, "\xba") // cedilla variant
+    .replace(/ş/g, "\xba")
     .replace(/Ş/g, "\xaa")
     .replace(/ţ/g, "\xfe")
     .replace(/Ţ/g, "\xde");
@@ -121,7 +114,7 @@ function pdfText(x: number, y: number, text: string, size = 10): string {
 
 function buildPdf(inv: InvoiceResponse): Buffer {
   const items = inv.line_items;
-  const pageHeight = 842; // A4 in points
+  const pageHeight = 842;
   const margin = 50;
   let currentY = pageHeight - margin;
   const lineH = 16;
@@ -138,7 +131,6 @@ function buildPdf(inv: InvoiceResponse): Buffer {
   }
   currentY -= lineH * 2;
 
-  // Seller
   lines.push(pdfText(margin, currentY, "FURNIZOR", 11));
   currentY -= lineH;
   lines.push(pdfText(margin, currentY, `Denumire: ${inv.seller_name}`, 10));
@@ -164,7 +156,6 @@ function buildPdf(inv: InvoiceResponse): Buffer {
   }
   currentY -= lineH;
 
-  // Buyer
   lines.push(pdfText(margin, currentY, "CLIENT", 11));
   currentY -= lineH;
   lines.push(pdfText(margin, currentY, `Denumire: ${inv.buyer_name}`, 10));
@@ -179,7 +170,6 @@ function buildPdf(inv: InvoiceResponse): Buffer {
   }
   currentY -= lineH;
 
-  // Table header
   const c1 = margin;
   const c2 = 280;
   const c3 = 360;
@@ -193,7 +183,6 @@ function buildPdf(inv: InvoiceResponse): Buffer {
   lines.push(pdfText(c5, currentY, "Valoare", 10));
   currentY -= lineH;
 
-  // Separator line placeholder (we embed as text dashes)
   lines.push(pdfText(c1, currentY, "------------------------------------------------------------------------", 8));
   currentY -= lineH;
 
@@ -227,24 +216,18 @@ function buildPdf(inv: InvoiceResponse): Buffer {
   const streamBytes = Buffer.from(streamContent, "binary");
   const streamLen = streamBytes.length;
 
-  // Build PDF objects
   const objs: string[] = [];
 
-  // Obj 1: Catalog
   objs.push("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
 
-  // Obj 2: Pages
   objs.push("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
 
-  // Obj 3: Page
   objs.push(
     "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842]\n   /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n",
   );
 
-  // Obj 4: Content stream
   objs.push(`4 0 obj\n<< /Length ${streamLen} >>\nstream\n${streamContent}endstream\nendobj\n`);
 
-  // Obj 5: Font (standard Helvetica — no embedding needed)
   objs.push("5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n");
 
   const header = "%PDF-1.4\n";
@@ -273,49 +256,19 @@ function buildPdf(inv: InvoiceResponse): Buffer {
   return Buffer.concat(parts);
 }
 
-// ─── UBL 2.1 XML (e-Factura RO_CIUS) ─────────────────────────────────────────
-
 function xmlEsc(s: string | null | undefined): string {
   if (!s) return "";
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
-
-// ─── e-Factura structural validator (offline, no ANAF SDK) ───────────────────
-//
-// NOTE: This validator checks structural invariants we can verify WITHOUT the
-// ANAF e-Factura service. It does NOT substitute for submission to the ANAF
-// OAuth2 sandbox (https://api.anaf.ro/test/FCTEL/rest/upload). The following
-// paths remain UNVERIFIED until live credentials are available:
-//   - ANAF OAuth token acquisition and upload endpoint
-//   - XSD schema validation (CIUS-RO 1.0.1 full schema)
-//   - ANAF signature requirements
-// To verify: obtain ANAF test credentials, use the ANAF e-Factura OAuth2 test
-// sandbox, and submit a generated XML to confirm acceptance.
 
 export interface UblValidationError {
   field: string;
   message: string;
 }
 
-/**
- * Validate the logical structure of an invoice before generating UBL XML.
- *
- * Returns an array of errors; an empty array means the invoice is structurally
- * valid for RO_CIUS e-Factura generation. Checks performed:
- *   - Required string fields are non-empty (seller_name, buyer_name, currency)
- *   - currency must be "RON" (Romanian e-Factura requirement)
- *   - issue_date matches ISO date format YYYY-MM-DD
- *   - due_date (if present) matches ISO date format
- *   - At least one InvoiceLine present
- *   - Each line has positive qty, non-negative unit_price, valid vat_rate
- *   - Monetary totals are internally consistent: sum(line extensions) == subtotal,
- *     sum(vat per line) == vat_amount, subtotal + vat_amount == total (±0.02 rounding)
- *   - CUI format sanity when present: digits only, optionally prefixed "RO"
- */
 export function validateUblInvoice(inv: InvoiceResponse): UblValidationError[] {
   const errors: UblValidationError[] = [];
 
-  // ── Required string fields ─────────────────────────────────────────────────
   if (!inv.seller_name || inv.seller_name.trim() === "") {
     errors.push({ field: "seller_name", message: "Denumire furnizor este obligatorie" });
   }
@@ -326,7 +279,6 @@ export function validateUblInvoice(inv: InvoiceResponse): UblValidationError[] {
     errors.push({ field: "currency", message: "Codul monedei este obligatoriu" });
   }
 
-  // ── Currency must be RON for RO_CIUS ───────────────────────────────────────
   if (inv.currency && inv.currency.trim().toUpperCase() !== "RON") {
     errors.push({
       field: "currency",
@@ -334,7 +286,6 @@ export function validateUblInvoice(inv: InvoiceResponse): UblValidationError[] {
     });
   }
 
-  // ── issue_date must be ISO YYYY-MM-DD ─────────────────────────────────────
   const isoDateRe = /^\d{4}-\d{2}-\d{2}$/;
   if (!inv.issue_date || !isoDateRe.test(inv.issue_date)) {
     errors.push({ field: "issue_date", message: "Data emiterii trebuie să fie în format YYYY-MM-DD" });
@@ -343,14 +294,11 @@ export function validateUblInvoice(inv: InvoiceResponse): UblValidationError[] {
     errors.push({ field: "due_date", message: "Data scadenței trebuie să fie în format YYYY-MM-DD" });
   }
 
-  // ── At least one InvoiceLine ───────────────────────────────────────────────
   if (!inv.line_items || inv.line_items.length === 0) {
     errors.push({ field: "line_items", message: "Factura trebuie să conțină cel puțin o linie" });
-    // No point checking per-line or totals if there are no lines
     return errors;
   }
 
-  // ── Per-line validation ───────────────────────────────────────────────────
   const validVatRates = new Set([0, 5, 9, 19]);
   for (let i = 0; i < inv.line_items.length; i++) {
     const item = inv.line_items[i];
@@ -375,7 +323,6 @@ export function validateUblInvoice(inv: InvoiceResponse): UblValidationError[] {
     }
   }
 
-  // ── CUI format sanity (digits only, optionally "RO" prefix, 2–10 digits) ──
   function isValidCui(cui: string): boolean {
     const normalized = cui.toUpperCase().startsWith("RO") ? cui.slice(2) : cui;
     return /^\d{2,10}$/.test(normalized);
@@ -387,7 +334,6 @@ export function validateUblInvoice(inv: InvoiceResponse): UblValidationError[] {
     errors.push({ field: "buyer_cui", message: `CUI client invalid: ${inv.buyer_cui}` });
   }
 
-  // ── Monetary totals consistency (allow ±0.02 for floating-point rounding) ─
   const ROUNDING_TOLERANCE = 0.02;
   let computedSubtotal = 0;
   let computedVat = 0;
@@ -551,8 +497,6 @@ ${linesXml}
 </Invoice>`;
 }
 
-// ─── Totals calculator ────────────────────────────────────────────────────────
-
 function calculateTotals(items: LineItem[]): {
   subtotal: number;
   vat_amount: number;
@@ -572,8 +516,6 @@ function calculateTotals(items: LineItem[]): {
     total: Math.round(total * 100) / 100,
   };
 }
-
-// ─── Row mapper ───────────────────────────────────────────────────────────────
 
 function toInvoiceResponse(row: Selectable<InvoicesTable>): InvoiceResponse {
   return {
@@ -603,15 +545,9 @@ function toInvoiceResponse(row: Selectable<InvoicesTable>): InvoiceResponse {
   };
 }
 
-// ─── Route registrar ─────────────────────────────────────────────────────────
-
 const idParamsSchema = z.object({ id: z.string() });
 
 export const invoicesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) => {
-  /**
-   * GET /invoices/profile
-   * Return the authenticated user's invoice issuer profile.
-   */
   app.get(
     "/invoices/profile",
     { preHandler: app.authenticate, schema: { response: { 200: invoiceProfileSchema.nullable() } } },
@@ -626,10 +562,6 @@ export const invoicesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
     },
   );
 
-  /**
-   * PUT /invoices/profile
-   * Upsert the authenticated user's invoice issuer profile.
-   */
   app.put(
     "/invoices/profile",
     {
@@ -682,15 +614,11 @@ export const invoicesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
         .selectFrom("user_invoice_profiles")
         .selectAll()
         .where("user_id", "=", userId)
-        .executeTakeFirstOrThrow(); // written just above
+        .executeTakeFirstOrThrow();
       return reply.send(profile);
     },
   );
 
-  /**
-   * GET /invoices
-   * List invoices for the authenticated user (most recent first).
-   */
   app.get(
     "/invoices",
     { preHandler: app.authenticate, schema: { response: { 200: z.array(invoiceSchema) } } },
@@ -706,10 +634,6 @@ export const invoicesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
     },
   );
 
-  /**
-   * POST /invoices
-   * Create a new invoice record.
-   */
   app.post(
     "/invoices",
     { preHandler: app.authenticate, schema: { body: CreateInvoiceSchema, response: { 201: invoiceSchema } } },
@@ -717,7 +641,6 @@ export const invoicesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
       const userId = requireUserId(request);
       const body = request.body;
 
-      // Auto-increment number per user+series
       const maxRow = await ctx.db
         .selectFrom("invoices")
         .select(ctx.db.fn.max("number").as("max_number"))
@@ -769,10 +692,6 @@ export const invoicesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
     },
   );
 
-  /**
-   * GET /invoices/:id
-   * Get a single invoice by ID.
-   */
   app.get(
     "/invoices/:id",
     { preHandler: app.authenticate, schema: { params: idParamsSchema, response: { 200: invoiceSchema } } },
@@ -790,11 +709,6 @@ export const invoicesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
     },
   );
 
-  /**
-   * GET /invoices/:id/pdf
-   * Download the invoice as a PDF file.
-   */
-  // A file download: its inputs only, no response schema.
   app.get(
     "/invoices/:id/pdf",
     { preHandler: app.authenticate, schema: { params: idParamsSchema } },
@@ -820,11 +734,6 @@ export const invoicesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
     },
   );
 
-  /**
-   * GET /invoices/:id/xml
-   * Download the invoice as a UBL 2.1 XML (e-Factura RO_CIUS).
-   */
-  // A file download: its inputs only, no response schema.
   app.get(
     "/invoices/:id/xml",
     { preHandler: app.authenticate, schema: { params: idParamsSchema } },
@@ -841,7 +750,6 @@ export const invoicesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
 
       const inv = toInvoiceResponse(row);
 
-      // Fail loudly if the invoice cannot produce structurally valid e-Factura XML
       const validationErrors = validateUblInvoice(inv);
       if (validationErrors.length > 0) {
         const details = validationErrors.map((e) => `${e.field}: ${e.message}`).join("; ");

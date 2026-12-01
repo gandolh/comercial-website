@@ -1,11 +1,6 @@
 import { useId } from "react";
 import { cn } from "@core/lib/cn";
 
-/**
- * The Greek-key band (brief 22): 12px of meander in a 14px strip. Two places only: under the bar, on the bar's colour
- * with a gold rule over it, and over the footer, in gold on the ground with a gold rule under it. Never inside content.
- * Ornament: hidden from assistive technology, never focusable, no hit area.
- */
 export function Frieze({ place, className }: { place: "bar" | "footer"; className?: string }) {
   const pattern = `meander-${useId().replace(/:/g, "")}`;
   return (

@@ -4,7 +4,6 @@ import { test, expect, SCREENS, openScreen } from "./fixtures";
 const settings = SCREENS.find((screen) => screen.name === "settings") ?? SCREENS[0];
 const signin = SCREENS.find((screen) => screen.name === "signin") ?? SCREENS[0];
 
-/** A 429 from the API, with the headers a cross-origin page needs to read Retry-After. */
 const tooMany = (retryAfter?: string) => (route: Route) =>
   route.fulfill({
     status: 429,
@@ -17,7 +16,6 @@ const tooMany = (retryAfter?: string) => (route: Route) =>
     body: JSON.stringify({ error: "rate limit exceeded" }),
   });
 
-/** Wrong password tries are limited (brief 20): the three password checks show the wait in minutes. API stubbed to 429. */
 test.describe("too many wrong password tries", () => {
   test("the sign-in page says to wait 5 minutes", async ({ page }) => {
     await page.route("**/auth/login", tooMany("300"));

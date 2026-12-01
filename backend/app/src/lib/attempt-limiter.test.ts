@@ -9,7 +9,6 @@ function setup() {
   return { limiter, advance: (ms: number) => (t += ms) };
 }
 
-/** One counted wrong try. */
 function fail(limiter: AttemptLimiter, address: string, accountId?: string): void {
   const attempt = limiter.begin(address, accountId);
   if (typeof attempt === "number") throw new Error("limiter refused a try the test expected to count");
@@ -61,7 +60,6 @@ describe("AttemptLimiter", () => {
 
   it("caps an account across addresses at 20 an hour", () => {
     const { limiter, advance } = setup();
-    // two tries each from ten addresses: none is over its own budget
     for (let i = 0; i < 10; i++) {
       fail(limiter, `addr${i}`, "u1");
       fail(limiter, `addr${i}`, "u1");
@@ -79,7 +77,6 @@ describe("AttemptLimiter", () => {
     advance(10 * MIN);
     expect(limiter.retryAfter("a", "u1")).toBe(5 * 60);
     for (let i = 0; i < 10; i++) fail(limiter, "b", "u1");
-    // the account is full now: its oldest try was 10 minutes ago, so 50 minutes remain
     expect(limiter.retryAfter("c", "u1")).toBe(50 * 60);
   });
 
@@ -87,10 +84,8 @@ describe("AttemptLimiter", () => {
     const { limiter } = setup();
     for (let i = 0; i < 9; i++) fail(limiter, "a", "u1");
     begin(limiter, "a", "u1").succeed();
-    // the address starts again, so it takes nine more; the account holds 9 wrong tries (not 10)
     for (let i = 0; i < 9; i++) fail(limiter, "a", "u1");
     expect(limiter.retryAfter("a", "u1")).toBe(0);
-    // 18 on the account: two more fill it
     fail(limiter, "b", "u1");
     expect(limiter.retryAfter("c", "u1")).toBe(0);
     fail(limiter, "b", "u1");
@@ -99,10 +94,8 @@ describe("AttemptLimiter", () => {
 
   it("counts a try when it begins, before it is settled", () => {
     const { limiter } = setup();
-    // ten tries begun and not yet settled: the 11th is refused
     for (let i = 0; i < 10; i++) begin(limiter, "a", `u${i}`);
     expect(limiter.begin("a", "fresh")).toBe(15 * 60);
-    // the account's budget fills the same way, across addresses
     for (let i = 0; i < 20; i++) begin(limiter, `x${i}`, "u99");
     expect(limiter.begin("y", "u99")).toBe(60 * 60);
   });
@@ -138,7 +131,6 @@ describe("AttemptLimiter", () => {
     fail(limiter, "a", "u1");
     advance(2 * 60 * MIN);
     fail(limiter, "b");
-    // the sweep dropped them: the maps hold only what is still in a window
     const maps = limiter as unknown as { byAddress: Map<string, number[]>; byAccount: Map<string, number[]> };
     expect([...maps.byAddress.keys()]).toEqual(["b"]);
     expect(maps.byAccount.size).toBe(0);

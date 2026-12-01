@@ -1,9 +1,6 @@
 import type { CDPSession } from "@playwright/test";
 import { test, expect, SCREENS, IDS, openScreen } from "./fixtures";
 
-// The Roman identity's faces and figures (brief 21). Chromium reports which fonts drew a node's text
-// (CSS.getPlatformFontsForNode), so "no fallback glyphs" is a list of exactly one family.
-
 const screen = (name: string) => {
   const found = SCREENS.find((s) => s.name === name);
   if (!found) throw new Error(`no screen ${name}`);
@@ -24,7 +21,6 @@ test("ă â î ș ț render in Alegreya Sans and in Cinzel, with no fallback gly
     if (request.resourceType() === "font") fontFiles.push(request.url());
   });
   await openScreen(page, screen("home"));
-  // A probe in each face, holding all five letters in both cases (Cinzel draws lower case as small capitals).
   await page.evaluate(() => {
     for (const [id, family] of [
       ["probe-body", "var(--font-body)"],
@@ -42,7 +38,6 @@ test("ă â î ș ț render in Alegreya Sans and in Cinzel, with no fallback gly
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("DOM.enable");
   await cdp.send("CSS.enable");
-  // One face per node (Chromium names the face itself, such as "Cinzel SemiBold").
   const only = async (selector: string, family: RegExp) => {
     const fonts = await fontsFor(cdp, selector);
     expect(fonts, selector).toHaveLength(1);
@@ -50,13 +45,10 @@ test("ă â î ș ț render in Alegreya Sans and in Cinzel, with no fallback gly
   };
   await only("#probe-body", /^Alegreya Sans/);
   await only("#probe-cap", /^Cinzel/);
-  // The page's own text: the hero title (a fixed title, in Cinzel since brief 23) with ă â î, a category label with ș
-  // and a listing title, in Alegreya Sans.
   await only("h1", /^Cinzel/);
   await only('section[aria-labelledby="popular-categories"] li:nth-child(2) a', /^Alegreya Sans/);
   await only("main h3", /^Alegreya Sans/);
 
-  // Self-hosted, each file once (the icon font keeps its Google Fonts link).
   const own = fontFiles.filter((url) => !url.includes("fonts.gstatic.com"));
   expect(own.length).toBeGreaterThan(0);
   for (const url of own) expect(new URL(url).origin).toBe(new URL(page.url()).origin);
@@ -76,7 +68,6 @@ test("prices, counts and IDs use lining figures; titles are not in Cinzel", asyn
   const id = page.getByText(/ID: /).first();
   await expect(id).toBeVisible();
   expect(await id.evaluate((el) => getComputedStyle(el).fontVariantNumeric)).toBe("lining-nums tabular-nums");
-  // --font-headline is Alegreya Sans, so a listing title (user content) never takes Cinzel.
   const title = page.locator("h1").first();
   expect(await title.evaluate((el) => getComputedStyle(el).fontFamily)).not.toContain("Cinzel");
   expect(

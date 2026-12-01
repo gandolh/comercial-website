@@ -1,9 +1,3 @@
-/**
- * `npm run seed:dev`: the demo accounts, listings and assets for local development, from
- * `backend/seed/dev/*.sql` in name order. Development only: the accounts share the known password
- * `12345678`, so it refuses to run outside development (`loadDevSeedConfig`). Applies the migrations first,
- * so it works on a fresh database; the SQL uses INSERT OR IGNORE, so a rerun is harmless.
- */
 import Database from "better-sqlite3";
 import { readdirSync, readFileSync } from "node:fs";
 import { mkdir } from "node:fs/promises";

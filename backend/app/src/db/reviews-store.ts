@@ -65,9 +65,6 @@ export class ReviewsRepository {
       .executeTakeFirstOrThrow();
   }
 
-  /**
-   * List all reviews for a listing, newest first, with buyer display_name joined.
-   */
   async listByListing(listingId: string): Promise<ReviewWithBuyerRow[]> {
     const rows = await this.db
       .selectFrom("reviews")
@@ -89,9 +86,6 @@ export class ReviewsRepository {
     return rows;
   }
 
-  /**
-   * Compute the average rating and count for a listing.
-   */
   async getAggregate(listingId: string): Promise<ReviewAggregate> {
     const result = await this.db
       .selectFrom("reviews")
@@ -105,9 +99,6 @@ export class ReviewsRepository {
     };
   }
 
-  /**
-   * Get a buyer's existing review for a listing (or undefined if none).
-   */
   async getByBuyerAndListing(buyerUserId: string, listingId: string): Promise<ReviewRow | undefined> {
     return await this.db
       .selectFrom("reviews")
@@ -117,9 +108,6 @@ export class ReviewsRepository {
       .executeTakeFirst();
   }
 
-  /**
-   * Delete a buyer's review for a listing.
-   */
   async deleteByBuyerAndListing(buyerUserId: string, listingId: string): Promise<void> {
     await this.db
       .deleteFrom("reviews")

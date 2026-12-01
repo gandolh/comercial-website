@@ -9,11 +9,6 @@ const VARIANTS: Record<string, { icon: string; classes: string }> = {
   warning: { icon: "warning", classes: "bg-secondary-container text-on-secondary-container" },
 };
 
-/**
- * Mounts the toast list once, near the root. The viewport is a live region that exists before the first toast,
- * so a screen reader announces it when it arrives. One toast is shown at a time. It sits below the navbar, so a
- * toast that stays (an error) never covers the navbar's controls.
- */
 export function Toaster() {
   return (
     <Toast.Provider toastManager={toastManager} limit={1}>

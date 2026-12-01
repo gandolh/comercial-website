@@ -10,7 +10,6 @@ interface SliderProps {
   onChange: (value: [number, number]) => void;
   formatValue?: (value: number) => string;
   debounceMs?: number;
-  /** The label, the range and the figures on one line (the filter band). */
   inline?: boolean;
 }
 
@@ -28,7 +27,6 @@ export function Slider({
   const [local, setLocal] = useState<[number, number]>(value);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Sync when parent resets value externally: adjust during render, not in an effect.
   const [seen, setSeen] = useState(value);
   if (seen[0] !== value[0] || seen[1] !== value[1]) {
     setSeen(value);

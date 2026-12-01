@@ -39,7 +39,6 @@ describe("seed:samples", () => {
     expect(existsSync(path.join(t.config.uploadsDir, "samples", "icons.png"))).toBe(true);
     const zip = path.join(t.config.assetsDir, "samples", "sample-icons", "iconite-svg.zip");
     expect(statSync(zip).size).toBeGreaterThan(60_000);
-    // The files for sale are not under the public folder.
     expect(existsSync(path.join(t.config.uploadsDir, "samples", "sample-icons"))).toBe(false);
   });
 

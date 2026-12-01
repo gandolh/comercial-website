@@ -1,11 +1,7 @@
 import { test, expect, openScreen, type Theme } from "./fixtures";
 
-// Home as an inscription (brief 23): the first screens stay brief 14's, the ornament gives way, and Caută is the
-// page's one filled red button.
-
 const home = { name: "home", path: "/" };
 
-/** The filled action's two reds: action-fill in light and in dark. */
 const RED_FILLS = ["rgb(154, 38, 23)", "rgb(194, 74, 54)"];
 
 for (const theme of ["light", "dark"] as Theme[]) {
@@ -30,7 +26,6 @@ for (const theme of ["light", "dark"] as Theme[]) {
       .locator('section[aria-labelledby="popular-categories"] ul > li')
       .evaluateAll((els, limit) => els.filter((e) => e.getBoundingClientRect().bottom <= limit).length, barTop);
     expect(whole).toBeGreaterThanOrEqual(6);
-    // The title is one line on a phone.
     const lines = await page
       .locator("h1")
       .evaluate((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
@@ -70,7 +65,6 @@ test("the ornament is hidden and unfocusable, and the search keeps its label", a
   await expect(
     page.locator('main [aria-hidden="true"] :is(a, button, input, select, textarea, [tabindex])'),
   ).toHaveCount(0);
-  // The field keeps brief 14's label and its placeholder.
   const field = page.getByPlaceholder("Ce cauți astăzi?");
   await expect(field).toBeVisible();
   await expect(field).toHaveAccessibleName("Caută anunțuri");

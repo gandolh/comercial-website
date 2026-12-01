@@ -4,7 +4,6 @@ import { ThemeSwitch } from "@core/components/ui";
 import { Frieze, Wordmark } from "@core/components/brand";
 import { toRoman } from "@core/lib/roman";
 
-/** The year in Roman numerals from the date (no yearly edit); screen readers hear the Arabic year. */
 function RomanYear() {
   const year = new Date().getFullYear();
   return (

@@ -29,7 +29,6 @@ export function CookieConsent() {
       className="fixed right-0 bottom-0 left-0 z-overlay border-t border-outline-variant bg-surface shadow-popup max-md:bottom-[calc(4rem+env(safe-area-inset-bottom))]"
     >
       <div className="mx-auto flex max-w-310 flex-col items-start gap-4 px-4 py-4 sm:flex-row sm:items-center sm:px-8 sm:py-5">
-        {/* Text */}
         <div className="flex-1 text-sm text-on-surface-variant">
           <p>
             {t("cookies.bannerText")}{" "}
@@ -43,7 +42,6 @@ export function CookieConsent() {
           </p>
         </div>
 
-        {/* Actions */}
         <div className="flex shrink-0 flex-row gap-3">
           <Button variant="secondary" size="sm" onClick={handleReject} aria-label={t("cookies.rejectAll")}>
             {t("cookies.rejectAll")}

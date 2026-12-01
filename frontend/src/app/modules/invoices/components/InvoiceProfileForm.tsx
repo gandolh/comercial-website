@@ -88,7 +88,6 @@ export function InvoiceProfileForm({ initial, onSaved }: Props) {
 
   return (
     <form onSubmit={(e) => void handleSubmit(onSubmit)(e)} className="space-y-4">
-      {/* CUI row with auto-fill */}
       <div className="flex items-end gap-2">
         <div className="flex-1">
           <label className="mb-1 block text-sm font-medium text-on-surface-variant">

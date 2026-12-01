@@ -1,23 +1,3 @@
-/**
- * "Sign in with Ward" beside the app's own login (corpus decisions.md → *Two ways in*).
- *
- * Ward's verified ID token names a stable subject and no email, so a Ward sign-in finds its user by
- * `users.ward_subject` only, never by name or email (the vendored library's rule: anything else is
- * account takeover on a shared origin). The owner links it once from Settings while signed in with
- * their password; an unlinked Ward account is refused, and nothing here creates accounts.
- *
- * Routes, under the API prefix (Caddy strips `/piataro-api`):
- * - GET  /auth/ward/status          { enabled }
- * - POST /auth/ward/link-ticket     (signed in) { current_password } -> { ticket }: the local password typed
- *                                   again (403 when wrong, owner rule 2026-11-17; 429 with Retry-After
- *                                   past the shared wrong-password limit); single use, two minutes
- * - GET  /auth/ward/start[?link=T]  sets the flow cookie and redirects to Ward
- * - GET  /auth/ward/callback        finishes; a sign-in lands on the app's /autentificare/ward with the
- *                                   token in the URL fragment, a link on /cont/setari
- *
- * The flows and tickets live in memory: the API is one process, and a restart only makes an
- * in-flight sign-in start again.
- */
 import { randomBytes } from "node:crypto";
 import type { FastifyPluginAsyncZod } from "@fastify/type-provider-zod";
 import { z } from "zod";
@@ -41,13 +21,9 @@ function readCookie(header: string | undefined, name: string): string | undefine
   return undefined;
 }
 
-/** The context, and the Ward client app.ts chose (undefined: local login only). */
 export type WardRoutesOptions = AppContext & { ward: WardClient | undefined };
 
-// GET /auth/ward/start: `link` is a string, or a list when repeated (which no ticket matches).
 const startQuerySchema = z.object({ link: z.union([z.string(), z.array(z.string())]).optional() });
-// GET /auth/ward/callback takes whatever Ward sends (code, state, error, …): the handler hands the
-// raw query string to the client, so the schema reads nothing and refuses nothing.
 const callbackQuerySchema = z.looseObject({});
 
 const statusSchema = z.object({
@@ -98,7 +74,6 @@ export const wardRoutes: FastifyPluginAsyncZod<WardRoutesOptions> = async (app, 
     },
   );
 
-  // Redirects: their inputs only, no response schema.
   app.get("/auth/ward/start", { schema: { querystring: startQuerySchema } }, async (request, reply) => {
     if (!client) throw AppError.notFound();
     const now = Date.now();

@@ -18,12 +18,8 @@ import { mkdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { requireUserId } from "../../plugins/auth.js";
 
-/**
- * Fire-and-forget: notify the listing owner when their asset reaches 1 download.
- * Never throws — a failed email must not break the download response.
- */
 async function sendFirstDownloadNotification(ctx: AppContext, listingId: string, downloadCount: number): Promise<void> {
-  if (downloadCount !== 1) return; // only trigger on the very first download
+  if (downloadCount !== 1) return;
 
   try {
     const listing = await ctx.db
@@ -41,7 +37,7 @@ async function sendFirstDownloadNotification(ctx: AppContext, listingId: string,
       .executeTakeFirst();
 
     if (!owner) return;
-    if (!owner.email_notifications) return; // opted out
+    if (!owner.email_notifications) return;
 
     const msg = firstDownloadEmail({
       ownerEmail: owner.email,
@@ -87,9 +83,6 @@ function toAssetResponse(
 const listingParamsSchema = z.object({ id: z.string() });
 const assetParamsSchema = z.object({ id: z.string(), asset_id: z.string() });
 
-// ─── Reply schemas: output only ──────────────────────────────────────────────
-
-/** The uploaded asset, as toAssetResponse builds it. */
 const assetSchema = z.object({
   id: z.string(),
   listing_id: z.string(),
@@ -100,7 +93,6 @@ const assetSchema = z.object({
   created_at: z.string(),
 });
 
-/** An asset's public metadata, as the list answers it. */
 const assetMetadataSchema = z.object({
   id: z.string(),
   original_filename: z.string(),
@@ -119,14 +111,6 @@ export const assetsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
   const listingsRepo = new ListingsRepository(ctx.db);
   const bundlesRepo = new BundlesRepository(ctx.db);
 
-  /**
-   * Checks whether a user has access to download a listing's assets.
-   * Access is granted if:
-   *   1. The listing is free.
-   *   2. The user owns the listing.
-   *   3. The user has a paid direct order for the listing.
-   *   4. The user has a paid order for a bundle that contains this listing.
-   */
   async function canDownloadListing(
     userId: string,
     listing: { id: string; price_ron: number | null; user_id: string },
@@ -138,10 +122,6 @@ export const assetsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
     return bundlesRepo.hasBundlePurchaseForChild(userId, listing.id);
   }
 
-  /**
-   * POST /listings/:id/assets  (multipart upload)
-   * Upload and register a downloadable asset file. The body is multipart, read by request.file(): no body schema.
-   */
   app.post(
     "/listings/:id/assets",
     { preHandler: app.authenticate, schema: { params: listingParamsSchema, response: { 200: assetSchema } } },
@@ -191,9 +171,6 @@ export const assetsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
     },
   );
 
-  /**
-   * DELETE /listings/:id/assets/:asset_id
-   */
   app.delete(
     "/listings/:id/assets/:asset_id",
     { preHandler: app.authenticate, schema: { params: assetParamsSchema, response: { 200: z.object({}) } } },
@@ -215,9 +192,6 @@ export const assetsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
     },
   );
 
-  /**
-   * GET /listings/:id/assets  (public — metadata only)
-   */
   app.get(
     "/listings/:id/assets",
     { schema: { params: listingParamsSchema, response: { 200: z.array(assetMetadataSchema) } } },
@@ -241,10 +215,6 @@ export const assetsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
     },
   );
 
-  /**
-   * GET /listings/:id/download  (protected — streams the primary asset file, legacy)
-   * A stream: its params are declared, and no response schema (one would serialise the file as JSON).
-   */
   app.get(
     "/listings/:id/download",
     { preHandler: app.authenticate, schema: { params: listingParamsSchema } },
@@ -255,7 +225,6 @@ export const assetsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
       const listing = await listingsRepo.getById(listingId);
       if (!listing) throw AppError.notFound();
 
-      // Payment gate: paid listings require a completed order or bundle purchase.
       const allowed = await canDownloadListing(userId, listing);
       if (!allowed) throw AppError.forbidden();
 
@@ -270,7 +239,6 @@ export const assetsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
         .returning("download_count")
         .executeTakeFirst();
 
-      // Notify owner on first download (fire-and-forget)
       const newDownloadCount = updatedListing?.download_count ?? 1;
       void sendFirstDownloadNotification(ctx, listingId, Number(newDownloadCount));
 
@@ -286,10 +254,6 @@ export const assetsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
     },
   );
 
-  /**
-   * GET /listings/:id/assets/:asset_id/download  (protected — streams a specific asset file)
-   * A stream: its params are declared, and no response schema.
-   */
   app.get(
     "/listings/:id/assets/:asset_id/download",
     { preHandler: app.authenticate, schema: { params: assetParamsSchema } },
@@ -300,7 +264,6 @@ export const assetsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
       const listing = await listingsRepo.getById(listingId);
       if (!listing) throw AppError.notFound();
 
-      // Payment gate: paid listings require a completed order or bundle purchase.
       const allowed = await canDownloadListing(userId, listing);
       if (!allowed) throw AppError.forbidden();
 
@@ -315,7 +278,6 @@ export const assetsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
         .returning("download_count")
         .executeTakeFirst();
 
-      // Notify owner on first download (fire-and-forget)
       const newDownloadCount = updatedListing?.download_count ?? 1;
       void sendFirstDownloadNotification(ctx, listingId, Number(newDownloadCount));
 

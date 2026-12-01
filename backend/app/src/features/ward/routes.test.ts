@@ -10,7 +10,6 @@ import type { WardClient } from "../../../vendor/ward/ward-auth.js";
 
 type TestApp = Awaited<ReturnType<typeof startTestApp>>;
 
-/** A Ward that "verifies" whatever subject the callback's `sub` parameter names. */
 const fakeWard = {
   issuer: "https://ward.test/oidc",
   clientId: "piataro",
@@ -130,7 +129,6 @@ describe("sign-in for the owner only", () => {
     const wrong = await post({ current_password: "not-the-password" });
     expect(wrong.statusCode).toBe(403);
     expect(wrong.json()).toEqual({ error: "current password is incorrect" });
-    // No ticket was stored: a start with any ticket still answers expired_link.
     const start = await t.app.inject({ method: "GET", url: "/auth/ward/start?link=anything" });
     expect(start.headers.location).toBe("http://localhost:5173/cont/setari?ward_error=expired_link");
     const right = await post({ current_password: "owner-password-1" });

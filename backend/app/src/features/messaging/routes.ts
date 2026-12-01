@@ -6,11 +6,6 @@ import { newMessageEmail } from "../../lib/email.js";
 import { requireUserId } from "../../plugins/auth.js";
 import { conversationSummarySchema, messageSchema, unreadCountSchema } from "./schemas.js";
 
-/**
- * Helper to construct image URL from S3 key.
- * If value starts with http(s)://, return as-is.
- * Otherwise: ${config.publicBaseUrl.replace(/\/$/, '')}/${key.replace(/^\//, '')}
- */
 function imageUrl(s3KeyOrUrl: string | null, publicBaseUrl: string): string | null {
   if (!s3KeyOrUrl) return null;
   if (s3KeyOrUrl.startsWith("http://") || s3KeyOrUrl.startsWith("https://")) {
@@ -21,7 +16,6 @@ function imageUrl(s3KeyOrUrl: string | null, publicBaseUrl: string): string | nu
   return `${baseUrl}/uploads/${key}`;
 }
 
-// Validation schemas
 const createConversationSchema = z.object({
   body: z.string().min(1).max(2000),
 });
@@ -32,13 +26,8 @@ const createMessageSchema = z.object({
 
 const idParamsSchema = z.object({ id: z.string() });
 
-// Any invalid message body answers this one message.
 const invalidBody = fixedValidationMessage("body must be 1-2000 characters");
 
-/**
- * Fire-and-forget: send an email to the counterparty of a conversation when a
- * new message arrives.  Never throws — a failed email must not break the request.
- */
 async function sendNewMessageNotification(
   ctx: AppContext,
   conversationId: string,
@@ -47,7 +36,6 @@ async function sendNewMessageNotification(
   listingTitle: string,
 ): Promise<void> {
   try {
-    // Determine recipient (the other participant)
     const conversation = await ctx.db
       .selectFrom("conversations")
       .select(["buyer_id", "seller_id"])
@@ -58,7 +46,6 @@ async function sendNewMessageNotification(
 
     const recipientId = senderId === conversation.buyer_id ? conversation.seller_id : conversation.buyer_id;
 
-    // Fetch recipient
     const recipient = await ctx.db
       .selectFrom("users")
       .select(["email", "display_name", "email_notifications"])
@@ -66,9 +53,8 @@ async function sendNewMessageNotification(
       .executeTakeFirst();
 
     if (!recipient) return;
-    if (!recipient.email_notifications) return; // user opted out
+    if (!recipient.email_notifications) return;
 
-    // Fetch sender display name
     const sender = await ctx.db
       .selectFrom("users")
       .select(["display_name"])
@@ -93,7 +79,6 @@ async function sendNewMessageNotification(
 }
 
 export const messagingRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) => {
-  // POST /listings/:id/conversations — start a conversation
   app.post(
     "/listings/:id/conversations",
     {
@@ -107,7 +92,6 @@ export const messagingRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
 
       const { body } = request.body;
 
-      // Fetch the listing
       const listing = await ctx.db
         .selectFrom("listings")
         .select(["id", "user_id"])
@@ -120,12 +104,10 @@ export const messagingRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
 
       const sellerId = listing.user_id;
 
-      // 403 if buyer == seller
       if (buyerId === sellerId) {
         throw AppError.forbidden();
       }
 
-      // Upsert conversation on UNIQUE(listing_id, buyer_id)
       let conversation = await ctx.db
         .selectFrom("conversations")
         .select(["id"])
@@ -151,7 +133,6 @@ export const messagingRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
         conversation = { id: result.id };
       }
 
-      // Insert first message (sender = buyer)
       await ctx.db
         .insertInto("messages")
         .values({
@@ -162,14 +143,12 @@ export const messagingRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
         })
         .execute();
 
-      // Bump conversation.last_message_at = now
       await ctx.db
         .updateTable("conversations")
         .set({ last_message_at: new Date().toISOString() })
         .where("id", "=", conversation.id)
         .execute();
 
-      // Notify the seller about the new message (fire-and-forget)
       const listing2 = await ctx.db
         .selectFrom("listings")
         .select("title")
@@ -177,14 +156,12 @@ export const messagingRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
         .executeTakeFirst();
       void sendNewMessageNotification(ctx, conversation.id, buyerId, body, listing2?.title ?? "");
 
-      // Return ConversationSummary
       const summary = await buildConversationSummary(ctx, conversation.id, buyerId);
 
       return reply.send(summary);
     },
   );
 
-  // GET /conversations — list conversations for the user
   app.get(
     "/conversations",
     { preHandler: app.authenticate, schema: { response: { 200: z.array(conversationSummarySchema) } } },
@@ -204,7 +181,6 @@ export const messagingRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
     },
   );
 
-  // GET /conversations/:id — get a specific conversation
   app.get(
     "/conversations/:id",
     { preHandler: app.authenticate, schema: { params: idParamsSchema, response: { 200: conversationSummarySchema } } },
@@ -222,7 +198,6 @@ export const messagingRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
         throw AppError.notFound();
       }
 
-      // 403 if not a participant
       if (conversation.buyer_id !== userId && conversation.seller_id !== userId) {
         throw AppError.forbidden();
       }
@@ -233,7 +208,6 @@ export const messagingRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
     },
   );
 
-  // GET /conversations/:id/messages — get messages in a conversation
   app.get(
     "/conversations/:id/messages",
     { preHandler: app.authenticate, schema: { params: idParamsSchema, response: { 200: z.array(messageSchema) } } },
@@ -241,7 +215,6 @@ export const messagingRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
       const userId = requireUserId(request);
       const conversationId = request.params.id;
 
-      // Check participant
       const conversation = await ctx.db
         .selectFrom("conversations")
         .select(["buyer_id", "seller_id"])
@@ -276,7 +249,6 @@ export const messagingRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
     },
   );
 
-  // POST /conversations/:id/messages — add a message to a conversation
   app.post(
     "/conversations/:id/messages",
     {
@@ -290,7 +262,6 @@ export const messagingRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
 
       const { body } = request.body;
 
-      // Check participant
       const conversation = await ctx.db
         .selectFrom("conversations")
         .select(["buyer_id", "seller_id"])
@@ -305,7 +276,6 @@ export const messagingRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
         throw AppError.forbidden();
       }
 
-      // Insert message
       const message = await ctx.db
         .insertInto("messages")
         .values({
@@ -321,14 +291,12 @@ export const messagingRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
         throw AppError.internal();
       }
 
-      // Bump conversation.last_message_at = now
       await ctx.db
         .updateTable("conversations")
         .set({ last_message_at: new Date().toISOString() })
         .where("id", "=", conversationId)
         .execute();
 
-      // Notify the counterparty (fire-and-forget)
       const msgListing = await ctx.db
         .selectFrom("listings")
         .innerJoin("conversations", "listings.id", "conversations.listing_id")
@@ -348,7 +316,6 @@ export const messagingRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
     },
   );
 
-  // POST /conversations/:id/read — mark messages as read
   app.post(
     "/conversations/:id/read",
     { preHandler: app.authenticate, schema: { params: idParamsSchema, response: { 200: z.object({}) } } },
@@ -356,7 +323,6 @@ export const messagingRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
       const userId = requireUserId(request);
       const conversationId = request.params.id;
 
-      // Check participant
       const conversation = await ctx.db
         .selectFrom("conversations")
         .select(["buyer_id", "seller_id"])
@@ -371,7 +337,6 @@ export const messagingRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
         throw AppError.forbidden();
       }
 
-      // Mark messages where sender_id != userId AND read_at IS NULL → read_at = now
       await ctx.db
         .updateTable("messages")
         .set({ read_at: new Date().toISOString() })
@@ -384,14 +349,12 @@ export const messagingRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
     },
   );
 
-  // GET /me/unread-count — get unread message count for the user
   app.get(
     "/me/unread-count",
     { preHandler: app.authenticate, schema: { response: { 200: unreadCountSchema } } },
     async (request, reply) => {
       const userId = requireUserId(request);
 
-      // Count messages in conversations where user is a participant, sender != me, read_at null
       const result = await ctx.db
         .selectFrom("messages")
         .innerJoin("conversations", "messages.conversation_id", "conversations.id")
@@ -408,9 +371,6 @@ export const messagingRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
   );
 };
 
-/**
- * Helper to build a ConversationSummary.
- */
 async function buildConversationSummary(
   ctx: AppContext,
   conversationId: string,
@@ -418,7 +378,6 @@ async function buildConversationSummary(
 ): Promise<z.infer<typeof conversationSummarySchema>> {
   const publicBaseUrl = ctx.config.publicBaseUrl;
 
-  // Fetch conversation
   const conversation = await ctx.db
     .selectFrom("conversations")
     .select(["id", "listing_id", "buyer_id", "seller_id", "last_message_at"])
@@ -429,7 +388,6 @@ async function buildConversationSummary(
     throw AppError.notFound();
   }
 
-  // Fetch listing with images and seller
   const listing = await ctx.db
     .selectFrom("listings")
     .innerJoin("users", "listings.user_id", "users.id")
@@ -450,7 +408,6 @@ async function buildConversationSummary(
     throw AppError.notFound();
   }
 
-  // Fetch cover image (position 0)
   const coverImage = await ctx.db
     .selectFrom("listing_images")
     .select("s3_key")
@@ -460,10 +417,8 @@ async function buildConversationSummary(
 
   const coverUrl = imageUrl(coverImage?.s3_key || null, publicBaseUrl);
 
-  // Determine counterparty
   const counterpartyId = userId === conversation.buyer_id ? conversation.seller_id : conversation.buyer_id;
 
-  // Fetch counterparty user
   const counterparty = await ctx.db
     .selectFrom("users")
     .select(["id", "display_name", "avatar_url"])
@@ -474,7 +429,6 @@ async function buildConversationSummary(
     throw AppError.notFound();
   }
 
-  // Fetch last message
   const lastMessage = await ctx.db
     .selectFrom("messages")
     .select(["body", "sender_id", "created_at"])
@@ -483,7 +437,6 @@ async function buildConversationSummary(
     .limit(1)
     .executeTakeFirst();
 
-  // Count unread messages in this conversation (where sender != userId and read_at is null)
   const unreadResult = await ctx.db
     .selectFrom("messages")
     .select(({ fn }) => fn.countAll<number>().as("count"))

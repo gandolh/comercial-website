@@ -14,10 +14,6 @@ interface ConfirmDialogProps {
   loading?: boolean;
 }
 
-/**
- * A confirm question. Cancel has focus when it opens; Esc, Cancel and the question's own close all go through
- * `onClose`, once. While `loading` the dialog cannot be dismissed. An alert dialog ignores an outside click.
- */
 export function ConfirmDialog({
   open,
   onClose,

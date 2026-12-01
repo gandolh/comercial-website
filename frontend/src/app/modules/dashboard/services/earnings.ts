@@ -25,7 +25,6 @@ export async function fetchEarnings(): Promise<Earnings> {
   return res.data;
 }
 
-/** Pays out the whole balance, simulated. `requestId` makes a retried click the same payout. */
 export async function requestPayout(requestId: string): Promise<void> {
   await axiosInstance.post("/me/payouts", { request_id: requestId });
 }

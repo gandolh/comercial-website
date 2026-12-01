@@ -3,10 +3,6 @@ import { useNavigate } from "@core/lib/router";
 import { useAuth } from "@core/lib/auth";
 import { AuthCardShell } from "../components/AuthCardShell";
 
-/**
- * Where a Ward sign-in lands: the API puts the app's token in the URL fragment (never sent to a
- * server or written to a log). It is stored like a password sign-in's, then the fragment is cleared.
- */
 export function WardReturnPage() {
   const navigate = useNavigate();
   const hydrate = useAuth((s) => s.hydrate);

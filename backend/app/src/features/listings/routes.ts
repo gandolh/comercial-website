@@ -25,9 +25,6 @@ import {
   sellerPhoneSchema,
 } from "./schemas.js";
 
-/**
- * Helper: Extract optional user ID from Authorization header
- */
 function extractOptionalUserId(authHeader: string | undefined, jwtSecret: string): string | undefined {
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     return undefined;
@@ -41,14 +38,6 @@ function extractOptionalUserId(authHeader: string | undefined, jwtSecret: string
   }
 }
 
-/**
- * Validation schemas
- */
-/**
- * POST /listings body. The create wizard starts with an empty, inactive draft (`active: false`) and
- * fills it in step by step; publishing (`POST /listings/:id/publish`) checks the title, description
- * and assets then. A listing created live must be complete now.
- */
 export const CreateListingRequestSchema = z
   .object({
     title: z.string().max(200),
@@ -105,7 +94,6 @@ const SuggestQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).default(20),
 });
 
-/** GET /me/listings query: active, expired, page, per_page. */
 const MyListingsQuerySchema = z.object({
   active: z
     .enum(["true", "false"])
@@ -121,7 +109,6 @@ const MyListingsQuerySchema = z.object({
 
 const idParamsSchema = z.object({ id: z.string() });
 
-// Any invalid query answers this one message; so does any invalid create or update body.
 const invalidQuery = fixedValidationMessage("Invalid query parameters");
 const invalidBody = fixedValidationMessage("Invalid request body");
 
@@ -130,10 +117,6 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
   const assetsRepo = new AssetsRepository(ctx.db);
   const reviewsRepo = new ReviewsRepository(ctx.db);
 
-  /**
-   * GET /listings — List listings with search/filter
-   * Optional auth for personalized results
-   */
   app.get(
     "/listings",
     {
@@ -179,10 +162,6 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
     },
   );
 
-  /**
-   * GET /me/listings — the signed-in user's own listings ("Anunțurile mele"), as listing cards
-   * in the same page shape as GET /listings. Query: active, expired, page, per_page.
-   */
   app.get(
     "/me/listings",
     {
@@ -218,9 +197,6 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
     },
   );
 
-  /**
-   * POST /listings — Create a new listing (protected)
-   */
   app.post(
     "/listings",
     {
@@ -232,17 +208,14 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
       const userId = requireUserId(request);
       const body = request.body;
 
-      // Get user
       const user = await ctx.db.selectFrom("users").selectAll().where("id", "=", userId).executeTakeFirst();
 
       if (!user) throw AppError.notFound();
 
-      // User must be email verified
       if (!user.email_verified) {
         throw AppError.forbidden();
       }
 
-      // Check weekly limit (5 per week) if active
       if (body.active) {
         const weeklyCount = await repo.countWeeklyListings(userId);
         if (weeklyCount >= 5) {
@@ -263,9 +236,6 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
     },
   );
 
-  /**
-   * GET /listings/featured — Featured listings (8, seller_verified desc, created_at desc)
-   */
   app.get(
     "/listings/featured",
     { schema: { response: { 200: z.array(listingCardSchema) } } },
@@ -286,9 +256,6 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
     },
   );
 
-  /**
-   * GET /listings/suggest — Suggest titles
-   */
   app.get(
     "/listings/suggest",
     {
@@ -303,9 +270,6 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
     },
   );
 
-  /**
-   * GET /listings/:id — Get listing detail (optional auth)
-   */
   app.get(
     "/listings/:id",
     { schema: { params: idParamsSchema, response: { 200: listingDetailSchema } } },
@@ -318,7 +282,6 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
         throw AppError.notFound();
       }
 
-      // Non-owner cannot see inactive/expired
       if (optionalUserId !== listing.user_id) {
         const expiresAt = typeof listing.expires_at === "string" ? new Date(listing.expires_at) : listing.expires_at;
         if (!listing.active || expiresAt <= new Date()) {
@@ -326,13 +289,10 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
         }
       }
 
-      // Increment view count
       await repo.incrementViewCount(id);
 
-      // Get images
       const images = await repo.getImages(id);
 
-      // Get assets
       const assets = await assetsRepo.getAssetsByListingId(id);
       const assetResponses: AssetResponse[] = assets.map((asset) => ({
         id: asset.id,
@@ -342,7 +302,6 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
         position: asset.position,
       }));
 
-      // Get seller info
       const seller = await repo.getSeller(listing.user_id);
       if (!seller) throw AppError.notFound();
 
@@ -352,7 +311,6 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
       ]);
       const sellerSummary = toSellerSummary(seller, activeListingsCount, ctx.config, totalDownloads);
 
-      // Get review aggregate
       const reviewAggregate = await reviewsRepo.getAggregate(id);
 
       const detail = toListingDetailResponse(
@@ -369,9 +327,6 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
     },
   );
 
-  /**
-   * PATCH /listings/:id — Update listing (protected, owner only)
-   */
   app.patch(
     "/listings/:id",
     {
@@ -386,7 +341,6 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
       const listing = await repo.getById(id);
       if (!listing) throw AppError.notFound();
 
-      // Owner only
       if (listing.user_id !== userId) {
         throw AppError.forbidden();
       }
@@ -399,9 +353,6 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
     },
   );
 
-  /**
-   * DELETE /listings/:id — Delete listing (protected, owner only)
-   */
   app.delete(
     "/listings/:id",
     { preHandler: app.authenticate, schema: { params: idParamsSchema, response: { 200: z.object({}) } } },
@@ -422,10 +373,6 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
     },
   );
 
-  /**
-   * POST /listings/:id/publish — Publish listing (protected, owner only)
-   * Rules: email_verified, ≥1 asset (downloadable file), weekly limit 5, then set active=true
-   */
   app.post(
     "/listings/:id/publish",
     { preHandler: app.authenticate, schema: { params: idParamsSchema, response: { 200: listingSchema } } },
@@ -440,14 +387,12 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
         throw AppError.forbidden();
       }
 
-      // Check email verified
       const user = await ctx.db.selectFrom("users").selectAll().where("id", "=", userId).executeTakeFirst();
 
       if (!user || !user.email_verified) {
         throw AppError.forbidden();
       }
 
-      // Validate title, description, category
       if (
         listing.title.length < 5 ||
         listing.title.length > 200 ||
@@ -457,28 +402,22 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
         throw AppError.validation("Invalid listing data");
       }
 
-      // Check ≥1 asset (downloadable file)
       const assets = await ctx.db.selectFrom("listing_assets").selectAll().where("listing_id", "=", id).execute();
       if (assets.length === 0) {
         throw AppError.validation("cel puțin un fișier descărcabil este necesar pentru publicare");
       }
 
-      // Check weekly limit (5)
       const weeklyCount = await repo.countWeeklyListings(userId);
       if (weeklyCount >= 5) {
         throw AppError.rateLimit();
       }
 
-      // Set active=true
       const updated = await repo.setActive(id, true);
 
       return reply.send(toListingResponse(updated));
     },
   );
 
-  /**
-   * POST /listings/:id/renew — Renew listing (protected, owner only, 1/hour rate limit)
-   */
   app.post(
     "/listings/:id/renew",
     { preHandler: app.authenticate, schema: { params: idParamsSchema, response: { 200: listingSchema } } },
@@ -493,8 +432,6 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
         throw AppError.forbidden();
       }
 
-      // Check rate limit: if last_renewal > now-1h → 429
-      // last_renewal = expires_at - 30 days
       const expiresAtDate = typeof listing.expires_at === "string" ? new Date(listing.expires_at) : listing.expires_at;
       const lastRenewalTime = new Date(expiresAtDate);
       lastRenewalTime.setDate(lastRenewalTime.getDate() - 30);
@@ -504,7 +441,6 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
         throw AppError.rateLimit();
       }
 
-      // Set expires_at = now + 30 days
       const newExpiresAt = new Date();
       newExpiresAt.setDate(newExpiresAt.getDate() + 30);
 
@@ -514,9 +450,6 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
     },
   );
 
-  /**
-   * POST /listings/:id/deactivate — Deactivate listing (protected, owner only)
-   */
   app.post(
     "/listings/:id/deactivate",
     { preHandler: app.authenticate, schema: { params: idParamsSchema, response: { 200: listingSchema } } },
@@ -537,9 +470,6 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
     },
   );
 
-  /**
-   * POST /listings/:id/activate — Activate listing (protected, owner only, 409 if expired)
-   */
   app.post(
     "/listings/:id/activate",
     { preHandler: app.authenticate, schema: { params: idParamsSchema, response: { 200: listingSchema } } },
@@ -554,7 +484,6 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
         throw AppError.forbidden();
       }
 
-      // 409 if expired
       const expiresAtForActivate =
         typeof listing.expires_at === "string" ? new Date(listing.expires_at) : listing.expires_at;
       if (expiresAtForActivate <= new Date()) {
@@ -567,9 +496,6 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
     },
   );
 
-  /**
-   * GET /listings/:id/related — Get related listings (4, same category, exclude self, active & not expired)
-   */
   app.get(
     "/listings/:id/related",
     { schema: { params: idParamsSchema, response: { 200: z.array(listingCardSchema) } } },
@@ -597,9 +523,6 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
     },
   );
 
-  /**
-   * GET /listings/:id/seller-phone — Get seller phone (protected, 403 if viewer is owner, 404 if no phone)
-   */
   app.get(
     "/listings/:id/seller-phone",
     { preHandler: app.authenticate, schema: { params: idParamsSchema, response: { 200: sellerPhoneSchema } } },
@@ -610,12 +533,10 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
       const listing = await repo.getById(id);
       if (!listing) throw AppError.notFound();
 
-      // 403 if viewer is owner
       if (listing.user_id === userId) {
         throw AppError.forbidden();
       }
 
-      // Get seller phone
       const seller = await ctx.db
         .selectFrom("users")
         .select("phone")

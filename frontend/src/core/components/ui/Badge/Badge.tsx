@@ -15,8 +15,6 @@ const variantClasses: Record<BadgeVariant, string> = {
   tertiary: "bg-tertiary-container text-on-tertiary-container",
   error: "bg-error-container text-on-error-container",
   surface: "bg-surface-container-high text-on-surface-variant",
-  // Verificat and Vânzător verificat (brief 21): porphyry, a gold check, a 1px gold inset ring. The laurel marks the
-  // brand only, never a seller.
   verified: "rounded-sm bg-nav-band text-on-nav-band ring-1 ring-on-nav-band-variant ring-inset shadow-card",
 };
 

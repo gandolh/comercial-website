@@ -7,20 +7,17 @@
     "types": ["node"],
     "skipLibCheck": true,
 
-    /* Bundler mode */
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
     "noEmit": true,
 
-    /* Linting */
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true,
 
-    /* The tests run in node and read the stylesheet as text */
     "paths": { "@core/*": ["./src/core/*"] }
   },
   "include": ["vite.config.ts", "playwright.config.ts", "e2e", "src/**/*.test.ts"]

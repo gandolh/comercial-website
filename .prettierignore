@@ -14,7 +14,6 @@ backend/app/data/
 backend/data/
 design/
 frontend/public/
-seed-data/
 
 # Deploy config, not source: Prettier rewrites its quoting.
 infrastructure/

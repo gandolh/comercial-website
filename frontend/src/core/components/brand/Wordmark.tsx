@@ -3,11 +3,6 @@ import { cn } from "@core/lib/cn";
 import { BRAND } from "./brand";
 import { Laurel } from "./Laurel";
 
-/**
- * The wordmark (brief 22): the laurel, then the name in Cinzel 700 capitals spaced .12em; gold on the bar, ink with a
- * gold laurel elsewhere. Phones get 18px at .07em with a 20px laurel; on the bar under 380px the laurel hides so the
- * signed-in bar fits at 360px. Its accessible name is the product name in normal case.
- */
 export function Wordmark({ tone, className }: { tone: "bar" | "ink"; className?: string }) {
   return (
     <Link

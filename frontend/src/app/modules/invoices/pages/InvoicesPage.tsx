@@ -11,7 +11,6 @@ import { InvoiceProfileForm } from "../components/InvoiceProfileForm";
 
 type View = "list" | "create" | "profile";
 
-// The current tab is the selected state, an outline and a tint, never a red fill (brief 25).
 const SELECTED_TAB = "bg-primary-fixed text-on-primary-fixed ring-1 ring-primary ring-inset hover:bg-primary-fixed";
 
 export function InvoicesPage() {
@@ -35,7 +34,6 @@ export function InvoicesPage() {
   return (
     <main className="mt-8 pb-24">
       <div className="mx-auto max-w-4xl px-6">
-        {/* Header */}
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h1 className={`${PAGE_TITLE} text-3xl text-on-surface`}>{t("invoices.page.title", "Facturi")}</h1>
@@ -77,7 +75,6 @@ export function InvoicesPage() {
           </div>
         </div>
 
-        {/* List view */}
         {view === "list" && (
           <section>
             <h2 className={`${PAGE_TITLE} mb-4 text-xl text-on-surface`}>
@@ -100,7 +97,6 @@ export function InvoicesPage() {
           </section>
         )}
 
-        {/* Create view */}
         {view === "create" && (
           <section>
             <h2 className={`${PAGE_TITLE} mb-4 text-xl text-on-surface`}>
@@ -113,7 +109,6 @@ export function InvoicesPage() {
           </section>
         )}
 
-        {/* Profile view */}
         {view === "profile" && (
           <section>
             <h2 className={`${PAGE_TITLE} mb-2 text-xl text-on-surface`}>

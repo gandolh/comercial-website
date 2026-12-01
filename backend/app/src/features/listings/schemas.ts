@@ -1,8 +1,5 @@
 import { z } from "zod";
 
-// ─── Reply schemas: output only, separate from the input ones ────────────────
-
-/** A listing as a card: the shape toListingCardResponse builds, also answered by bundles, favorites and users. */
 export const listingCardSchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -15,7 +12,6 @@ export const listingCardSchema = z.object({
   expires_at: z.string(),
 });
 
-/** The page GET /listings and GET /me/listings answer. */
 export const listingsPageSchema = z.object({
   listings: z.array(listingCardSchema),
   total_count: z.number(),
@@ -23,7 +19,6 @@ export const listingsPageSchema = z.object({
   page: z.number(),
 });
 
-/** A listing as its owner edits it: the shape toListingResponse builds. */
 export const listingSchema = z.object({
   id: z.string(),
   user_id: z.string(),
@@ -54,7 +49,6 @@ const assetSchema = z.object({
   position: z.number(),
 });
 
-/** A listing's page: the shape toListingDetailResponse builds. */
 export const listingDetailSchema = z.object({
   id: z.string(),
   title: z.string(),

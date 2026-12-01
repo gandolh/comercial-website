@@ -15,7 +15,6 @@ import type { DetailsStepInput, PriceStepInput } from "../schemas";
 
 type Step = "category" | "details" | "assets" | "photos" | "price" | "review";
 
-/** The step a draft's completeness puts the wizard on, or null to stay where it is (a draft still loading). */
 function stepFor(draftId: string | null, draft: ListingDraft | undefined): Step | null {
   if (draftId && draft) {
     if (!draft.title || !draft.description) return "details";
@@ -38,8 +37,6 @@ export function CreateListingWizard({ draftId, draft, isDraftLoading, draftError
   const queryClient = useQueryClient();
   const [step, setStep] = useState<Step>(() => stepFor(draftId, draft) ?? "category");
 
-  // Determine current step based on draft data completeness, whenever the draft changes: adjust during
-  // render, not in an effect.
   const [seen, setSeen] = useState({ draftId, draft });
   if (seen.draftId !== draftId || seen.draft !== draft) {
     setSeen({ draftId, draft });
@@ -147,7 +144,6 @@ export function CreateListingWizard({ draftId, draft, isDraftLoading, draftError
   return (
     <main className="mt-8 pb-24">
       <div className="mx-auto max-w-4xl px-6">
-        {/* Progress indicator */}
         <div className="mb-12 flex items-center justify-between gap-4 overflow-x-auto px-4">
           {[
             { id: "category", label: "Categorie" },
@@ -184,7 +180,6 @@ export function CreateListingWizard({ draftId, draft, isDraftLoading, draftError
           })}
         </div>
 
-        {/* Step Content */}
         <div className="mx-auto max-w-2xl">
           {step === "category" && <CategoryStep selectedCategory={draft?.category} onSelect={handleCategorySelect} />}
           {step === "details" && (

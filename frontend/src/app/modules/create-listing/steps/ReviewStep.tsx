@@ -59,13 +59,11 @@ export function ReviewStep({ draft, onPublish, onBack, isPublishing }: ReviewSte
 
   return (
     <div className="space-y-8 duration-500">
-      {/* Page heading */}
       <div className="space-y-2 text-center">
         <h2 className={`${PAGE_TITLE} text-2xl`}>{t("createListing.preview.heading")}</h2>
         <p className="text-on-surface-variant">{t("createListing.preview.subheading")}</p>
       </div>
 
-      {/* Preview mode banner */}
       <div className="flex items-center gap-3 rounded-2xl border border-primary/20 bg-secondary-container/40 px-5 py-3">
         <span className="material-symbols-outlined text-xl text-primary">visibility</span>
         <span className="text-sm font-semibold text-on-secondary-container">
@@ -73,7 +71,6 @@ export function ReviewStep({ draft, onPublish, onBack, isPublishing }: ReviewSte
         </span>
       </div>
 
-      {/* Summary strip: category · price · license · files */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="space-y-1 rounded-xl bg-surface-container p-4">
           <p className="text-xs font-medium text-on-surface-variant">{t("createListing.preview.summaryCategory")}</p>
@@ -103,7 +100,6 @@ export function ReviewStep({ draft, onPublish, onBack, isPublishing }: ReviewSte
         </div>
       </div>
 
-      {/* Phone verification nudge */}
       {!user?.phone_verified && (
         <div className="flex flex-col items-center gap-6 rounded-2xl border border-primary/10 bg-primary/5 p-6 delay-200 duration-700 md:flex-row">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10">
@@ -123,16 +119,13 @@ export function ReviewStep({ draft, onPublish, onBack, isPublishing }: ReviewSte
         </div>
       )}
 
-      {/* Full listing preview card */}
       <div className="overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-low shadow-sm">
-        {/* Preview label overlay at top of card */}
         <div className="flex items-center gap-2 border-b border-primary/20 bg-primary-fixed px-6 py-2">
           <span className="material-symbols-outlined text-base text-primary">preview</span>
           <span className="text-xs font-bold text-primary">{t("createListing.preview.cardLabel")}</span>
         </div>
 
         <div className="space-y-8 p-4 md:p-8">
-          {/* Mobile title + price */}
           <div className="block space-y-1 lg:hidden">
             <h1 className="font-headline text-xl font-extrabold tracking-[-0.01em] text-on-surface">
               {draft.title || t("createListing.preview.untitledPlaceholder")}
@@ -179,13 +172,11 @@ export function ReviewStep({ draft, onPublish, onBack, isPublishing }: ReviewSte
         </div>
       </div>
 
-      {/* Terms + publish form */}
       <form onSubmit={(e) => void handleSubmit(onPublish)(e)} className="space-y-6">
         <div className="space-y-3 px-4">
           <Checkbox
             size="lg"
             checked={acceptsTerms === true}
-            // The schema's field is the literal `true`; an unticked box fails it with the schema's own message.
             onCheckedChange={(checked) => setValue("acceptsTerms", checked as true, { shouldValidate: true })}
             className="group items-start gap-3"
             boxClassName="mt-1"

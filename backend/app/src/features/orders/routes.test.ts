@@ -1,7 +1,3 @@
-/**
- * The fake payment flow (the only one since 2026-11-03): an order on a paid listing, the buyer's
- * mark-paid, then the download. The Stripe provider and the payment webhook are gone.
- */
 import { describe, it, expect, afterEach } from "vitest";
 import { FakePaymentProvider } from "./service.js";
 import { startTestApp } from "../../testing/test-app.js";

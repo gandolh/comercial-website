@@ -26,12 +26,10 @@ const CATEGORIES: HomeCategory[] = [
   { icon: "category", label: "Diverse", slug: "diverse" },
 ];
 
-// The section heads (brief 23): Cinzel 600 at 26/32 (21/28 on phones) over a single 1px gold rule.
 const sectionHead = "border-b border-gold pb-2 mb-4";
 const sectionTitle =
   "font-cap text-[26px] leading-8 font-semibold tracking-[0.04em] text-on-surface max-md:text-[21px] max-md:leading-7";
 
-// A control on the porphyry sell band takes the bar's gold ring.
 const bandFocus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-nav-band-variant";
 
 export function HomePage() {
@@ -49,8 +47,6 @@ export function HomePage() {
 
   return (
     <main className="flex-1">
-      {/* Hero: the search in an inscription tablet (tabula ansata) on the tufa band, between two fluted columns from
-          1000px. The ornament gives way to the first screen, never the content (brief 23). */}
       <section className="relative z-raised border-b border-outline-variant bg-surface-container-low">
         <div className="relative mx-auto flex w-full max-w-310 flex-col items-center px-4 pt-5 max-md:pt-4 md:px-6">
           <Column className="absolute bottom-0 left-6 hidden h-[calc(100%-20px)] w-18 text-gold min-[1000px]:block" />
@@ -90,7 +86,6 @@ export function HomePage() {
       </section>
 
       <div className="mx-auto w-full max-w-310 px-4 md:px-6">
-        {/* Categories */}
         <section className="pt-8 md:pt-12" aria-labelledby="popular-categories">
           <div className={`${sectionHead} flex flex-wrap items-baseline justify-between gap-4`}>
             <h2 id="popular-categories" className={sectionTitle}>
@@ -111,7 +106,6 @@ export function HomePage() {
                   to={`/categorii/${slug}`}
                   className="flex min-h-28 flex-col items-center justify-center gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest px-2 py-3.5 text-center text-body font-semibold text-balance text-on-surface no-underline shadow-card transition-shadow hover:shadow-band max-[599px]:min-h-26 max-[599px]:py-2.5 md:min-h-16 md:flex-row md:justify-start md:gap-3 md:py-2 md:pr-3.5 md:pl-2.5 md:text-left"
                 >
-                  {/* The arched niche: a round top over 3px corners, a gold ring, a bronze icon. */}
                   <span className="grid h-12 w-10 flex-none place-items-center rounded-t-[20px] rounded-b-[3px] bg-niche text-gold-ink ring-1 ring-gold ring-inset max-[599px]:h-11">
                     <span className="material-symbols-outlined" aria-hidden="true">
                       {icon}
@@ -135,7 +129,6 @@ export function HomePage() {
           </ul>
         </section>
 
-        {/* Featured Listings */}
         <section className="pt-8 md:pt-12" aria-labelledby="featured-listings">
           <div className={sectionHead}>
             <h2 id="featured-listings" className={sectionTitle}>
@@ -168,9 +161,6 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* The sell band: porphyry with a 1px gold inset ring, a Cinzel title and a laurel wreath on the right, which
-            phones drop. Postează is the marble fill, Cum funcționează? the gold outline: the page's one red fill is
-            Caută. */}
         <section
           aria-labelledby="cta-title"
           className="relative mt-10 mb-10 flex flex-col items-start gap-5 overflow-hidden rounded-2xl bg-nav-band px-5 py-7 text-on-nav-band shadow-band ring-1 ring-on-nav-band-variant ring-inset md:mt-14 md:mb-16 md:px-8 md:py-12"

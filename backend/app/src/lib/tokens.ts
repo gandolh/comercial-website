@@ -1,19 +1,12 @@
 import { createHmac } from "node:crypto";
 import { hash, verify } from "argon2";
 
-/**
- * Encodes a Buffer as base64url (RFC 4648 §5)
- */
 function base64urlEncode(buf: Buffer): string {
   return buf.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 }
 
-/**
- * Decodes base64url back to Buffer
- */
 function base64urlDecode(str: string): Buffer {
   let padded = str.replace(/-/g, "+").replace(/_/g, "/");
-  // Add padding if necessary
   const remainder = padded.length % 4;
   if (remainder) {
     padded += "=".repeat(4 - remainder);
@@ -21,24 +14,12 @@ function base64urlDecode(str: string): Buffer {
   return Buffer.from(padded, "base64");
 }
 
-/**
- * JWT Claims: { sub, exp, iat? }
- */
 interface JWTPayload {
   sub: string;
   exp: number;
   iat?: number;
 }
 
-/**
- * Sign a JWT token using HS256.
- * Claims: { sub: userId, exp: unix seconds }
- *
- * @param userId - The user ID to embed in the `sub` claim
- * @param secret - HMAC secret key (shared with verifier)
- * @param expirySeconds - Seconds until the token expires
- * @returns Signed JWT token
- */
 export function signToken(userId: string, secret: string, expirySeconds: number): string {
   const now = Math.floor(Date.now() / 1000);
   const payload: JWTPayload = {
@@ -58,15 +39,6 @@ export function signToken(userId: string, secret: string, expirySeconds: number)
   return `${message}.${signatureEncoded}`;
 }
 
-/**
- * Verify and decode a JWT token.
- * Returns the `sub` (user ID) if valid, throws otherwise.
- *
- * @param token - The JWT token to verify
- * @param secret - HMAC secret key (must match the one used for signing)
- * @returns The user ID (`sub` claim)
- * @throws Error if the token is invalid, tampered, or expired
- */
 export function verifyToken(token: string, secret: string): string {
   const parts = token.split(".");
   if (parts.length !== 3) {
@@ -81,7 +53,6 @@ export function verifyToken(token: string, secret: string): string {
     throw new Error("Invalid token format");
   }
 
-  // Reconstruct and verify signature
   const message = `${headerEncoded}.${payloadEncoded}`;
   const expectedSignature = createHmac("sha256", secret).update(message).digest();
   const expectedSignatureEncoded = base64urlEncode(expectedSignature);
@@ -90,7 +61,6 @@ export function verifyToken(token: string, secret: string): string {
     throw new Error("Invalid token signature");
   }
 
-  // Decode and validate payload
   let payload: JWTPayload;
   try {
     const decoded = base64urlDecode(payloadEncoded);
@@ -103,13 +73,11 @@ export function verifyToken(token: string, secret: string): string {
     throw new Error("Failed to decode token payload", { cause: err });
   }
 
-  // Check expiration
   const now = Math.floor(Date.now() / 1000);
   if (!payload.exp || payload.exp <= now) {
     throw new Error("Token expired");
   }
 
-  // Return the subject (user ID)
   if (!payload.sub || typeof payload.sub !== "string") {
     throw new Error("Invalid token: missing or invalid 'sub' claim");
   }
@@ -117,25 +85,10 @@ export function verifyToken(token: string, secret: string): string {
   return payload.sub;
 }
 
-/**
- * Hash a plain password using Argon2.
- * Use this for user registration.
- *
- * @param plainPassword - The plain text password
- * @returns Hashed password (Argon2 format)
- */
 export async function hashPassword(plainPassword: string): Promise<string> {
   return hash(plainPassword);
 }
 
-/**
- * Verify a plain password against a hash.
- * Returns true if the password matches, false otherwise.
- *
- * @param hash - The Argon2 hash from the database
- * @param plainPassword - The plain text password to check
- * @returns true if password matches, false otherwise
- */
 export async function verifyPassword(hashValue: string, plainPassword: string): Promise<boolean> {
   try {
     return await verify(hashValue, plainPassword);

@@ -17,16 +17,10 @@ export interface UploadAssetOptions {
   onUploadProgress?: (progress: number) => void;
 }
 
-// Keep the old PutFileOptions export so any caller that imported it still compiles.
 export interface PutFileOptions {
   onUploadProgress?: (progress: number) => void;
 }
 
-/**
- * Upload a downloadable asset file for a listing via multipart/form-data (single-step).
- * Backend: POST /listings/:id/assets
- * Response: { id, listing_id, original_filename, file_size_bytes, content_type, position, created_at }
- */
 export async function uploadAsset(listingId: string, file: File, options?: UploadAssetOptions): Promise<ListingAsset> {
   const form = new FormData();
   form.append("file", file, file.name);
@@ -41,11 +35,6 @@ export async function uploadAsset(listingId: string, file: File, options?: Uploa
 
   return mapAsset(response.data);
 }
-
-// ---------------------------------------------------------------------------
-// Legacy compat shims — keep old names so AssetUploadStep.tsx compiles unchanged.
-// The old three-step flow is replaced by a single multipart POST.
-// ---------------------------------------------------------------------------
 
 const _pendingAssets = new Map<string, ListingAsset>();
 
@@ -67,12 +56,10 @@ export async function requestAssetUploadUrl(
   };
 }
 
-/** No-op: upload already happened in requestAssetUploadUrl. */
 export async function putAssetToSignedUrl(_uploadUrl: string, _file: File, _options?: PutFileOptions): Promise<void> {
   // Upload was already performed.
 }
 
-/** Returns the already-uploaded asset from the stash. */
 export async function commitAsset(
   _listingId: string,
   data: {
@@ -87,11 +74,8 @@ export async function commitAsset(
     _pendingAssets.delete(data.s3_key);
     return stashed;
   }
-  // Fallback: should not happen in normal flow.
   throw new Error("commitAsset: no pending upload found for key " + data.s3_key);
 }
-
-// ---------------------------------------------------------------------------
 
 export async function deleteAsset(listingId: string, assetId: string): Promise<void> {
   await axiosInstance.delete(`/listings/${listingId}/assets/${assetId}`);

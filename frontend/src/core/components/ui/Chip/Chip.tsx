@@ -27,7 +27,6 @@ export function Chip({
     className,
   ].join(" ");
 
-  // A removable chip is a label and a remove button side by side: a button never sits inside a button.
   if (onRemove) {
     return (
       <span className={`${look} pr-1.5`}>

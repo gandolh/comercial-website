@@ -10,8 +10,6 @@ import { Dropdown, dropdownSeparator } from "@core/components/ui";
 import type { DropdownItem } from "@core/components/ui";
 import { Frieze, Wordmark } from "@core/components/brand";
 
-// The porphyry bar (brief 22): the current place underlined 3px in gold with square ends; outlines and focus rings in
-// gold (8.7:1 on porphyry), so a ring always shows on the bar.
 const barFocus = "focus-visible:outline-2 focus-visible:outline-on-nav-band-variant";
 
 const placeClass = `relative flex h-full items-center gap-2 px-4 text-body text-on-nav-band no-underline transition-colors hover:text-on-nav-band-variant focus-visible:-outline-offset-4 ${barFocus} data-[status=active]:font-semibold data-[status=active]:after:absolute data-[status=active]:after:right-3 data-[status=active]:after:bottom-0 data-[status=active]:after:left-3 data-[status=active]:after:h-[3px] data-[status=active]:after:bg-on-nav-band-variant`;

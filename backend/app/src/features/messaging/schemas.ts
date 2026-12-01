@@ -1,8 +1,5 @@
 import { z } from "zod";
 
-// ─── Reply schemas: output only, separate from the input ones ────────────────
-
-/** The conversation's listing. */
 const conversationListingSchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -15,7 +12,6 @@ const conversationListingSchema = z.object({
   expires_at: z.string(),
 });
 
-/** The other participant: a display name and an avatar, nothing they did not choose to show. */
 const counterpartySchema = z.object({
   id: z.string(),
   display_name: z.string().nullable(),

@@ -16,7 +16,6 @@ export interface DropdownLinkItem extends DropdownItem {
 }
 
 interface DropdownProps {
-  /** The button that opens the menu. It is passed through `render`, so it is the trigger and nothing nests in it. */
   trigger: ReactElement;
   items: (DropdownItem | DropdownLinkItem)[];
   align?: "start" | "end";

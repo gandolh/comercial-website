@@ -4,7 +4,6 @@ import { cn } from "@core/lib/cn";
 type Variant = "primary" | "secondary" | "outline" | "tertiary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
-// ComponentProps carries `ref` (React 19), so a Base UI trigger can render this button through `render`.
 interface ButtonProps extends ComponentProps<"button"> {
   variant?: Variant;
   size?: Size;
@@ -14,8 +13,6 @@ interface ButtonProps extends ComponentProps<"button"> {
   children?: ReactNode;
 }
 
-// The Roman identity (brief 21): `primary` is the one filled red action per screen, on its own fill (white on it in
-// dark); `secondary` is the tonal porphyry tint, never gold.
 const variantClasses: Record<Variant, string> = {
   primary:
     "bg-action-fill text-on-action-fill hover:bg-action-fill-hover focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",

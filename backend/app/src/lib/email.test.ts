@@ -105,7 +105,6 @@ describe("EmailService", () => {
         from: "test@example.com",
       });
 
-      // Mock the sendMail method to avoid actual SMTP calls
       const sendMailSpy = vi
         .spyOn(service["transporter"], "sendMail")
         .mockResolvedValue({ messageId: "test-id" } as never);

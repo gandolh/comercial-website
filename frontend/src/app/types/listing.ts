@@ -29,7 +29,6 @@ export interface ListingAsset {
   fileSizeBytes: number;
   contentType: string;
   position: number;
-  // Present when freshly uploaded via the create-listing wizard.
   publicUrl?: string;
 }
 
@@ -60,10 +59,7 @@ export interface ListingDetail {
   fileFormat?: string;
   fileSizeBytes?: number;
   downloadCount?: number;
-  /** Average rating (null if no reviews). */
   ratingAvg?: number | null;
-  /** Total review count. */
   ratingCount?: number;
-  /** True when this listing is a bundle containing several child listings. */
   isBundle?: boolean;
 }

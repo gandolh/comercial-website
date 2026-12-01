@@ -1,15 +1,3 @@
-/**
- * Reviews module — verified-purchase-gated ratings for digital-asset listings.
- *
- * A buyer must have a paid order for a listing before leaving a review.
- * One review per buyer per listing (upsert on re-submit).
- *
- * Endpoints:
- *   POST   /listings/:id/reviews         — create or update caller's review (auth required)
- *   GET    /listings/:id/reviews         — list reviews + aggregate (public)
- *   DELETE /listings/:id/reviews/mine    — delete caller's review (auth required)
- */
-
 import type { FastifyPluginAsyncZod } from "@fastify/type-provider-zod";
 import { z } from "zod";
 import { AppError } from "../../lib/api-error.js";
@@ -18,16 +6,12 @@ import { ReviewsRepository } from "../../db/reviews-store.js";
 import { hasPaidOrder } from "../orders/index.js";
 import { requireUserId } from "../../plugins/auth.js";
 
-// ─── Validation schemas ───────────────────────────────────────────────────────
-
 const SubmitReviewSchema = z.object({
   rating: z.number().int().min(1).max(5),
   body: z.string().max(2000).nullable().optional(),
 });
 
 const listingParamsSchema = z.object({ id: z.string() });
-
-// ─── Reply schemas: output only, separate from the input ones ────────────────
 
 const reviewSchema = z.object({
   id: z.string(),
@@ -45,8 +29,6 @@ const reviewsReplySchema = z.object({
   rating_avg: z.number().nullable(),
   rating_count: z.number(),
 });
-
-// ─── Response mappers ─────────────────────────────────────────────────────────
 
 function toReviewResponse(row: {
   id: string;
@@ -70,16 +52,9 @@ function toReviewResponse(row: {
   };
 }
 
-// ─── Route plugin ─────────────────────────────────────────────────────────────
-
 export const reviewsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) => {
   const repo = new ReviewsRepository(ctx.db);
 
-  /**
-   * POST /listings/:id/reviews
-   * Create or update the authenticated buyer's review for a listing.
-   * Requires a paid order for the listing.
-   */
   app.post(
     "/listings/:id/reviews",
     {
@@ -90,11 +65,9 @@ export const reviewsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx)
       const userId = requireUserId(request);
       const { id: listingId } = request.params;
 
-      // Verify listing exists
       const listing = await ctx.db.selectFrom("listings").select("id").where("id", "=", listingId).executeTakeFirst();
       if (!listing) throw AppError.notFound();
 
-      // Gate: buyer must have a paid order
       const purchased = await hasPaidOrder(ctx, userId, listingId);
       if (!purchased) {
         throw AppError.forbidden();
@@ -108,17 +81,12 @@ export const reviewsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx)
     },
   );
 
-  /**
-   * GET /listings/:id/reviews
-   * Public — returns the review list and aggregate (avg + count).
-   */
   app.get(
     "/listings/:id/reviews",
     { schema: { params: listingParamsSchema, response: { 200: reviewsReplySchema } } },
     async (request, reply) => {
       const { id: listingId } = request.params;
 
-      // Verify listing exists
       const listing = await ctx.db.selectFrom("listings").select("id").where("id", "=", listingId).executeTakeFirst();
       if (!listing) throw AppError.notFound();
 
@@ -132,11 +100,6 @@ export const reviewsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx)
     },
   );
 
-  /**
-   * DELETE /listings/:id/reviews/mine
-   * Remove the authenticated caller's review for a listing.
-   * Returns 404 if no review exists.
-   */
   app.delete(
     "/listings/:id/reviews/mine",
     { preHandler: app.authenticate, schema: { params: listingParamsSchema, response: { 204: z.null() } } },

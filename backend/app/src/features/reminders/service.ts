@@ -1,25 +1,9 @@
-/**
- * Expiry-reminder background job.
- *
- * Runs once shortly after startup and then every 6 hours.
- * Queries listings that are about to expire and emails the owner
- * if they have email_notifications enabled and the reminder has not
- * already been sent.
- *
- * Two reminder variants:
- *   "3zile" — listing expires within 3 days (but not within 24 h)
- *   "azi"   — listing expires within 24 h (today)
- *
- * After a reminder is sent the corresponding `reminder_*_sent_at`
- * column is stamped with `datetime('now')` to prevent duplicates.
- */
-
 import { expiryReminderEmail } from "../../lib/email.js";
 import type { AppContext } from "../../context.js";
 import { ListingsRepository } from "../../db/listings-store.js";
 
-const JOB_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6 hours
-const INITIAL_DELAY_MS = 10 * 1000; // 10 seconds after startup
+const JOB_INTERVAL_MS = 6 * 60 * 60 * 1000;
+const INITIAL_DELAY_MS = 10 * 1000;
 
 async function runExpiryReminderJob(ctx: AppContext): Promise<void> {
   const repo = new ListingsRepository(ctx.db);
@@ -64,11 +48,6 @@ async function runExpiryReminderJob(ctx: AppContext): Promise<void> {
   }
 }
 
-/**
- * Start the expiry-reminder background job.
- * Fires once after INITIAL_DELAY_MS, then repeats every JOB_INTERVAL_MS.
- * Returns a function that stops it: the app calls it when it closes.
- */
 export function startExpiryReminderJob(ctx: AppContext): () => void {
   let interval: NodeJS.Timeout | undefined;
   const timer = setTimeout(() => {

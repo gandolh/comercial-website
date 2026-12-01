@@ -49,7 +49,6 @@ export function ExpiringSection({ listings }: ExpiringSectionProps) {
             <div key={listing.id} className="group relative">
               <ListingCard listing={listing} />
 
-              {/* Expiry badge overlay */}
               <div className="absolute top-2 right-2 z-raised">
                 {isCritical ? (
                   <Badge variant="error" icon="warning">
@@ -68,7 +67,6 @@ export function ExpiringSection({ listings }: ExpiringSectionProps) {
                 )}
               </div>
 
-              {/* Renew button */}
               <div className="mt-3" onClick={handleRenewSuccess}>
                 <RenewButton
                   listingId={listing.id}

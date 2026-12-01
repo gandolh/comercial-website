@@ -12,16 +12,10 @@ export interface UploadImageOptions {
   onUploadProgress?: (progress: number) => void;
 }
 
-// Keep the old PutFileOptions export so any caller that imported it still compiles.
 export interface PutFileOptions {
   onUploadProgress?: (progress: number) => void;
 }
 
-/**
- * Upload an image for a listing via multipart/form-data (single-step).
- * Backend: POST /listings/:id/images
- * Response: { id, listing_id, url, position }
- */
 export async function uploadImage(listingId: string, file: File, options?: UploadImageOptions): Promise<ListingImage> {
   const form = new FormData();
   form.append("file", file, file.name);
@@ -36,14 +30,6 @@ export async function uploadImage(listingId: string, file: File, options?: Uploa
 
   return mapImage(response.data);
 }
-
-// ---------------------------------------------------------------------------
-// Legacy compat shims — keep old names so existing hooks compile unchanged.
-// The old two-step flow (requestUploadUrl → putImageToSignedUrl → commitImage)
-// is replaced by a single multipart POST.  We expose placeholder helpers that
-// make the three-call sequence a no-op except for the actual upload, which
-// happens inside requestUploadUrl (the first call).
-// ---------------------------------------------------------------------------
 
 /**
  * @deprecated Use uploadImage() instead.
@@ -60,18 +46,15 @@ export async function requestUploadUrl(
   options?: PutFileOptions,
 ): Promise<{ upload_url: string; s3_key: string; public_url: string }> {
   const image = await uploadImage(listingId, file, options);
-  // Stash under a synthetic "key" so commitImage can return it.
   const token = `__done__${image.id}`;
   _pendingUploads.set(token, image);
   return { upload_url: token, s3_key: token, public_url: image.url };
 }
 
-/** No-op: upload already happened in requestUploadUrl. */
 export async function putImageToSignedUrl(_uploadUrl: string, _file: File, _options?: PutFileOptions): Promise<void> {
   // Upload was already performed.  Nothing to do.
 }
 
-/** Returns the already-uploaded image from the stash. */
 export async function commitImage(
   _listingId: string,
   data: { s3_key: string; width?: number; height?: number; bytes?: number },
@@ -81,11 +64,8 @@ export async function commitImage(
     _pendingUploads.delete(data.s3_key);
     return stashed;
   }
-  // Fallback: should not happen in normal flow.
   throw new Error("commitImage: no pending upload found for key " + data.s3_key);
 }
-
-// ---------------------------------------------------------------------------
 
 export async function reorderImages(listingId: string, order: string[]): Promise<ListingImage[]> {
   const response = await axiosInstance.patch<ListingImageApi[]>(`/listings/${listingId}/images/reorder`, {

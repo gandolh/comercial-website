@@ -54,7 +54,6 @@ export const PhoneVerifyModal: React.FC<PhoneVerifyModalProps> = ({ open, onOpen
     }
   };
 
-  // The effect reads the latest handler without re-running when the handler is rebuilt each render.
   const submitCode = useEffectEvent(() => {
     void handleVerifyCode({ preventDefault: () => {} } as React.FormEvent);
   });

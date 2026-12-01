@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-/** A localStorage that records every write, so a test can say which keys were touched. */
 function stubBrowser(initial: Record<string, string>) {
   const data = new Map(Object.entries(initial));
   const writes: string[] = [];

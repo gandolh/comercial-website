@@ -38,7 +38,6 @@ export const reviewStepSchema = z.object({
   }),
 });
 
-// Used by the listing EDIT flow (EditListingPage) for price editing.
 export const locationPriceStepSchema = z.object({
   priceRon: z.number().int("Prețul trebuie să fie un număr întreg").positive("Preț invalid").nullable().optional(),
   isFree: z.boolean(),

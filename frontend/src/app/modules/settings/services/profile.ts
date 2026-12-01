@@ -25,9 +25,6 @@ export interface UploadAvatarOptions {
   onUploadProgress?: (progress: number) => void;
 }
 
-/**
- * Update profile data.
- */
 export async function updateProfile(data: UpdateProfileRequest): Promise<void> {
   await axiosInstance.patch("/users/me", data);
 }
@@ -36,11 +33,6 @@ export async function changePassword(data: ChangePasswordRequest): Promise<void>
   await axiosInstance.patch("/users/me/password", data);
 }
 
-/**
- * Upload a new avatar image via multipart/form-data (single-step).
- * Backend: POST /users/me/avatar
- * Response: { public_url, s3_key }
- */
 export async function uploadAvatar(file: File, options?: UploadAvatarOptions): Promise<AvatarUploadResponse> {
   const form = new FormData();
   form.append("file", file, file.name);

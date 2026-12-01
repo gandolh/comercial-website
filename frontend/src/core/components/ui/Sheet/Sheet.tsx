@@ -6,14 +6,9 @@ interface SheetProps {
   onClose: () => void;
   title: string;
   children: ReactNode;
-  /** A footer pinned under the scrolling body (the sheet's actions). */
   footer?: ReactNode;
 }
 
-/**
- * A bottom sheet for phones (base-ui rule 12): controlled, with the Escape guard, a title and a labelled X. An
- * outside tap closes it and drops the picks held inside, since a sheet applies them only from its footer.
- */
 export function Sheet({ open, onClose, title, children, footer }: SheetProps) {
   return (
     <Dialog.Root

@@ -1,9 +1,5 @@
 import { cn } from "@core/lib/cn";
 
-/**
- * A line-drawn fluted column (brief 23), Home's hero only: it stands at the band's edges from 1000px, scaled to the
- * hero's height. Drawn from the Roman rebrand comps. Ornament: hidden, unfocusable, no hit area.
- */
 export function Column({ className }: { className?: string }) {
   return (
     <svg

@@ -42,10 +42,6 @@ interface BundleContentsProps {
   listingId: string;
 }
 
-/**
- * BundleContents — rendered inside ListingDetailPage when `is_bundle` is true.
- * Fetches and displays the child listings that belong to this bundle.
- */
 export function BundleContents({ listingId }: BundleContentsProps) {
   const { t } = useTranslation();
   const { data: children, isLoading, isError } = useBundleItems(listingId, true);

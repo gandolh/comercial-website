@@ -5,16 +5,12 @@ import { cn } from "@core/lib/cn";
 const SIZES = { md: "size-4", lg: "size-5" } as const;
 
 interface CheckboxProps extends Omit<ComponentProps<typeof BaseCheckbox.Root>, "className" | "children"> {
-  /** The visible label. Without it, name the box with `aria-label`, or put it inside a `<label>`. */
   label?: ReactNode;
   size?: keyof typeof SIZES;
-  /** On the label when there is one, else on the box. */
   className?: string;
-  /** On the box, when there is a label too. */
   boxClassName?: string;
 }
 
-/** A tick box, with its label when it has one. */
 export function Checkbox({ label, size = "md", className, boxClassName, ...props }: CheckboxProps) {
   const box = (
     <BaseCheckbox.Root

@@ -24,7 +24,6 @@ describe("moveAssetsOutOfUploads", () => {
     expect(existsSync(path.join(assets, "listings", "l1", "pack.zip"))).toBe(true);
     expect(existsSync(path.join(uploads, "listings", "l1", "pack.zip"))).toBe(false);
     expect(existsSync(path.join(uploads, "cover.jpg"))).toBe(true);
-    // A second start finds nothing left to move.
     expect(await moveAssetsOutOfUploads(db, uploads, assets)).toBe(0);
   });
 });

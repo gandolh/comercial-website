@@ -1,9 +1,5 @@
 import { isAxiosError } from "axios";
 
-/**
- * The message for a 429 from a password check (sign-in, change password, Ward link), or null for any other
- * error. N comes from the `Retry-After` header in seconds, rounded up to minutes.
- */
 export function tooManyTriesMessage(err: unknown): string | null {
   if (!isAxiosError(err) || err.response?.status !== 429) return null;
   const seconds = Number(err.response.headers["retry-after"]);

@@ -6,10 +6,6 @@ import { FavoriteToggle } from "@app/modules/favorites/components/FavoriteToggle
 import { PreviewImage } from "@app/modules/listings/components/PreviewImage";
 import { Badge } from "@core/components/ui";
 
-/**
- * A card's price (brief 23): bronze, 800, lining tabular figures, with a smaller RON after it in the same colour.
- * Shared by the category list view (brief 24).
- */
 export function CardPrice({ priceRon }: { priceRon: number | null | undefined }) {
   return (
     <span className="text-price font-extrabold text-gold-ink tabular-nums">

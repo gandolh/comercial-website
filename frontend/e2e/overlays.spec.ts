@@ -1,7 +1,6 @@
 import path from "node:path";
 import { test, expect, IDS, openScreen } from "./fixtures";
 
-// The cookie banner, a toast and a modal, shot once per width into SHOTS_DIR (kept out of git).
 const dir = process.env.SHOTS_DIR;
 
 for (const width of [1280, 390]) {

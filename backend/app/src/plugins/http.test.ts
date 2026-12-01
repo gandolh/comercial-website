@@ -6,7 +6,6 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-/** A bare Fastify with the HTTP plugins and a health route, as the app registers them. */
 async function buildApp(overrides: Partial<HttpOptions> = {}) {
   const uploadsDir = await mkdtemp(path.join(tmpdir(), "mercatus-test-"));
   const app = Fastify();

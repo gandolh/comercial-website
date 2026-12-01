@@ -39,13 +39,10 @@ export function AssetUploadStep({
 
     try {
       for (const file of files) {
-        // Request upload URL
         const { upload_url, s3_key } = await requestAssetUploadUrl(listingId, file);
 
-        // Upload file to S3
         await putAssetToSignedUrl(upload_url, file);
 
-        // Commit asset
         await commitAsset(listingId, {
           s3_key,
           original_filename: file.name,
@@ -79,7 +76,6 @@ export function AssetUploadStep({
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     void handleUploadFiles(files);
-    // Reset input
     e.target.value = "";
   };
 
@@ -111,7 +107,6 @@ export function AssetUploadStep({
       )}
 
       <div className="space-y-6">
-        {/* Upload area */}
         <div
           onDragOver={handleDragOver}
           onDrop={handleDrop}
@@ -135,7 +130,6 @@ export function AssetUploadStep({
           </label>
         </div>
 
-        {/* Assets list */}
         {hasAssets && (
           <div className="space-y-4">
             <div className="flex items-center justify-between px-1">

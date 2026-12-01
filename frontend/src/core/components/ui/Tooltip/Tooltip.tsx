@@ -3,7 +3,6 @@ import type { ReactElement, ReactNode } from "react";
 
 interface TooltipProps {
   content: ReactNode;
-  /** The control the tooltip labels. It is passed through `render`, so it is the trigger and nothing nests in it. */
   children: ReactElement;
   side?: "top" | "bottom" | "left" | "right";
   delay?: number;

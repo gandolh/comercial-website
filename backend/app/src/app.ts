@@ -1,5 +1,3 @@
-// Builds the API: the Fastify app, its plugins and every route, on a prepared data folder (prepareStorage).
-// server.ts listens on it; tests build the same app on a temporary database (test-app.ts). It never listens.
 import { auth } from "./plugins/auth.js";
 import { createDb } from "./db/index.js";
 import { AttemptLimiter } from "./lib/attempt-limiter.js";
@@ -31,33 +29,23 @@ import { payoutsRoutes } from "./features/payouts/index.js";
 import { wardClientFrom } from "./features/ward/index.js";
 import type { WardClient } from "../vendor/ward/ward-auth.js";
 
-/** Fastify's options that belong to the process. server.ts sets them; a test leaves them out. */
 type ServerOptions = Pick<FastifyServerOptions, "logger" | "trustProxy" | "connectionTimeout" | "keepAliveTimeout">;
 
 export interface BuildAppOptions {
   server?: ServerOptions;
-  /** Overrides the client `config.ward` would make: tests pass a fake, or `null` for local login only. */
   ward?: WardClient | null;
-  /** Run the expiry-reminder job while the app is up. server.ts turns it on; tests leave it off. */
   reminders?: boolean;
 }
 
-/**
- * The app, ready to listen and not listening. Closing it stops the reminder job and closes the database.
- */
 export async function buildApp(
   config: Config,
   options: BuildAppOptions = {},
 ): Promise<{ app: FastifyInstance; ctx: AppContext }> {
   const app = Fastify(options.server);
-  // Zod checks every request and encodes every reply, in every plugin registered below.
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
 
-  // The error plugin first: it sets the error and 404 handlers on the root, so every plugin after it,
-  // and every route, answers in its body.
   await app.register(errors);
-  // Then the other cross-cutting plugins, by name: CORS, compression, multipart and /uploads/, then auth.
   await app.register(http, { corsOrigins: getCorsOrigins(config.corsAllowedOrigins), uploadsDir: config.uploadsDir });
   await app.register(auth, { secret: config.jwtSecret });
 
@@ -82,7 +70,6 @@ export async function buildApp(
     await ctx.db.destroy();
   });
 
-  // The features, each an encapsulated plugin given the context: its hooks stay inside it.
   await app.register(healthRoutes);
 
   await app.register(authRoutes, ctx);

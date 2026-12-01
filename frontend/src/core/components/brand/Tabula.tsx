@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@core/lib/cn";
 
-/** A dovetail handle (ansa) with its ring, 30 × 84 (19 × 54 under 768px); the right one is mirrored. */
 function Ansa({ side }: { side: "left" | "right" }) {
   return (
     <svg
@@ -24,11 +23,6 @@ function Ansa({ side }: { side: "left" | "right" }) {
   );
 }
 
-/**
- * The inscription tablet, a tabula ansata (brief 23), Home's hero only: marble with a double gold rule (1px, a 5px
- * marble gap, 1px; 4px on phones) and a dovetail handle on each side, which phones under 600px drop. The frame and
- * the handles are ornament (aria-hidden); the children are the hero's content.
- */
 export function Tabula({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div

@@ -1,8 +1,5 @@
 import { test, expect, openScreen } from "./fixtures";
 
-// The product's visible name is Mercatus (brief 26), and the code name my-olx is gone (brief 27); the paths and the
-// stack keep piataro.
-
 test("the tab title, the wordmark and the footer say Mercatus", async ({ page }) => {
   await openScreen(page, { name: "home", path: "/" });
   await expect(page).toHaveTitle(/^Mercatus/);

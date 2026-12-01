@@ -7,7 +7,6 @@ import { ListingsRepository } from "./listings-store.js";
 function createInMemoryDb(): Kysely<DbSchema> {
   const sqlite = new Database(":memory:");
 
-  // Minimal schema: users + listings (with digital-asset columns)
   sqlite.exec(`
     CREATE TABLE users (
       id            TEXT PRIMARY KEY DEFAULT (lower(hex(randomblob(16)))),
@@ -62,7 +61,6 @@ describe("ListingsRepository.getTotalDownloadsForUser", () => {
     db = createInMemoryDb();
     repo = new ListingsRepository(db);
 
-    // Insert two users
     await db
       .insertInto("users")
       .values([

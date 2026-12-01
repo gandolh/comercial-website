@@ -12,7 +12,6 @@ import type { UsersTable } from "../../db/schema.js";
 import { requireUserId } from "../../plugins/auth.js";
 import { listingCardSchema } from "../listings/index.js";
 import { avatarSchema, myStatsSchema, publicUserSchema, userSummarySchema } from "./schemas.js";
-// Helpers
 function imageUrl(s3Key: string, config: Config): string | null {
   if (!s3Key) return null;
   if (s3Key.startsWith("http://") || s3Key.startsWith("https://")) {
@@ -31,7 +30,6 @@ function toISOString(val: string | Date): string {
   return toDate(val).toISOString();
 }
 
-/** The columns the user summary reads. */
 type SummaryRow = Pick<
   Selectable<UsersTable>,
   | "id"
@@ -51,13 +49,10 @@ type SummaryRow = Pick<
   | "ward_subject"
 >;
 
-// The reply types, from their schemas.
 type UserSummary = z.infer<typeof userSummarySchema>;
 type MyStatsResponse = z.infer<typeof myStatsSchema>;
 type PublicUserResponse = z.infer<typeof publicUserSchema>;
 type ListingCardResponse = z.infer<typeof listingCardSchema>;
-
-// ─── Input schemas ───────────────────────────────────────────────────────────
 
 const updateMeSchema = z.object({
   display_name: z.string().min(2).max(60).optional(),
@@ -81,13 +76,11 @@ const changePasswordSchema = z.object({
 
 const userParamsSchema = z.object({ id: z.string() });
 
-/** `active` filters by "true" (anything else: inactive); a repeated key arrives as a list, as before. */
 const userListingsQuerySchema = z.object({
   active: z.union([z.string(), z.array(z.string())]).optional(),
 });
 
 export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) => {
-  // GET /users/me — return current user's summary
   app.get(
     "/users/me",
     { preHandler: app.authenticate, schema: { response: { 200: userSummarySchema } } },
@@ -141,7 +134,6 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
     },
   );
 
-  // PATCH /users/me — update display_name and/or avatar and/or email_notifications
   app.patch(
     "/users/me",
     { preHandler: app.authenticate, schema: { body: updateMeSchema, response: { 200: userSummarySchema } } },
@@ -188,7 +180,6 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
       });
 
       if (Object.keys(updates).length === 0) {
-        // No updates provided
         const user = await ctx.db
           .selectFrom("users")
           .select([
@@ -233,7 +224,6 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
     },
   );
 
-  // GET /users/me/stats — return stats
   app.get(
     "/users/me/stats",
     { preHandler: app.authenticate, schema: { response: { 200: myStatsSchema } } },
@@ -241,7 +231,6 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
       const userId = requireUserId(request);
       const now = new Date();
 
-      // Listing stats
       const listings = await ctx.db
         .selectFrom("listings")
         .select(["id", "active", "expires_at", "created_at"])
@@ -278,7 +267,6 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
         week_resets_at = new Date(oldestInWindow.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
       }
 
-      // Messaging stats
       const unreadResult = await ctx.db
         .selectFrom("messages")
         .innerJoin("conversations", "messages.conversation_id", "conversations.id")
@@ -298,7 +286,6 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
 
       const conversation_count = conversationResult ? parseInt(String(conversationResult.count)) : 0;
 
-      // Favorites count
       const favoritesResult = await ctx.db
         .selectFrom("favorites")
         .select(ctx.db.fn.count("listing_id").as("count"))
@@ -328,7 +315,6 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
     },
   );
 
-  // PATCH /users/me/password — change password
   app.patch(
     "/users/me/password",
     { preHandler: app.authenticate, schema: { body: changePasswordSchema, response: { 200: z.object({}) } } },
@@ -363,7 +349,6 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
     },
   );
 
-  // POST /users/me/avatar — multipart upload, read by request.file(): no body schema
   app.post(
     "/users/me/avatar",
     { preHandler: app.authenticate, schema: { response: { 200: avatarSchema } } },
@@ -398,7 +383,6 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
     },
   );
 
-  // GET /users/:id — public user info
   app.get(
     "/users/:id",
     { schema: { params: userParamsSchema, response: { 200: publicUserSchema } } },
@@ -426,7 +410,6 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
         throw AppError.notFound();
       }
 
-      // Count active, non-expired listings and sum download_count
       const [listingsResult, downloadsResult] = await Promise.all([
         ctx.db
           .selectFrom("listings")
@@ -466,7 +449,6 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
     },
   );
 
-  // GET /users/:id/listings — user's listings as cards
   app.get(
     "/users/:id/listings",
     {
@@ -485,7 +467,6 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
         .select(["id", "title", "price_ron", "category", "active", "expires_at", "created_at", "user_id"])
         .where("user_id", "=", id);
 
-      // Filter by active status if specified
       if (active !== undefined) {
         const activeFlag = active === "true" ? 1 : 0;
         query = query.where(sql<SqlBool>`active = ${activeFlag}`);
@@ -493,7 +474,6 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
 
       const listings = await query.execute();
 
-      // Get seller's phone_verified status
       const seller = await ctx.db
         .selectFrom("users")
         .select(["phone_verified"])
@@ -502,7 +482,6 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
 
       const seller_verified = Boolean(seller?.phone_verified);
 
-      // Get cover images for each listing
       const coverImages = await ctx.db
         .selectFrom("listing_images")
         .select(["listing_id", "s3_key"])

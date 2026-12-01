@@ -1,12 +1,9 @@
-/* The layer order, fixed by the first statement: the self-hosted font sits in `vendor`, after `base`. */
 @layer theme, base, vendor, components, utilities;
 
 @import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap");
 
 @import "tailwindcss";
 
-/* The faces, self-hosted from @fontsource (brief 21): Cinzel 600 and 700 for the capitals, Alegreya Sans 400, 500,
-   700 and 800 for everything else, each in its latin and latin-ext subsets (ă â î in latin, ș ț in latin-ext). */
 @import "@fontsource/cinzel/latin-600.css" layer(vendor);
 @import "@fontsource/cinzel/latin-ext-600.css" layer(vendor);
 @import "@fontsource/cinzel/latin-700.css" layer(vendor);
@@ -21,9 +18,6 @@
 @import "@fontsource/alegreya-sans/latin-ext-800.css" layer(vendor);
 
 @theme {
-  /* The Roman identity (brief 21, 2026-11-21), on brief 14's role names. Light. Porphyry shell, vexillum red for
-     the one filled action, the selected state, links and a control in use; gold for lines and ornament only, its
-     text-safe shade (gold-ink, bronze) for prices and small words; travertine and marble neutrals. */
   --color-primary: #9a2617;
   --color-on-primary: #fdf8f0;
   --color-primary-container: #7c1c0f;
@@ -34,18 +28,18 @@
   --color-on-primary-fixed-variant: #9a2617;
   --color-secondary: #6f5216;
   --color-on-secondary: #fdf8f0;
-  --color-secondary-container: #ece2e8; /* the tonal button: a porphyry tint, never gold */
+  --color-secondary-container: #ece2e8;
   --color-on-secondary-container: #2d1026;
   --color-secondary-fixed: #ece2e8;
-  --color-secondary-fixed-dim: #dfd0da; /* the tonal button's hover */
+  --color-secondary-fixed-dim: #dfd0da;
   --color-on-secondary-fixed: #2d1026;
   --color-on-secondary-fixed-variant: #6f5216;
   --color-tertiary: #6f5216;
   --color-on-tertiary: #fdf8f0;
-  --color-tertiary-container: #2d1026; /* porphyry: the verified chip, a switch that is on */
+  --color-tertiary-container: #2d1026;
   --color-on-tertiary-container: #f7efe2;
   --color-tertiary-fixed: #f3e7cf;
-  --color-tertiary-fixed-dim: #4a1f3f; /* the porphyry button's hover */
+  --color-tertiary-fixed-dim: #4a1f3f;
   --color-on-tertiary-fixed: #2d1026;
   --color-on-tertiary-fixed-variant: #6f5216;
   --color-background: #f1ece2;
@@ -78,53 +72,47 @@
   --color-nav-band: #2d1026;
   --color-on-nav-band: #f7efe2;
   --color-on-nav-band-variant: #d8b35c;
-  /* NEW in brief 21 */
-  --color-action-fill: #9a2617; /* the one filled action per screen */
+  --color-action-fill: #9a2617;
   --color-on-action-fill: #fdf8f0;
   --color-action-fill-hover: #7c1c0f;
-  --color-gold: #b8892e; /* lines and ornament only, never text */
-  --color-gold-ink: #6f5216; /* bronze: prices, category icons, small words in gold */
-  --color-niche: #efe7d8; /* the category niche's fill */
+  --color-gold: #b8892e;
+  --color-gold-ink: #6f5216;
+  --color-niche: #efe7d8;
 
-  /* Typography: Cinzel capitals (--font-cap) for the wordmark, fixed page titles and section titles only; Alegreya
-     Sans for everything else, listing titles included (user content). */
   --font-cap: "Cinzel", "Trajan Pro", Georgia, serif;
   --font-headline: "Alegreya Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-body: "Alegreya Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-label: "Alegreya Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  /* Type scale: six sizes, three weights (400, 600, 800; Alegreya Sans has no 600, so it draws 700) */
   --text-hero: 2.5rem;
   --text-hero--line-height: 2.875rem;
-  --text-hero--font-weight: 800; /* home head; 30/36 on a phone */
+  --text-hero--font-weight: 800;
   --text-title: 1.875rem;
   --text-title--line-height: 2.25rem;
-  --text-title--font-weight: 800; /* page title, listing title, CTA head; 24/30 on a phone */
+  --text-title--font-weight: 800;
   --text-price: 1.5rem;
   --text-price--line-height: 1.75rem;
-  --text-price--font-weight: 800; /* card price, section head */
+  --text-price--font-weight: 800;
   --text-body: 1rem;
   --text-body--line-height: 1.5rem;
-  --text-body--font-weight: 400; /* body, nav, buttons (600) */
+  --text-body--font-weight: 400;
   --text-card-title: 1rem;
   --text-card-title--line-height: 1.375rem;
   --text-card-title--font-weight: 600;
   --text-control: 0.875rem;
   --text-control--line-height: 1.25rem;
-  --text-control--font-weight: 400; /* segments, chips, labels, meta; chosen = 600 */
+  --text-control--font-weight: 400;
   --text-label: 0.75rem;
   --text-label--line-height: 1rem;
-  --text-label--font-weight: 400; /* badges, bottom bar */
+  --text-label--font-weight: 400;
 
-  /* Border radius: stone-cut (brief 21): 6px cards and controls, 4px segments */
   --radius: 0.25rem;
-  --radius-lg: 0.25rem; /* segment (4) */
-  --radius-control: 0.375rem; /* buttons, sort select, fields (6) */
-  --radius-xl: 0.375rem; /* card, track, panel (6) */
-  --radius-2xl: 0.375rem; /* CTA band, sheet, search (6) */
+  --radius-lg: 0.25rem;
+  --radius-control: 0.375rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.375rem;
   --radius-full: 9999px;
 
-  /* Shadow tokens, light: tinted with porphyry (#2d1026) */
   --shadow-card: 0 1px 2px rgba(45, 16, 38, 0.1), 0 4px 12px rgba(45, 16, 38, 0.07);
   --shadow-band: 0 2px 4px rgba(45, 16, 38, 0.08), 0 8px 20px rgba(45, 16, 38, 0.06);
   --shadow-popup: 0 8px 32px rgba(45, 16, 38, 0.16);
@@ -134,7 +122,6 @@
   --shadow-focus: 0 0 0 1px rgba(154, 38, 23, 0.3);
   --shadow-focus-error: 0 0 0 1px rgba(179, 38, 30, 0.4);
 
-  /* Stacking: the navbar sits under every overlay, a menu or tooltip over a dialog, a toast over all */
   --z-index-raised: 10;
   --z-index-nav: 40;
   --z-index-overlay: 50;
@@ -142,9 +129,6 @@
   --z-index-toast: 70;
 }
 
-/* The dark theme: the same roles, redefined under data-theme="dark". A choice of System is resolved to light or dark
-   in script, so this sheet has no media query for the colours. color-scheme follows the attribute here, in this
-   stylesheet, because the build rewrites light-dark() into variables that follow a color-scheme declared beside them. */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 :root {
@@ -153,8 +137,6 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  /* The Roman identity, dark: the porphyry bar over a basalt ground. Primary stays a light salmon for links, text and
-     outlines; the filled action has its own deeper red (action-fill) with white on it. */
   --color-primary: #f0937c;
   --color-on-primary: #2e0b05;
   --color-primary-container: #f6b2a1;
@@ -230,8 +212,6 @@
     box-sizing: border-box;
   }
 
-  /* Alegreya Sans defaults to old-style figures and has a small x-height: the root sets lining figures and a 0.5
-     size adjust, which every Alegreya Sans text inherits (brief 21). */
   body {
     margin: 0;
     font-family: var(--font-body);
@@ -252,13 +232,10 @@
     font-family: var(--font-headline);
   }
 
-  /* Cinzel is drawn at its own size. */
   .font-cap {
     font-size-adjust: none;
   }
 
-  /* tabular-nums alone would drop the root's lining figures (Tailwind writes font-variant-numeric whole), so a
-     tabular number keeps lining-nums in it. */
   .tabular-nums {
     --tw-numeric-figure: lining-nums;
   }
@@ -270,8 +247,6 @@
   }
 }
 
-/* Outside every layer on purpose: it beats a text-* size on an icon, and the 31 inline font sizes on icons
-   rely on it (scripts/conventions.json). Moving it into a layer would resize every icon with a losing text-*. */
 .material-symbols-outlined {
   font-variation-settings:
     "FILL" 0,
@@ -279,7 +254,7 @@
     "GRAD" 0,
     "opsz" 24;
   font-size: 24px;
-  font-size-adjust: none; /* not the root's 0.5: an icon keeps its size */
+  font-size-adjust: none;
   line-height: 1;
   user-select: none;
 }

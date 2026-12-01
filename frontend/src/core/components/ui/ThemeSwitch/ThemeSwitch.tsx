@@ -4,10 +4,6 @@ import { Radio, RadioGroup } from "../RadioGroup";
 
 const THEMES: readonly Theme[] = ["light", "dark", "system"];
 
-/**
- * Light, Dark or System, kept on this device. A RadioGroup, because nothing goes to a server on a pick (base-ui
- * rules 14 and 16): the arrow keys may try each option.
- */
 export function ThemeSwitch() {
   const { t } = useTranslation();
   const theme = useTheme((state) => state.theme);

@@ -1,5 +1,3 @@
-// The one reader of the environment. The server, the seed commands, the owner command and the migrator take
-// their settings from here; nothing else in backend/app/src reads process.env.
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,7 +5,6 @@ import { z } from "zod";
 import { wardClientOptionsFromEnv } from "../vendor/ward/ward-auth.js";
 import type { WardClientOptions } from "../vendor/ward/ward-auth.js";
 
-/** backend/.env, two levels up from app/src (dev) and from app/dist (a build), never from the working directory. */
 const ENV_FILE = fileURLToPath(new URL("../../.env", import.meta.url));
 
 const LOG_LEVELS = ["fatal", "error", "warn", "info", "debug", "trace", "silent"] as const;
@@ -16,7 +13,6 @@ type LogLevel = (typeof LOG_LEVELS)[number];
 export interface Config {
   databasePath: string;
   uploadsDir: string;
-  /** Files for sale. Outside `uploadsDir`, which is served publicly: assets go out only through the download routes. */
   assetsDir: string;
   publicBaseUrl: string;
   jwtSecret: string;
@@ -25,15 +21,11 @@ export interface Config {
   host: string;
   port: number;
   frontendBaseUrl: string;
-  /** `LOG_LEVEL`, `info` by default. */
   logLevel: LogLevel;
-  /** `TRUSTED_PROXIES`, comma-separated addresses or CIDR ranges whose `X-Forwarded-For` Fastify believes. */
   trustedProxies: string[];
-  /** The five `WARD_OIDC_*` settings, or undefined when `WARD_OIDC_ISSUER` is unset (local login only). */
   ward: WardClientOptions | undefined;
 }
 
-/** The environment can't run the command. The message names what is wrong. */
 export class ConfigError extends Error {
   constructor(message: string) {
     super(message);
@@ -41,12 +33,10 @@ export class ConfigError extends Error {
   }
 }
 
-/** `KEY=` copied from an example file counts as unset, so the default applies rather than an empty string. */
 function unset(value: unknown): unknown {
   return value === "" ? undefined : value;
 }
 
-/** A whole number, or undefined when the value isn't one: the default then applies, as it always has. */
 function lenientInt(value: unknown): unknown {
   if (typeof value !== "string" || value === "") return undefined;
   const parsed = parseInt(value, 10);
@@ -71,16 +61,10 @@ const envSchema = z.object({
   TRUSTED_PROXIES: z.preprocess(unset, z.string().default("loopback")),
 });
 
-/** A zod failure as one line per bad variable. */
 function describe(error: z.ZodError): string {
   return error.issues.map((issue) => issue.message).join("\n");
 }
 
-/**
- * The SQLite file and the two file folders. A relative default is from the folder the command runs in
- * (`data/` beside it), as it always was; the container sets all three. The server and the seed
- * commands share this rule.
- */
 export function resolveDataPaths(env: NodeJS.ProcessEnv = process.env): {
   databasePath: string;
   uploadsDir: string;
@@ -94,11 +78,6 @@ export function resolveDataPaths(env: NodeJS.ProcessEnv = process.env): {
   };
 }
 
-/**
- * The server's settings, parsed once at start. Throws `ConfigError` when the environment can't run it:
- * `JWT_SECRET` is required everywhere, a container included, so a deploy that forgets it fails at start
- * rather than signing tokens with nothing. Tests pass their own `env`.
- */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const parsed = envSchema.safeParse(env);
   if (!parsed.success) throw new ConfigError(describe(parsed.error));
@@ -116,12 +95,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     trustedProxies: e.TRUSTED_PROXIES.split(",")
       .map((item) => item.trim())
       .filter((item) => item !== ""),
-    // An incomplete set throws here, at start: always a deploy mistake.
     ward: wardClientOptionsFromEnv(env),
   };
 }
 
-/** The owner's account, for `npm run create-owner` (sign-up is closed). */
 export function loadOwnerConfig(env: NodeJS.ProcessEnv = process.env): {
   email: string;
   password: string;
@@ -135,20 +112,12 @@ export function loadOwnerConfig(env: NodeJS.ProcessEnv = process.env): {
   return { email, password, name, databasePath: resolveDataPaths(env).databasePath };
 }
 
-/**
- * `npm run seed:dev` makes accounts with a known password, so it runs only in development. This is the
- * one place that reads `NODE_ENV` (an exception in scripts/conventions.json): the guard must not go.
- */
 export function loadDevSeedConfig(env: NodeJS.ProcessEnv = process.env): { databasePath: string } {
   if (env.NODE_ENV !== "development")
     throw new ConfigError("seed:dev creates accounts with a known password; it runs only with NODE_ENV=development.");
   return { databasePath: resolveDataPaths(env).databasePath };
 }
 
-/**
- * Reads backend/.env into the environment when there is one, and returns its path. Optional on purpose: a
- * container has none and passes real variables. A variable the environment already has keeps its value.
- */
 export function loadEnvFile(file: string = ENV_FILE): string | undefined {
   if (!existsSync(file)) return undefined;
   process.loadEnvFile(file);

@@ -1,6 +1,5 @@
 import { test as base, expect, type Page } from "@playwright/test";
 
-/** The dev seed's ids (backend/seed/dev): the demo account owns the third listing; the second is a paid file. */
 export const IDS = {
   listing: "10000000000000000000000000000002",
   ownListing: "10000000000000000000000000000003",
@@ -10,11 +9,9 @@ export const IDS = {
 export interface Screen {
   name: string;
   path: string;
-  /** Needs the dev account's session. */
   signedIn?: boolean;
 }
 
-/** Every screen of the app a visitor or the owner reaches by a URL. */
 export const SCREENS: Screen[] = [
   { name: "home", path: "/" },
   { name: "categories", path: "/categorii" },
@@ -59,7 +56,6 @@ async function sessionToken(): Promise<string> {
 
 export type Theme = "light" | "dark" | "system";
 
-/** Opens a screen with the cookie banner answered, a theme chosen and, when asked, the dev account signed in. */
 export async function openScreen(page: Page, screen: Screen, theme: Theme = "light") {
   const token = screen.signedIn ? await sessionToken() : null;
   await page.addInitScript(

@@ -14,7 +14,6 @@ interface Tab {
   exact?: boolean;
 }
 
-/** The phone's five places, in place of a menu drawer; Adaugă Anunț stays in the top bar. */
 export function BottomBar() {
   const { t } = useTranslation();
   const { isAuthenticated } = useAuth();

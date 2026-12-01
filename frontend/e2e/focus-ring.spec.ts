@@ -17,7 +17,6 @@ for (const screen of SCREENS) {
           const shadow = s.boxShadow !== "none";
           return outline || shadow;
         };
-        // A field inside a ring-on-focus-within wrapper (the home search) shows the wrapper's ring.
         let ring = ringOf(el);
         for (
           let n: Element | null = el.parentElement, depth = 0;

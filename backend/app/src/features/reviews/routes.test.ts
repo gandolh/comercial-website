@@ -1,6 +1,3 @@
-/**
- * Reviews through the API: a paid buyer's review, its schema, and deleting it.
- */
 import { describe, it, expect, afterEach } from "vitest";
 import { startTestApp } from "../../testing/test-app.js";
 

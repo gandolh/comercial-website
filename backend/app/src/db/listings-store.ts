@@ -22,7 +22,6 @@ export interface ListingRow {
   download_count: number;
   reminder_3day_sent_at: string | null;
   reminder_expiry_sent_at: string | null;
-  /** 0 or 1 — whether this listing is a bundle (added in 20260621030000_bundles.sql). */
   is_bundle: number | boolean;
 }
 
@@ -149,25 +148,13 @@ export class ListingsRepository {
       .execute();
   }
 
-  /**
-   * Build an FTS5 MATCH expression from a raw query string.
-   * Escapes characters with special meaning in FTS5 expressions.
-   * Appends '*' to the last token for prefix matching.
-   */
   private buildFtsQuery(rawQ: string): string {
-    // Remove characters that have special meaning in FTS5 MATCH syntax
     const sanitized = rawQ.replace(/["'()*^:]/g, " ").trim();
     const tokens = sanitized.split(/\s+/).filter(Boolean);
     if (tokens.length === 0) return '""';
-    // Wrap each token in double quotes; append '*' to last for prefix matching
     return tokens.map((t, i) => (i === tokens.length - 1 ? `"${t}"*` : `"${t}"`)).join(" ");
   }
 
-  /**
-   * A user's own listings for the dashboard ("Anunțurile mele"), newest first. `expired` lists those
-   * past their expiry; `active: true` the live ones (active and not expired); `active: false` the ones
-   * the owner switched off. With no filter, all of them.
-   */
   async listByOwner(
     userId: string,
     filter: { active?: boolean; expired?: boolean },
@@ -211,7 +198,6 @@ export class ListingsRepository {
     const pageNumber = Math.max(page, 1);
     const offset = (pageNumber - 1) * perPageClamped;
 
-    // When a text query is provided, delegate to FTS5-backed search.
     if (q && q.trim()) {
       return this._searchWithFts(
         q.trim(),
@@ -229,7 +215,6 @@ export class ListingsRepository {
       );
     }
 
-    // Filter-only path (no text query): use Kysely query builder.
     let query = this.db.selectFrom("listings").selectAll();
 
     if (userId) {
@@ -297,7 +282,6 @@ export class ListingsRepository {
         countQuery = countQuery.where(sql<SqlBool>`created_at >= datetime('now', '-7 days')`);
       }
     }
-    // `$if` keeps the builder's type: the join is only for this filter.
     countQuery = countQuery.$if(Boolean(verified), (qb) =>
       qb.leftJoin("users", "listings.user_id", "users.id").where(sql<SqlBool>`users.phone_verified = 1`),
     );
@@ -310,20 +294,6 @@ export class ListingsRepository {
     return { listings, total };
   }
 
-  /**
-   * FTS5-backed search.
-   *
-   * Joins the `listings_fts` virtual table with `listings` (alias `l`) to
-   * apply the full-text match and all other filters in a single query.
-   * Uses Kysely's `executeQuery(CompiledQuery.raw(...))` to run parameterised
-   * raw SQL while keeping the rest of the repository typed.
-   *
-   * Ordering:
-   *   - sort=relevanta (or default when q present): bm25(listings_fts) ASC
-   *     (SQLite returns negative BM25; lower value = better match)
-   *   - sort=noi: created_at DESC
-   *   - sort=pret_asc / pret_desc: price_ron ASC/DESC
-   */
   private async _searchWithFts(
     q: string,
     category: string | undefined,
@@ -340,7 +310,6 @@ export class ListingsRepository {
   ): Promise<{ listings: ListingRow[]; total: number }> {
     const ftsMatch = this.buildFtsQuery(q);
 
-    // Collect parameterised extra WHERE conditions on the listings alias `l`.
     const extraConditions: string[] = [];
     const extraParams: unknown[] = [];
 
@@ -378,7 +347,6 @@ export class ListingsRepository {
       }
     }
 
-    // Optional JOIN for verified-seller filter
     const verifiedJoin = verified ? "INNER JOIN users u ON l.user_id = u.id AND u.phone_verified = 1" : "";
 
     const andExtra = extraConditions.length > 0 ? " AND " + extraConditions.join(" AND ") : "";
@@ -391,7 +359,6 @@ export class ListingsRepository {
     } else if (sort === "noi") {
       orderBy = "ORDER BY l.created_at DESC";
     } else {
-      // relevanta or default when q is present: BM25 relevance (lower = better)
       orderBy = "ORDER BY bm25(listings_fts) ASC";
     }
 
@@ -545,25 +512,6 @@ export class ListingsRepository {
       .executeTakeFirst();
   }
 
-  /**
-   * Returns listings due for expiry reminders.
-   *
-   * A listing is due for the "3zile" reminder when:
-   *   - active = 1
-   *   - expires_at > datetime('now')
-   *   - expires_at <= datetime('now', '+3 days')
-   *   - reminder_3day_sent_at IS NULL
-   *   - the owner has email_notifications = 1
-   *
-   * A listing is due for the "azi" reminder when:
-   *   - active = 1
-   *   - expires_at <= datetime('now', '+1 day')   (expires within 24 h)
-   *   - expires_at > datetime('now')              (not yet expired)
-   *   - reminder_expiry_sent_at IS NULL
-   *   - the owner has email_notifications = 1
-   *
-   * Uses raw SQL to stay SQLite-compatible and avoid complex Kysely unions.
-   */
   async getDueExpiryReminders(): Promise<ExpiryReminderRow[]> {
     const querySQL = `
       SELECT
@@ -608,7 +556,6 @@ export class ListingsRepository {
     return (result.rows ?? []) as unknown as ExpiryReminderRow[];
   }
 
-  /** Mark the 3-day reminder as sent for the given listing. */
   async markReminder3daySent(listingId: string): Promise<void> {
     await this.db
       .updateTable("listings")
@@ -617,7 +564,6 @@ export class ListingsRepository {
       .execute();
   }
 
-  /** Mark the expiry-day reminder as sent for the given listing. */
   async markReminderExpirySent(listingId: string): Promise<void> {
     await this.db
       .updateTable("listings")

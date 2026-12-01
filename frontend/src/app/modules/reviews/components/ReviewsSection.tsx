@@ -10,11 +10,8 @@ import { Button } from "@core/components/ui/Button/Button";
 import { Textarea } from "@core/components/ui/Textarea/Textarea";
 import { Radio, RadioGroup } from "@core/components/ui";
 
-// ─── Star display/picker ──────────────────────────────────────────────────────
-
 interface StarRatingProps {
   value: number;
-  /** If true, stars are interactive (picker mode). */
   interactive?: boolean;
   onChange?: (value: number) => void;
   size?: "sm" | "md";
@@ -69,8 +66,6 @@ function StarRating({ value, interactive = false, onChange, size = "md" }: StarR
   );
 }
 
-// ─── Single review card ───────────────────────────────────────────────────────
-
 function ReviewCard({ review }: { review: Review }) {
   const { t } = useTranslation();
   const name = review.buyer_display_name ?? t("reviews.anonymousBuyer");
@@ -98,8 +93,6 @@ function ReviewCard({ review }: { review: Review }) {
   );
 }
 
-// ─── Aggregate summary strip ──────────────────────────────────────────────────
-
 interface AggregateSummaryProps {
   ratingAvg: number | null;
   ratingCount: number;
@@ -124,8 +117,6 @@ function AggregateSummary({ ratingAvg, ratingCount }: AggregateSummaryProps) {
     </div>
   );
 }
-
-// ─── Review form ──────────────────────────────────────────────────────────────
 
 interface ReviewFormProps {
   listingId: string;
@@ -188,11 +179,8 @@ function ReviewForm({ listingId, existingReview, onSuccess }: ReviewFormProps) {
   );
 }
 
-// ─── Main ReviewsSection ──────────────────────────────────────────────────────
-
 interface ReviewsSectionProps {
   listingId: string;
-  /** True when the authenticated user has a paid order for this listing. */
   canReview: boolean;
 }
 
@@ -202,7 +190,6 @@ export function ReviewsSection({ listingId, canReview }: ReviewsSectionProps) {
   const deleteMutation = useDeleteReview(listingId);
   const [showForm, setShowForm] = useState(false);
 
-  // The user's own review (null until loaded)
   const myReview = data?.reviews.find((r) => r.buyer_user_id !== undefined && canReview) ?? null;
 
   const handleDelete = async () => {
@@ -216,21 +203,18 @@ export function ReviewsSection({ listingId, canReview }: ReviewsSectionProps) {
 
   return (
     <section className="space-y-6" aria-labelledby="reviews-heading">
-      {/* Header */}
       <div className={`${SECTION_RULE} flex items-center justify-between gap-4`}>
         <h2 id="reviews-heading" className={`${SECTION_TITLE} text-on-surface`}>
           {t("reviews.title")}
         </h2>
       </div>
 
-      {/* Aggregate summary */}
       {isLoading ? (
         <div className="h-10 rounded-xl bg-surface-container motion-safe:animate-pulse" />
       ) : (
         <AggregateSummary ratingAvg={data?.rating_avg ?? null} ratingCount={data?.rating_count ?? 0} />
       )}
 
-      {/* Buyer review form / CTA */}
       {canReview && (
         <div className="space-y-4 rounded-xl bg-surface-container p-5">
           {myReview && !showForm ? (
@@ -272,7 +256,6 @@ export function ReviewsSection({ listingId, canReview }: ReviewsSectionProps) {
         </div>
       )}
 
-      {/* Review list */}
       {isLoading ? (
         <div className="space-y-3">
           {[0, 1, 2].map((i) => (

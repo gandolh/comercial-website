@@ -5,7 +5,6 @@ import { test, expect, SCREENS, openScreen, type Theme } from "./fixtures";
 const settings = SCREENS.find((screen) => screen.name === "settings") ?? SCREENS[0];
 const shotsDir = process.env.SHOTS_DIR;
 
-/** The "Autentificare cu Ward" section on the account settings. Ward is stubbed on: the dev API runs without it. */
 test.describe("linking Ward asks for the password", () => {
   test.beforeEach(async ({ page }) => {
     await page.route("**/auth/ward/status", (route) =>

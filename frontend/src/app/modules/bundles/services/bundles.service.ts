@@ -1,19 +1,11 @@
 import { axiosInstance } from "@core/lib/axios";
 import type { BundleChildCard } from "../types/bundle";
 
-/**
- * Fetch the child listing cards for a bundle listing.
- * Public endpoint — no auth required.
- */
 export async function fetchBundleItems(bundleListingId: string): Promise<BundleChildCard[]> {
   const res = await axiosInstance.get<BundleChildCard[]>(`/listings/${bundleListingId}/bundle-items`);
   return res.data;
 }
 
-/**
- * Set (replace) the child listing IDs for a bundle the caller owns.
- * Requires authentication.
- */
 export async function setBundleItems(
   bundleListingId: string,
   childListingIds: string[],

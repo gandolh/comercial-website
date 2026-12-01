@@ -1,15 +1,3 @@
-/**
- * Bundle feature tests.
- *
- * Coverage:
- *   1. setBundleItems requires the caller to own the bundle listing (ownership check).
- *   2. A buyer who purchased the bundle gains download access to a child listing.
- *   3. A non-buyer does NOT gain download access to a child listing.
- *
- * Uses an in-memory SQLite DB (via better-sqlite3) so no fixture files are needed.
- * Follows the same import/describe style as the existing core tests.
- */
-
 import { describe, it, expect, beforeEach } from "vitest";
 import Database from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
@@ -19,8 +7,6 @@ import { startTestApp } from "../../testing/test-app.js";
 import type { Database as DbSchema } from "../../db/schema.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-
-// ─── Helpers ─────────────────────────────────────────────────────────────────
 
 function buildInMemoryDb() {
   const sqliteDb = new Database(":memory:");
@@ -95,8 +81,6 @@ async function createPaidOrder(
   return row.id;
 }
 
-// ─── Tests ────────────────────────────────────────────────────────────────────
-
 describe("BundlesRepository", () => {
   let db: Kysely<DbSchema>;
   let bundlesRepo: BundlesRepository;
@@ -160,7 +144,6 @@ describe("BundlesRepository", () => {
 
   describe("hasBundlePurchaseForChild", () => {
     beforeEach(async () => {
-      // Link child to bundle
       await bundlesRepo.setBundleItems(bundleListingId, [childListingId]);
     });
 
@@ -172,7 +155,6 @@ describe("BundlesRepository", () => {
     });
 
     it("returns false when the user has NOT purchased the bundle", async () => {
-      // nonBuyerUserId has no order at all
       const hasAccess = await bundlesRepo.hasBundlePurchaseForChild(nonBuyerUserId, childListingId);
       expect(hasAccess).toBe(false);
     });
@@ -215,15 +197,7 @@ describe("BundlesRepository", () => {
   });
 });
 
-// ─── Ownership check (simulated at module level) ─────────────────────────────
-
 describe("Bundle ownership enforcement (simulated)", () => {
-  /**
-   * The POST /listings/:id/bundle-items endpoint rejects callers who do not
-   * own the bundle listing (throws AppError.forbidden()).
-   * We simulate this check here without spinning up a full Fastify server,
-   * using the same pattern the endpoint uses: compare listing.user_id with userId.
-   */
   it("rejects a caller who does not own the bundle listing", () => {
     const listing = { user_id: "seller-123" };
     const callerUserId = "other-user-456";

@@ -170,11 +170,6 @@ export async function fetchListingAssets(listingId: string): Promise<ListingAsse
   return response.data;
 }
 
-/**
- * Trigger a per-asset download by navigating to the stream endpoint.
- * The browser will handle the file download via Content-Disposition header.
- * Returns the direct URL so callers can open it in a new tab or use an anchor.
- */
 export function getAssetDownloadUrl(listingId: string, assetId: string): string {
   return apiUrl(`/listings/${listingId}/assets/${assetId}/download`);
 }

@@ -1,15 +1,3 @@
-/**
- * Bundles module — manages bundle listings that group several child listings.
- *
- * A "bundle" is a listing with is_bundle=1. Purchasing the bundle grants
- * download access to all child listing assets (enforced in assets.ts via
- * BundlesRepository.hasBundlePurchaseForChild).
- *
- * Endpoints:
- *   POST /listings/:id/bundle-items  (auth, owner only) — set child listing IDs
- *   GET  /listings/:id/bundle-items             (public)  — get child listing cards
- */
-
 import type { FastifyPluginAsyncZod } from "@fastify/type-provider-zod";
 import { z } from "zod";
 import { AppError } from "../../lib/api-error.js";
@@ -18,8 +6,6 @@ import { BundlesRepository } from "../../db/bundles-store.js";
 import { ListingsRepository } from "../../db/listings-store.js";
 import { listingCardSchema, toListingCardResponse } from "../listings/index.js";
 import { requireUserId } from "../../plugins/auth.js";
-
-// ─── Validation schemas ───────────────────────────────────────────────────────
 
 const SetBundleItemsSchema = z.object({
   child_listing_ids: z
@@ -30,25 +16,15 @@ const SetBundleItemsSchema = z.object({
 
 const bundleParamsSchema = z.object({ id: z.string() });
 
-// ─── Reply schemas: output only, separate from the input ones ────────────────
-
 const bundleItemsReplySchema = z.object({
   bundle_listing_id: z.string(),
   child_listing_ids: z.array(z.string()),
 });
 
-// ─── Route plugin ────────────────────────────────────────────────────────────
-
 export const bundlesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) => {
   const bundlesRepo = new BundlesRepository(ctx.db);
   const listingsRepo = new ListingsRepository(ctx.db);
 
-  /**
-   * POST /listings/:id/bundle-items
-   * Set (replace) the child listing IDs for a bundle the caller owns.
-   * Marks the parent listing as is_bundle=1.
-   * Validates: caller owns the bundle listing; all children exist.
-   */
   app.post(
     "/listings/:id/bundle-items",
     {
@@ -61,17 +37,14 @@ export const bundlesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx)
 
       const { child_listing_ids: childIds } = request.body;
 
-      // Verify the bundle listing exists and belongs to the caller.
       const bundle = await listingsRepo.getById(bundleId);
       if (!bundle) throw AppError.notFound();
       if (bundle.user_id !== userId) throw AppError.forbidden();
 
-      // Prevent a listing from being a child of itself.
       if (childIds.includes(bundleId)) {
         throw AppError.validation("Un pachet nu poate conține propriul anunț");
       }
 
-      // Verify all child listings exist.
       const childRows = await Promise.all(childIds.map((id) => listingsRepo.getById(id)));
       const missingIdx = childRows.findIndex((r) => !r);
       if (missingIdx !== -1) {
@@ -87,23 +60,17 @@ export const bundlesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx)
     },
   );
 
-  /**
-   * GET /listings/:id/bundle-items
-   * Public endpoint — returns the child listings as listing cards.
-   */
   app.get(
     "/listings/:id/bundle-items",
     { schema: { params: bundleParamsSchema, response: { 200: z.array(listingCardSchema) } } },
     async (request, reply) => {
       const { id: bundleId } = request.params;
 
-      // Verify the bundle listing exists.
       const bundle = await listingsRepo.getById(bundleId);
       if (!bundle) throw AppError.notFound();
 
       const children = await bundlesRepo.getBundleChildren(bundleId);
 
-      // Build card responses (images + seller verification needed for full card).
       const cards = await Promise.all(
         children.map(async (child) => {
           const images = await listingsRepo.getImages(child.id);

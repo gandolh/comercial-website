@@ -12,7 +12,6 @@ interface Feature {
 interface ListingDescriptionProps {
   id: string;
   description: string;
-  /** Absent on a draft preview, which has not been posted. */
   postedAt?: string;
   features: Feature[];
   digitalSpecs?: Feature[];

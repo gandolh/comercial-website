@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@core/lib/cn";
 
-/** The icon a category's missing preview shows (Material Symbols names). */
 const CATEGORY_ICONS: Record<string, string> = {
   grafica: "palette",
   sabloane: "dashboard_customize",
@@ -23,17 +22,12 @@ interface PreviewImageProps {
   src: string | null | undefined;
   alt: string;
   category?: string;
-  /** The tile also says "Fără previzualizare" in words (the detail page's large tile). */
   showLabel?: boolean;
   iconSize?: number;
   className?: string;
   imgClassName?: string;
 }
 
-/**
- * A listing's picture, or the "Fără previzualizare" tile when there is none or the file does not load, so a
- * broken image never spills its alt text over the media area.
- */
 export function PreviewImage({
   src,
   alt,

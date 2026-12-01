@@ -1,7 +1,3 @@
-/**
- * The laurel wreath in front of the wordmark (brief 22), drawn from the Roman rebrand comps' markup, not redrawn.
- * Ornament: hidden from assistive technology, never focusable, no hit area. It marks the brand only, never a seller.
- */
 export function Laurel({ size = 28, className }: { size?: number; className?: string }) {
   return (
     <svg

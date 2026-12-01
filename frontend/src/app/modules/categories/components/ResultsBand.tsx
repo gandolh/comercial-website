@@ -17,7 +17,6 @@ import {
   type FilterValues,
 } from "./filterModel";
 
-/** "Toate" is the empty value; a radio needs a value of its own, so the group reads it as "all". */
 const ALL = "all";
 
 const segmentClass =
@@ -32,11 +31,9 @@ interface OptionGroupProps {
   options: readonly { value: string; label: string }[];
   value: string | null;
   onValueChange: (value: string) => void;
-  /** "segments" in the band, "chips" in the phone sheet. */
   look: "segments" | "chips";
 }
 
-/** One filter group: one option is always chosen, and the arrow keys try each (base-ui rule 16). */
 function OptionGroup({ title, name, options, value, onValueChange, look }: OptionGroupProps) {
   const titleId = useId();
   return (
@@ -75,7 +72,6 @@ interface FieldsProps {
   look: "segments" | "chips";
 }
 
-/** The five groups, in the band's order, for the band and the sheet alike. */
 function FilterFields({ values, onChange, look }: FieldsProps) {
   const priceRange: [number, number] = [values.pret_min ?? 0, values.pret_max ?? PRICE_MAX];
   const inline = look === "segments";
@@ -145,22 +141,15 @@ function PriceAndSwitch({ values, onChange, priceRange, inline }: PriceProps) {
 
 interface ResultsBandProps {
   title: ReactNode;
-  /** A fixed title (a category's name, "Toate anunțurile") is Cinzel; one that repeats the query is user text. */
   titleIsUserText?: boolean;
   count: ReactNode;
   filters: FilterState;
   viewMode: ViewMode;
   onViewModeChange: (mode: ViewMode) => void;
-  /** Sets the given filters together, and goes back to the first page. */
   onChange: (patch: Partial<FilterState>) => void;
   onReset: () => void;
 }
 
-/**
- * The filter band: the title and count with the view toggle and sort on one line, every option of every group
- * showing, then the price range, Autor Verificat and Resetează Filtre on one row. Removable chips under it show what
- * is set. On a phone the groups move into a sheet behind Filtre, and a rail of chips shows the same values.
- */
 export function ResultsBand({
   title,
   titleIsUserText = false,
@@ -191,7 +180,6 @@ export function ResultsBand({
       <div className="mx-auto w-full max-w-310 px-4 md:px-6">
         <div className="pt-4 md:flex md:items-center md:justify-between md:gap-6 md:pb-3.5">
           <div className="min-w-0 md:flex md:flex-wrap md:items-baseline md:gap-4">
-            {/* Never truncated: the longest name, "Documente & Template-uri Legale", wraps balanced on a phone. */}
             <h1
               className={cn(
                 "text-balance text-on-surface max-md:text-2xl max-md:leading-[1.875rem] md:text-title",
@@ -239,7 +227,6 @@ export function ResultsBand({
           </ul>
         )}
 
-        {/* Under 380px the row tightens so the sort keeps its whole label beside Filtre and the toggle. */}
         <div className="mt-3.5 flex items-center gap-2 max-[379px]:gap-1.5 md:hidden">
           <Button
             onClick={openSheet}

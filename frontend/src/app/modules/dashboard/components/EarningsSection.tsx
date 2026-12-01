@@ -5,14 +5,9 @@ import { fetchEarnings, requestPayout } from "../services/earnings";
 
 const ron = (v: number) => `${v.toLocaleString("ro-RO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} RON`;
 
-/**
- * Câștiguri: the seller's balance from paid orders after Mercatus's fee, recent sales with their fee
- * and net, and a simulated payout (corpus decisions.md: no money moves in the demo).
- */
 export function EarningsSection() {
   const queryClient = useQueryClient();
   const earnings = useQuery({ queryKey: ["me", "earnings"], queryFn: fetchEarnings });
-  // One id per balance shown, so a double click or a retry is the same payout.
   const requestId = useRef<string>(crypto.randomUUID());
   const payout = useMutation({
     mutationFn: () => requestPayout(requestId.current),

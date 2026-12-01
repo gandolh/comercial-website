@@ -30,7 +30,6 @@ export function OrderConfirmationPage() {
 
     const fetchOrder = async () => {
       try {
-        // If provider=fake and status=paid in URL, call mark-paid first
         const params = new URLSearchParams(window.location.search);
         const provider = params.get("provider");
         if (provider === "fake" && statusFromUrl === "paid") {

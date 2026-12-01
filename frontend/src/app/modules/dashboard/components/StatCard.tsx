@@ -11,7 +11,6 @@ interface StatCardProps {
 
 export function StatCard({ title, value, label, icon, to, color = "primary" }: StatCardProps) {
   const colorClasses = {
-    // Bronze icons in the niche fill, as the category icons: red is for actions and selected states (brief 25).
     primary: "text-gold-ink bg-niche",
     secondary: "text-on-secondary-container bg-secondary-container",
     error: "text-error bg-error/10",

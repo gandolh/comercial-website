@@ -16,7 +16,6 @@ export const SORT_OPTIONS = [
   { value: "relevanta", label: "Relevanță" },
 ];
 
-/** The filters a visitor sets, without the sort and the page. */
 export type FilterValues = Pick<FilterState, "licenta" | "format" | "pret_min" | "pret_max" | "data" | "verificat">;
 
 export function pickValues(filters: FilterState): FilterValues {
@@ -37,7 +36,6 @@ export function formatRON(v: number) {
   return v >= PRICE_MAX ? `${PRICE_MAX.toLocaleString("ro-RO")}+ RON` : `${v.toLocaleString("ro-RO")} RON`;
 }
 
-/** The price range as one line, with the app's own dash. */
 export function priceRangeText(min: number | null, max: number | null) {
   return `${formatRON(min ?? 0)} – ${formatRON(max ?? PRICE_MAX)}`;
 }
@@ -48,15 +46,11 @@ function labelOf(options: readonly { value: string; label: string }[], value: st
 
 export interface ActiveFilter {
   key: string;
-  /** The group's name, shown on a phone chip. */
   group: string;
-  /** What is chosen, shown on a chip. */
   value: string;
-  /** What removing it sets. */
   clear: Partial<FilterState>;
 }
 
-/** The filters that are set, in the band's order. */
 export function activeFilters(f: FilterValues): ActiveFilter[] {
   const list: ActiveFilter[] = [];
   if (f.licenta) {

@@ -18,7 +18,6 @@ export function SettingsPage() {
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
-            {/* Section: Profile */}
             <section className="space-y-6 rounded-2xl border border-outline-variant bg-surface-container-low p-6 shadow-sm">
               <div className="flex items-center gap-4 border-b border-outline-variant pb-4">
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
@@ -58,10 +57,8 @@ export function SettingsPage() {
 
             <PasswordSection />
 
-            {/* Section: Seller Profile (bio, website, social) */}
             <ProfileSection />
 
-            {/* Section: Phone Verification */}
             <section className="space-y-6 rounded-2xl border border-outline-variant bg-surface-container-low p-6 shadow-sm">
               <div className="flex items-center gap-4 border-b border-outline-variant pb-4">
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">

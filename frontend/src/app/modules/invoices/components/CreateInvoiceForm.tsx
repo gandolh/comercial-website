@@ -145,7 +145,6 @@ export function CreateInvoiceForm({ profile, onCreated }: Props) {
 
   return (
     <form onSubmit={(e) => void handleSubmit(onSubmit)(e)} className="space-y-8 tabular-nums">
-      {/* Header info */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div>
           <label className="mb-1 block text-sm font-medium text-on-surface-variant">
@@ -168,7 +167,6 @@ export function CreateInvoiceForm({ profile, onCreated }: Props) {
         </div>
       </div>
 
-      {/* Seller section */}
       <section className="space-y-3 rounded-xl border border-outline-variant bg-surface-container-low p-4">
         <h3 className="text-base font-bold text-on-surface">{t("invoices.create.sellerSection", "Furnizor")}</h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -212,7 +210,6 @@ export function CreateInvoiceForm({ profile, onCreated }: Props) {
         </div>
       </section>
 
-      {/* Buyer section */}
       <section className="space-y-3 rounded-xl border border-outline-variant bg-surface-container-low p-4">
         <h3 className="text-base font-bold text-on-surface">{t("invoices.create.buyerSection", "Client")}</h3>
         <div className="flex items-end gap-2">
@@ -251,7 +248,6 @@ export function CreateInvoiceForm({ profile, onCreated }: Props) {
         </div>
       </section>
 
-      {/* Line items */}
       <section className="space-y-3">
         <h3 className="text-base font-bold text-on-surface">{t("invoices.create.lineItems", "Produse / Servicii")}</h3>
         {errors.line_items?.root && <p className="text-sm text-error">{errors.line_items.root.message}</p>}
@@ -325,7 +321,6 @@ export function CreateInvoiceForm({ profile, onCreated }: Props) {
         </Button>
       </section>
 
-      {/* Totals */}
       <div className="space-y-1 rounded-xl border border-outline-variant bg-surface-container p-4 text-sm">
         <div className="flex justify-between text-on-surface-variant">
           <span>{t("invoices.create.subtotal", "Subtotal fără TVA")}</span>

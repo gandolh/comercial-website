@@ -28,9 +28,6 @@ export class AssetsRepository {
     this.db = db;
   }
 
-  /**
-   * Get all assets for a listing, ordered by position
-   */
   async getAssetsByListingId(listingId: string): Promise<ListingAssetRow[]> {
     return await this.db
       .selectFrom("listing_assets")
@@ -40,16 +37,10 @@ export class AssetsRepository {
       .execute();
   }
 
-  /**
-   * Get a single asset by ID
-   */
   async getAssetById(assetId: string): Promise<ListingAssetRow | undefined> {
     return await this.db.selectFrom("listing_assets").selectAll().where("id", "=", assetId).executeTakeFirst();
   }
 
-  /**
-   * Create a new asset for a listing
-   */
   async createAsset(
     listingId: string,
     s3Key: string,
@@ -74,16 +65,10 @@ export class AssetsRepository {
       .executeTakeFirstOrThrow();
   }
 
-  /**
-   * Delete an asset by ID
-   */
   async deleteAsset(assetId: string): Promise<void> {
     await this.db.deleteFrom("listing_assets").where("id", "=", assetId).execute();
   }
 
-  /**
-   * Get the highest position for a listing
-   */
   async getMaxPositionForListing(listingId: string): Promise<number> {
     const result = await this.db
       .selectFrom("listing_assets")
@@ -94,9 +79,6 @@ export class AssetsRepository {
     return result?.max_pos ?? -1;
   }
 
-  /**
-   * Count assets for a listing
-   */
   async countAssetsByListingId(listingId: string): Promise<number> {
     const result = await this.db
       .selectFrom("listing_assets")
@@ -107,9 +89,6 @@ export class AssetsRepository {
     return Number(result?.count ?? 0);
   }
 
-  /**
-   * Get the primary asset (position 0) for a listing
-   */
   async getPrimaryAsset(listingId: string): Promise<ListingAssetRow | undefined> {
     return await this.db
       .selectFrom("listing_assets")
@@ -119,9 +98,6 @@ export class AssetsRepository {
       .executeTakeFirst();
   }
 
-  /**
-   * Record a download
-   */
   async recordDownload(listingId: string, userId: string, assetId: string | null): Promise<DownloadRow> {
     return await this.db
       .insertInto("downloads")
@@ -134,9 +110,6 @@ export class AssetsRepository {
       .executeTakeFirstOrThrow();
   }
 
-  /**
-   * Update listing download count
-   */
   async incrementListingDownloadCount(listingId: string): Promise<void> {
     await this.db
       .updateTable("listings")
@@ -145,9 +118,6 @@ export class AssetsRepository {
       .execute();
   }
 
-  /**
-   * Get an asset by ID that belongs to a specific listing
-   */
   async getAssetByIdForListing(assetId: string, listingId: string): Promise<ListingAssetRow | undefined> {
     return await this.db
       .selectFrom("listing_assets")

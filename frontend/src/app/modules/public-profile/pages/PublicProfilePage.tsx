@@ -9,7 +9,6 @@ import { Calendar, Package, Download, Globe, AtSign, Link2, ExternalLink } from 
 import { useTranslation } from "react-i18next";
 import { Badge } from "@core/components/ui";
 
-/** Extended profile type including seller profile fields added in migration 20260615010000. */
 interface SellerProfile extends PublicUserResponse {
   bio: string | null;
   website: string | null;
@@ -55,7 +54,6 @@ export function PublicProfilePage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12">
-      {/* Profile Header */}
       <div className="mb-12 rounded-3xl border border-outline-variant bg-surface-container-low p-8 shadow-sm">
         <div className="flex flex-col items-center gap-8 md:flex-row">
           <div className="h-32 w-32 shrink-0 overflow-hidden rounded-full border-4 border-surface-container-lowest bg-surface-container-high shadow-md">
@@ -106,14 +104,12 @@ export function PublicProfilePage() {
               </div>
             </div>
 
-            {/* Bio */}
             {profile.bio && (
               <p className="mb-4 max-w-xl text-center text-sm leading-relaxed text-on-surface-variant md:text-left">
                 {profile.bio}
               </p>
             )}
 
-            {/* Website + Social links */}
             <div className="flex flex-wrap justify-center gap-4 md:justify-start">
               {profile.website && (
                 <a
@@ -172,7 +168,6 @@ export function PublicProfilePage() {
         </div>
       </div>
 
-      {/* Listings Grid */}
       <h2 className={`${SECTION_TITLE} ${SECTION_RULE} mb-8`}>{t("seller.listingsTitle")}</h2>
 
       {isListingsLoading ? (

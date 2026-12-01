@@ -140,11 +140,8 @@ export interface ListingDetailResponse {
   file_size_bytes: number | null;
   download_count: number;
   assets: AssetResponse[];
-  /** Average star rating (null if no reviews yet). */
   rating_avg: number | null;
-  /** Total number of reviews. */
   rating_count: number;
-  /** True when this listing is a bundle that groups several child listings. */
   is_bundle: boolean;
 }
 

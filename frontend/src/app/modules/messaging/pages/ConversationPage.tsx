@@ -53,7 +53,6 @@ export const ConversationPage: React.FC = () => {
 
   return (
     <div className="flex h-full flex-col">
-      {/* Header */}
       <div className="flex items-center gap-3 border-b border-surface-container-low bg-surface-container-lowest px-4 py-3">
         <button
           onClick={() => navigate("/mesaje")}
@@ -101,7 +100,6 @@ export const ConversationPage: React.FC = () => {
         </Link>
       </div>
 
-      {/* Messages */}
       <div className="flex flex-1 flex-col overflow-y-auto bg-surface-container-low p-4">
         {messages?.map((msg: MessageResponse) => (
           <MessageBubble key={msg.id} message={msg} isMe={msg.sender_id === user?.id} />
@@ -109,7 +107,6 @@ export const ConversationPage: React.FC = () => {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Composer */}
       <MessageComposer onSend={handleSendMessage} placeholder={t("common:messaging.type_message")} />
     </div>
   );

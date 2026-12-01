@@ -1,18 +1,5 @@
 import type { ColumnType, Generated } from "kysely";
 
-/**
- * Full database schema for the Mercatus SQLite database, typed for Kysely.
- *
- * Conventions:
- * - `Generated<string>` for TEXT columns with DB defaults (id, created_at, ...).
- * - `ColumnType<Select, Insert, Update>` where insert/update differ from select.
- * - Timestamps are stored as TEXT (ISO 8601) in SQLite.
- * - Booleans are stored as INTEGER (0/1) in SQLite.
- *
- * Digital-asset columns (asset_type, file_format, file_size_bytes, license_type,
- * download_count) and the listing_assets / downloads tables are added in Wave 3.
- */
-
 export interface UsersTable {
   id: Generated<string>;
   email: string;
@@ -22,11 +9,8 @@ export interface UsersTable {
   phone: string | null;
   phone_verified: ColumnType<number, number | undefined, number>;
   email_verified: ColumnType<number, number | undefined, number>;
-  /** Ward's subject once the user linked "Sign in with Ward" (added in 20261103010000_users_ward_subject.sql). */
   ward_subject: ColumnType<string | null, string | null | undefined, string | null>;
-  /** Whether the user has opted in to transactional email notifications (default: 1 / true). */
   email_notifications: ColumnType<number, number | undefined, number>;
-  /** Seller profile fields (added in 20260615010000_user_profile_fields.sql). */
   bio: string | null;
   website: string | null;
   social_twitter: string | null;
@@ -48,22 +32,17 @@ export interface ListingsTable {
   expires_at: string;
   created_at: Generated<string>;
   updated_at: Generated<string>;
-  // Digital-asset columns (added in 20260601000000_digital_assets.sql)
   asset_type: ColumnType<string, string | undefined, string>;
   file_format: string | null;
   file_size_bytes: number | null;
   license_type: ColumnType<string, string | undefined, string>;
   download_count: ColumnType<number, number | undefined, number>;
-  // Expiry-reminder tracking (added in 20260621010000_expiry_reminders.sql)
   reminder_3day_sent_at: string | null;
   reminder_expiry_sent_at: string | null;
-  // Bundle flag (added in 20260621030000_bundles.sql)
   is_bundle: ColumnType<number, number | undefined, number>;
-  /** A seeded sample listing that never expires (20261103030000_sample_listings.sql). */
   is_sample: ColumnType<number, number | undefined, number>;
 }
 
-/** Bundle items join table: links a bundle listing to its child listings. */
 export interface BundleItemsTable {
   bundle_listing_id: string;
   child_listing_id: string;
@@ -152,13 +131,11 @@ export interface MessagesTable {
   created_at: Generated<string>;
 }
 
-/** Tracks applied SQL migrations (managed by the core migrator). */
 export interface MigrationsTable {
   name: string;
   applied_at: Generated<string>;
 }
 
-/** Invoice issuer profile saved per user (added in 20260620010000_invoices.sql). */
 export interface UserInvoiceProfilesTable {
   user_id: string;
   company_name: string | null;
@@ -172,7 +149,6 @@ export interface UserInvoiceProfilesTable {
   updated_at: Generated<string>;
 }
 
-/** Generated invoices (added in 20260620010000_invoices.sql). */
 export interface InvoicesTable {
   id: Generated<string>;
   user_id: string;
@@ -180,7 +156,6 @@ export interface InvoicesTable {
   number: number;
   issue_date: string;
   due_date: string | null;
-  // Seller / issuer snapshot
   seller_name: string;
   seller_cui: string | null;
   seller_reg_com: string | null;
@@ -188,22 +163,18 @@ export interface InvoicesTable {
   seller_iban: string | null;
   seller_bank: string | null;
   seller_email: string | null;
-  // Buyer / client
   buyer_name: string;
   buyer_cui: string | null;
   buyer_address: string | null;
-  /** JSON array of line items: [{description, qty, unit_price, vat_rate}] */
   line_items: string;
   currency: ColumnType<string, string | undefined, string>;
   subtotal: number;
   vat_amount: number;
   total: number;
-  /** Optional reference to a future orders table — no FK, orders table not yet created. */
   order_id: number | null;
   created_at: Generated<string>;
 }
 
-/** Orders table: tracks purchase orders for paid digital-asset listings (added in 20260620020000_orders.sql). */
 export interface OrdersTable {
   id: Generated<string>;
   buyer_user_id: string;
@@ -211,35 +182,28 @@ export interface OrdersTable {
   seller_user_id: string;
   amount_ron: number;
   currency: ColumnType<string, string | undefined, string>;
-  /** 'pending' | 'paid' | 'failed' | 'cancelled' */
   status: ColumnType<string, string | undefined, string>;
   provider: ColumnType<string, string | undefined, string>;
   provider_ref: string | null;
   created_at: Generated<string>;
   paid_at: string | null;
-  /** The platform's cut, recorded when the order is paid (20261103020000_payout_ledger.sql). */
   platform_fee_ron: ColumnType<number | null, number | null | undefined, number | null>;
-  /** What the seller earns from the order: amount − fee. */
   seller_net_ron: ColumnType<number | null, number | null | undefined, number | null>;
 }
 
-/** Payouts table: the simulated payout ledger (20261103020000_payout_ledger.sql). */
 export interface PayoutsTable {
   id: Generated<string>;
   seller_user_id: string;
   amount_ron: number;
-  /** The client's id for the request: a repeat with the same id is the same payout. */
   request_id: string;
   simulated: ColumnType<number, number | undefined, number>;
   created_at: Generated<string>;
 }
 
-/** Reviews table: verified-purchase-gated buyer ratings (added in 20260621020000_reviews.sql). */
 export interface ReviewsTable {
   id: Generated<string>;
   listing_id: string;
   buyer_user_id: string;
-  /** 1–5 star rating. */
   rating: number;
   body: string | null;
   created_at: Generated<string>;

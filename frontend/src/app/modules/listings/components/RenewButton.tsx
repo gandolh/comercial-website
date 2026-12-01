@@ -10,7 +10,6 @@ import { renewListingDashboard } from "@app/modules/dashboard/services/dashboard
 interface RenewButtonProps {
   listingId: string;
   expiresAt: string;
-  /** If true, always show (e.g. in the expired tab). Default: only show when ≤ 7 days left. */
   alwaysShow?: boolean;
   className?: string;
 }
@@ -24,10 +23,8 @@ export const RenewButton: React.FC<RenewButtonProps> = ({
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [isPending, setIsPending] = useState(false);
-  // retryAfterSeconds > 0 means rate-limited
   const [rateLimitSecondsLeft, setRateLimitSecondsLeft] = useState(0);
 
-  // Countdown timer for rate-limit
   useEffect(() => {
     if (rateLimitSecondsLeft <= 0) return;
     const id = setInterval(() => {

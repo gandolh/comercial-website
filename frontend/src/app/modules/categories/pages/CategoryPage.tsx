@@ -34,7 +34,6 @@ export function CategoryPage() {
 
   const { data, isFetching, isError, refetch } = useCategoryListings(slug, filters, undefined, isKnownSlug);
 
-  /** Sets the given filters in one change; any change but a page change goes back to the first page. */
   function setFilters(patch: Partial<FilterState>) {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);

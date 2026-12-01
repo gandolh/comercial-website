@@ -7,7 +7,6 @@ interface RadioGroupProps extends Omit<ComponentProps<typeof BaseRadioGroup>, "c
   className?: string;
 }
 
-/** A group of radios, always one chosen once a value is set. The arrow keys move and choose (a filter, or a device-only setting). */
 export function RadioGroup({ className, ...props }: RadioGroupProps) {
   return <BaseRadioGroup {...props} className={cn("outline-none", className)} />;
 }
@@ -17,7 +16,6 @@ interface RadioProps extends Omit<ComponentProps<typeof BaseRadio.Root>, "classN
   children?: ReactNode;
 }
 
-/** A radio with a look of its own (a star, a segment). It carries `data-checked` for the look to key on. */
 export function Radio({ className, children, ...props }: RadioProps) {
   return (
     <BaseRadio.Root
@@ -31,11 +29,9 @@ export function Radio({ className, children, ...props }: RadioProps) {
 
 interface RadioOptionProps extends Omit<RadioProps, "children"> {
   label: ReactNode;
-  /** On the label that wraps the circle and the text. */
   labelClassName?: string;
 }
 
-/** A round radio with its label: the whole row is the click target. */
 export function RadioOption({ label, labelClassName, className, ...props }: RadioOptionProps) {
   return (
     <label className={cn("flex cursor-pointer items-center gap-3", labelClassName)}>

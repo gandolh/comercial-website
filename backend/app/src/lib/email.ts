@@ -20,16 +20,11 @@ export interface SmtpConfig {
   from: string;
 }
 
-/**
- * SMTP-based email service using nodemailer.
- * Connects to MailHog (or any SMTP server) for development/testing.
- */
 export class SmtpEmailService implements EmailService {
   private transporter: Transporter;
   private fromAddress: string;
 
   constructor(config: SmtpConfig) {
-    // If username is empty, create transport without auth (MailHog compatibility)
     const transportConfig = {
       host: config.host,
       port: config.port,
@@ -56,10 +51,6 @@ export class SmtpEmailService implements EmailService {
   }
 }
 
-/**
- * Log-only email service for development/testing.
- * Logs the email to console instead of sending.
- */
 export class LogEmailService implements EmailService {
   async send(msg: EmailMessage): Promise<void> {
     console.log(
@@ -86,10 +77,6 @@ export interface EmailServiceConfig {
   from?: string;
 }
 
-/**
- * Factory function to create the appropriate email service.
- * Returns LogEmailService if host is empty/undefined, else SmtpEmailService.
- */
 export function createEmailService(config: EmailServiceConfig): EmailService {
   if (!config.host) {
     return new LogEmailService();
@@ -104,10 +91,6 @@ export function createEmailService(config: EmailServiceConfig): EmailService {
   });
 }
 
-// ---------------------------------------------------------------------------
-// Notification templates
-// ---------------------------------------------------------------------------
-
 function emailFooter(unsubscribeUrl: string): string {
   return `
     <hr style="margin:32px 0;border:none;border-top:1px solid #e5e7eb" />
@@ -119,9 +102,6 @@ function emailFooter(unsubscribeUrl: string): string {
   `;
 }
 
-/**
- * Email sent to the counterparty when a new message is received in a conversation.
- */
 export function newMessageEmail(params: {
   recipientEmail: string;
   recipientName: string | null;
@@ -130,7 +110,6 @@ export function newMessageEmail(params: {
   conversationId: string;
   listingTitle: string;
   unsubscribeUserId: string;
-  /** The frontend's base URL, for the links (the config's `frontendBaseUrl`). */
   baseUrl: string;
 }): EmailMessage {
   const {
@@ -184,10 +163,6 @@ export function newMessageEmail(params: {
   };
 }
 
-/**
- * Email sent to the listing owner to remind them that their listing is about to expire.
- * `variant`: "3zile" = expires in ~3 days; "azi" = expires today.
- */
 export function expiryReminderEmail(params: {
   ownerEmail: string;
   ownerName: string | null;
@@ -196,7 +171,6 @@ export function expiryReminderEmail(params: {
   expiresAt: string;
   variant: "3zile" | "azi";
   unsubscribeUserId: string;
-  /** The frontend's base URL, for the links (the config's `frontendBaseUrl`). */
   baseUrl: string;
 }): EmailMessage {
   const { ownerEmail, ownerName, listingTitle, listingId, expiresAt, variant, unsubscribeUserId, baseUrl } = params;
@@ -252,9 +226,6 @@ export function expiryReminderEmail(params: {
   };
 }
 
-/**
- * Email sent to the listing owner when someone downloads their asset for the first time.
- */
 export function firstDownloadEmail(params: {
   ownerEmail: string;
   ownerName: string | null;
@@ -262,7 +233,6 @@ export function firstDownloadEmail(params: {
   listingId: string;
   downloadCount: number;
   unsubscribeUserId: string;
-  /** The frontend's base URL, for the links (the config's `frontendBaseUrl`). */
   baseUrl: string;
 }): EmailMessage {
   const { ownerEmail, ownerName, listingTitle, listingId, downloadCount, unsubscribeUserId, baseUrl } = params;

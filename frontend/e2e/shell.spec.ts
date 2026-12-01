@@ -1,9 +1,6 @@
 import { test, expect, openScreen, type Theme } from "./fixtures";
 import { toRoman } from "../src/core/lib/roman";
 
-// The Roman shell (brief 22): the wordmark, the friezes, the footer's year, the bar's focus rings, and the bar at
-// phone widths signed out and signed in.
-
 const home = { name: "home", path: "/" };
 const homeSignedIn = { ...home, signedIn: true };
 
@@ -34,7 +31,6 @@ test("the footer shows the year in Roman numerals and says the Arabic year to as
 
 test("the ornament is hidden from assistive technology and has no tab stop", async ({ page }) => {
   await openScreen(page, home);
-  // Every drawing in the shell is aria-hidden, and nothing focusable sits inside an aria-hidden ornament.
   const unhidden = await page.evaluate(
     () =>
       [...document.querySelectorAll("header svg, footer svg, [data-ornament], header + div svg")].filter(
@@ -77,7 +73,7 @@ test("every bar control on porphyry shows a ring that clears 3:1 against the bar
     expect(ring.width, ring.label).toBeGreaterThan(0);
     expect(contrast(ring.color, bar), ring.label).toBeGreaterThanOrEqual(3);
   }
-  expect(seen.length).toBeGreaterThanOrEqual(4); // the wordmark, three places, Conectare
+  expect(seen.length).toBeGreaterThanOrEqual(4);
 });
 
 for (const width of [390, 360]) {
@@ -93,7 +89,6 @@ for (const width of [390, 360]) {
           inner: window.innerWidth,
         }));
         expect(scroll).toBeLessThanOrEqual(inner);
-        // Everything in the bar stays inside it.
         const right = await page
           .locator("header *")
           .evaluateAll((els) =>

@@ -1,13 +1,3 @@
-/**
- * `npm run seed:samples`: the public demo's sample listings (corpus decisions.md → *Sample listings
- * never expire*). Three seller profiles that cannot sign in (no usable password, no Ward link), nine
- * listings with a preview image and a small ZIP each, and two reviews behind paid (simulated) orders.
- *
- * Samples carry `is_sample = 1` and an expiry date at the end of time, so the 30-day rule and the
- * reminder job never reach them. Everything has a fixed id and is inserted with INSERT OR IGNORE, and a
- * file is written only when missing: a rerun changes nothing. Runs in production; brief 09's deploy
- * calls it once after the first start.
- */
 import Database from "better-sqlite3";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -19,13 +9,10 @@ import { splitOrderAmount } from "./lib/payout-fee.js";
 import { loadEnvFile, resolveDataPaths } from "./config.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-/** backend/seed/samples/previews, from app/src (tsx) and app/dist (a build) alike. */
 export const PREVIEWS_DIR = path.resolve(here, "../../seed/samples/previews");
 
-/** Never: the samples stay listed. */
 export const SAMPLE_EXPIRES_AT = "9999-12-31T23:59:59.000Z";
 
-/** Not an Argon2 hash, so no password ever matches it: sample sellers cannot sign in. */
 const NO_PASSWORD = "!sample-seller-no-sign-in";
 
 const SELLERS = [
@@ -157,7 +144,6 @@ const SAMPLES: readonly Sample[] = [
   },
 ];
 
-/** Two sample sellers buy the icon pack (simulated) and review it. */
 const REVIEWS = [
   {
     buyer: "sample-seller-ioana",
@@ -171,7 +157,6 @@ const REVIEWS = [
   },
 ] as const;
 
-/** A ZIP holding one stored text file that says it is a demo file (about 64 KB). */
 export function sampleZip(title: string): Buffer {
   const line = Buffer.from(`Fișier demonstrativ Mercatus pentru „${title}”. Nu conține un produs real.\n`);
   const data = Buffer.alloc(64 * 1024);
@@ -181,8 +166,8 @@ export function sampleZip(title: string): Buffer {
   const local = Buffer.alloc(30);
   local.writeUInt32LE(0x04034b50, 0);
   local.writeUInt16LE(20, 4);
-  local.writeUInt16LE(0x0800, 6); // UTF-8 names
-  local.writeUInt16LE(0x21, 12); // 1980-01-01
+  local.writeUInt16LE(0x0800, 6);
+  local.writeUInt16LE(0x21, 12);
   local.writeUInt32LE(crc, 14);
   local.writeUInt32LE(data.length, 18);
   local.writeUInt32LE(data.length, 22);
@@ -212,7 +197,6 @@ async function writeIfMissing(file: string, data: Buffer): Promise<void> {
   await writeFile(file, data);
 }
 
-/** Seed the samples into an already migrated database; returns how many listings it added. */
 export async function seedSamples(
   db: Database.Database,
   dirs: { uploadsDir: string; assetsDir: string; previewsDir?: string },

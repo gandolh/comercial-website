@@ -14,22 +14,13 @@ export class BundlesRepository {
     this.db = db;
   }
 
-  /**
-   * Replace all child items for a bundle listing (upsert via delete+insert).
-   * Also sets is_bundle=1 on the parent listing.
-   * @param bundleListingId - the listing that is the bundle
-   * @param childIds - ordered list of child listing IDs
-   */
   async setBundleItems(bundleListingId: string, childIds: string[]): Promise<void> {
-    // Mark parent as bundle
     await this.db.updateTable("listings").set({ is_bundle: 1 }).where("id", "=", bundleListingId).execute();
 
-    // Remove existing children
     await this.db.deleteFrom("bundle_items").where("bundle_listing_id", "=", bundleListingId).execute();
 
     if (childIds.length === 0) return;
 
-    // Insert new children
     await this.db
       .insertInto("bundle_items")
       .values(
@@ -42,10 +33,6 @@ export class BundlesRepository {
       .execute();
   }
 
-  /**
-   * List the child listings of a bundle, ordered by position.
-   * Returns full listing rows so callers can map to card responses.
-   */
   async getBundleChildren(bundleListingId: string): Promise<ListingRow[]> {
     return await this.db
       .selectFrom("bundle_items")
@@ -56,10 +43,6 @@ export class BundlesRepository {
       .execute();
   }
 
-  /**
-   * Check whether a user has purchased a bundle that contains a given child listing.
-   * Used to extend download access: a bundle buyer gains access to all children.
-   */
   async hasBundlePurchaseForChild(userId: string, childListingId: string): Promise<boolean> {
     const row = await this.db
       .selectFrom("bundle_items")

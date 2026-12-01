@@ -8,7 +8,7 @@ describe("the platform fee", () => {
   it("is 2.5%, rounded to the ban half up", () => {
     expect(PLATFORM_FEE_RATE).toBe(0.025);
     expect(splitOrderAmount(100)).toEqual({ feeRon: 2.5, netRon: 97.5 });
-    expect(splitOrderAmount(49)).toEqual({ feeRon: 1.23, netRon: 47.77 }); // 1.225 rounds up
+    expect(splitOrderAmount(49)).toEqual({ feeRon: 1.23, netRon: 47.77 });
     expect(splitOrderAmount(0.19)).toEqual({ feeRon: 0, netRon: 0.19 });
     expect(splitOrderAmount(129.99)).toEqual({ feeRon: 3.25, netRon: 126.74 });
   });

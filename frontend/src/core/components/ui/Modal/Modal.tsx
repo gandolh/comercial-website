@@ -20,11 +20,6 @@ const sizeClasses = {
 const FOCUSABLE =
   "input:not(:disabled), select:not(:disabled), textarea:not(:disabled), button:not(:disabled), a[href]";
 
-/**
- * A modal dialog (base-ui rule 12). Both callers hold a form, so an outside click does not close it: Cancel, the X
- * and Esc do (Q58). On open, focus goes to the first `[data-autofocus]` inside, else the body's first field or
- * button, never the X. Focus returns to the element that opened it.
- */
 export function Modal({ open, onClose, title, children, size = "md", className }: ModalProps) {
   const popupRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -33,7 +28,6 @@ export function Modal({ open, onClose, title, children, size = "md", className }
     <Dialog.Root
       open={open}
       onOpenChange={(next, details) => {
-        // The Escape guard: an Esc that a control inside already used is not the dialog's.
         if (!next && details.reason === "escape-key" && details.event.defaultPrevented) return;
         if (!next) onClose();
       }}

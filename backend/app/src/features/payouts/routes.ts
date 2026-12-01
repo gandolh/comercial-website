@@ -1,13 +1,3 @@
-/**
- * The simulated payout ledger (corpus decisions.md → *A fake payout ledger, 2.5% platform fee*).
- *
- * - GET  /me/earnings  the seller's balance, totals, recent sales (gross, fee, net) and payouts
- * - POST /me/payouts   { request_id }: pays out the whole available balance at once, simulated (no
- *                      money moves); a repeat with the same request_id returns the same payout, and a
- *                      zero balance is refused
- *
- * Balance = the seller's net on paid orders − what has been paid out.
- */
 import type { FastifyPluginAsyncZod } from "@fastify/type-provider-zod";
 import { z } from "zod";
 import { sql } from "kysely";
@@ -20,7 +10,6 @@ import { requireUserId } from "../../plugins/auth.js";
 
 const PayoutRequestSchema = z.object({ request_id: z.string().min(8).max(100) });
 
-// The replies: output schemas, separate from the input one.
 const payoutSchema = z.object({
   id: z.string(),
   amount_ron: z.number(),

@@ -1,12 +1,3 @@
-/**
- * `npm run create-owner`: create or update the demo's one account, the owner's, from OWNER_EMAIL,
- * OWNER_PASSWORD and OWNER_NAME (sign-up is closed; corpus decisions.md). Idempotent: a rerun with
- * the same values changes nothing but the password hash, and a new OWNER_PASSWORD resets the
- * password. The email counts as verified. Applies the migrations first, so it works on a fresh database.
- *
- * `--if-missing` creates the account and leaves an existing one alone. The deploy runs it that way on
- * every deploy, so a password changed in Settings stays changed; a reset is a run without the flag.
- */
 import Database from "better-sqlite3";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";

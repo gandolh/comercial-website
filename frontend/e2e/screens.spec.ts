@@ -1,9 +1,5 @@
 import { test, expect, SCREENS, openScreen, type Theme } from "./fixtures";
 
-// The Roman identity's rules on every screen (brief 25): at most one filled red button in the first screen, and Cinzel
-// only on fixed titles: never on a listing, a name, a message, a review or a form field.
-
-/** The filled action's reds: action-fill and its hover, in light and dark. */
 const RED_FILLS = ["rgb(154, 38, 23)", "rgb(124, 28, 15)", "rgb(194, 74, 54)", "rgb(169, 61, 43)"];
 
 for (const screen of SCREENS) {

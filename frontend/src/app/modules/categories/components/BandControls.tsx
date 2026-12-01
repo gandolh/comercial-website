@@ -1,4 +1,3 @@
-/** The filter band's small controls, moved out of ResultsBand.tsx (brief 24): the count badge, the view toggle, the sort. */
 import { Select } from "@core/components/ui";
 import { cn } from "@core/lib/cn";
 import type { FilterState } from "../types";
@@ -6,10 +5,6 @@ import { SORT_OPTIONS } from "./filterModel";
 
 export type ViewMode = "grid" | "list";
 
-/**
- * The count of set filters beside Resetează Filtre, and on the phone's Filtre button: the selected state's tint and
- * outline, so nothing in the band but the phone's Filtre is filled red (brief 24).
- */
 export function CountBadge({ count, className }: { count: number; className?: string }) {
   if (count === 0) return null;
   return (

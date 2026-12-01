@@ -6,7 +6,6 @@ import { Input, Button, Textarea } from "@core/components/ui";
 import { PhoneVerifyModal } from "@app/modules/auth/components/PhoneVerifyModal";
 import { useTranslation } from "react-i18next";
 
-/** Extended request type with seller profile fields. */
 interface ExtendedUpdateProfileRequest extends UpdateProfileRequest {
   bio?: string | null;
   website?: string | null;
@@ -15,7 +14,6 @@ interface ExtendedUpdateProfileRequest extends UpdateProfileRequest {
   social_github?: string | null;
 }
 
-/** Extended User type with seller profile fields not yet in core auth.ts. */
 interface ExtendedUser {
   display_name?: string | null;
   email?: string;
@@ -44,7 +42,6 @@ export function ProfileSection() {
   const [saveError, setSaveError] = useState(false);
   const updateProfileMutation = useUpdateProfile();
 
-  // Keep form in sync if user object updates (e.g. after hydration): adjust during render, not in an effect.
   const userFields = [
     user?.display_name,
     user?.bio,
@@ -127,7 +124,6 @@ export function ProfileSection() {
           </div>
         </div>
 
-        {/* Bio */}
         <Textarea
           label={t("settings.profile.bioLabel")}
           id="bio"
@@ -140,7 +136,6 @@ export function ProfileSection() {
           fullWidth
         />
 
-        {/* Website */}
         <Input
           label={t("settings.profile.websiteLabel")}
           id="website"
@@ -151,7 +146,6 @@ export function ProfileSection() {
           fullWidth
         />
 
-        {/* Social links */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Input
             label={t("settings.profile.twitterLabel")}
