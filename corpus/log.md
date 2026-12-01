@@ -391,8 +391,16 @@ available in this session. Ready for deploy: `node cli.ts piataro deploy`. See
 
 ## [2026-12-01] brief | Task 31: Find the AI tells in Mercatus's UI text
 
-Filed from the owner's ask of 2026-12-01 to unslop the UIs, one research brief per project with an interface. It reads the UI text against the unslop skill's patterns, presents the findings in `wiki/ui-text.md`, and puts the proposed changes in a todo for the owner's go. No code changes. See [briefs/todo/31-find-the-ai-tells-in-the-ui-text.md](briefs/todo/31-find-the-ai-tells-in-the-ui-text.md).
+Filed from the owner's ask of 2026-12-01 to unslop the UIs, one research brief per project with an interface. It reads the UI text against the unslop skill's patterns, presents the findings in `wiki/ui-text.md`, and puts the proposed changes in a todo for the owner's go. No code changes. See [briefs/done/31-find-the-ai-tells-in-the-ui-text.md](briefs/done/31-find-the-ai-tells-in-the-ui-text.md).
 
 ## [2026-12-01] brief | Task 31 widened to the look
 
-The owner asked for the look as well as the words. The brief now also runs impeccable's detector over the UI source and reads the main screens against its product slop test; a change to an approved look is an Owner call. Its output moves to `wiki/ai-tells.md` and `todos/unslop-the-ui.md`. See [briefs/todo/31-find-the-ai-tells-in-the-ui-text.md](briefs/todo/31-find-the-ai-tells-in-the-ui-text.md).
+The owner asked for the look as well as the words. The brief now also runs impeccable's detector over the UI source and reads the main screens against its product slop test; a change to an approved look is an Owner call. Its output moves to `wiki/ai-tells.md` and `todos/unslop-the-ui.md`. See [briefs/done/31-find-the-ai-tells-in-the-ui-text.md](briefs/done/31-find-the-ai-tells-in-the-ui-text.md).
+
+## [2026-12-01] brief | Task 31 done: the AI tells in Mercatus's text and look
+
+Research only. `wiki/ai-tells.md` presents what an unslop pass would change: 99 word findings (74 Change, 7 Owner, 18
+Keep) and, for the look, 2 detector hits (both Keep) and 20 judged findings (9 Change, 2 Owner, 9 Keep). The Change
+rows are in `todos/unslop-the-ui.md`, which waits for the owner's go. The words cluster in Romanian title case and in
+success and cheer padding; the look drifts only on the undrawn screens (Settings, Dashboard, Contact, About) and in
+the emails, which still use the retired blue. Nothing outside `corpus/` changed.

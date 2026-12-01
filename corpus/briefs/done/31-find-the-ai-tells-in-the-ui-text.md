@@ -184,3 +184,13 @@ rule. The owner calls stay on the wiki page.
 - Widened 2026-12-01 (owner, choosing "Add the look first"): the briefs cover the look too. The controller made these
   calls: impeccable's detector on the source, its product slop test as the judged half, and the rule that a change to
   the approved look is an Owner call.
+
+## Outcome (2026-12-01)
+
+Built as research; nothing outside `corpus/` changed. The page is [ai-tells](../../wiki/ai-tells.md) and the Change rows
+are in [the todo](../../todos/unslop-the-ui.md), waiting for the owner's go.
+
+- Words: 99 findings, 74 Change, 7 Owner, 18 Keep. Look: the detector read 243 files and hit twice (both Keep), and 20
+  findings were judged: 9 Change, 2 Owner, 9 Keep.
+- Deviations: none from the brief's steps. The todo's frontmatter follows the corpus's todo form. The English locale is
+  never shown, so its pairs are listed in the todo and no finding is English-only.

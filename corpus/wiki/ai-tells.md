@@ -5,7 +5,7 @@ updated: 2026-12-01
 
 # AI tells in Mercatus's text and look
 
-Research for [brief 31](../briefs/todo/31-find-the-ai-tells-in-the-ui-text.md). Nothing outside `corpus/` changed. The 74 + 9 Change
+Research for [brief 31](../briefs/done/31-find-the-ai-tells-in-the-ui-text.md). Nothing outside `corpus/` changed. The 74 + 9 Change
 rows are in [the todo](../todos/unslop-the-ui.md), which waits for the owner's go. Quoted strings are copied from the
 source as of 2026-12-01. Mercatus keeps its beige on purpose (the Roman identity is the approved look), so the ground colour is not drift.
 
