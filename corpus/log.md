@@ -404,3 +404,7 @@ Keep) and, for the look, 2 detector hits (both Keep) and 20 judged findings (9 C
 rows are in `todos/unslop-the-ui.md`, which waits for the owner's go. The words cluster in Romanian title case and in
 success and cheer padding; the look drifts only on the undrawn screens (Settings, Dashboard, Contact, About) and in
 the emails, which still use the retired blue. Nothing outside `corpus/` changed.
+
+## [2026-12-02] todo | Briefs 32 to 34: a richer dev seed, accessibility and function
+
+Filed from the owner's ask of 2026-12-02. 32: the dev seed (`seed:dev`, never the live database) gets thirteen categories of listings, sellers, generated pictures, orders, reviews and messages. 33 and 34: an axe spec and a keyboard and function walk over the public screens and then the signed-in ones, with the dead controls wired or removed. The "remove our services" ask is not filed: no screen says services, so it waits on a question to the owner (draft in the run folder). Nothing built. See [briefs/todo](briefs/todo/).
