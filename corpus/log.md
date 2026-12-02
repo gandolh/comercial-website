@@ -408,3 +408,11 @@ the emails, which still use the retired blue. Nothing outside `corpus/` changed.
 ## [2026-12-02] todo | Briefs 32 to 34: a richer dev seed, accessibility and function
 
 Filed from the owner's ask of 2026-12-02. 32: the dev seed (`seed:dev`, never the live database) gets thirteen categories of listings, sellers, generated pictures, orders, reviews and messages. 33 and 34: an axe spec and a keyboard and function walk over the public screens and then the signed-in ones, with the dead controls wired or removed. The "remove our services" ask is not filed: no screen says services, so it waits on a question to the owner (draft in the run folder). Nothing built. See [briefs/todo](briefs/todo/).
+
+## [2026-12-02] brief | Task 35: the invoice generator and the About page's pitch go
+
+The owner asked to "remove our services and keep only the good selling part". No screen says services, so the
+controller asked; the owner named the invoice generator (with its ANAF lookup) and the About page's "Ce vindem" and
+"De ce Mercatus?" sections. [Task 35](briefs/todo/35-mercatus-drops-the-invoice-generator-and-the-about-pages-pitch.md)
+removes the code and every link, keeps the migrations and the live tables, and runs before tasks 33 and 34, which now
+depend on it.

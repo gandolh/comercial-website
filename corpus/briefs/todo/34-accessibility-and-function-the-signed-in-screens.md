@@ -1,6 +1,6 @@
 # Task 34: Accessibility and function: the signed-in screens, and every action end to end
 
-**Depends on:** 32 (the seed data), 33 (the axe spec and the shell fixes).
+**Depends on:** 32 (the seed data), 33 (the axe spec and the shell fixes), 35 (the invoice screens are gone first).
 **Builder:** Opus: it audits, decides what is a bug, and fixes across components.
 **Before you start:** run `brief-board guide` ([corpus/CLAUDE.md](../../CLAUDE.md)).
 

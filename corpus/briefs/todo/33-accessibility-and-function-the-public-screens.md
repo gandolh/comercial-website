@@ -1,6 +1,6 @@
 # Task 33: Accessibility and function: the public screens
 
-**Depends on:** 32 (the seed data).
+**Depends on:** 32 (the seed data), 35 (the invoice screens are gone first).
 **Builder:** Opus: it audits, decides what is a bug, and fixes across components.
 **Before you start:** run `brief-board guide` ([corpus/CLAUDE.md](../../CLAUDE.md)).
 
