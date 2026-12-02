@@ -31,6 +31,7 @@ const orderSchema = z.object({
   provider_ref: z.string().nullable(),
   created_at: z.string(),
   paid_at: z.string().nullable(),
+  listing_title: z.string().nullable(),
 });
 const checkoutReplySchema = z.object({
   order: orderSchema,
@@ -39,7 +40,7 @@ const checkoutReplySchema = z.object({
 });
 const markPaidReplySchema = z.object({ message: z.string(), order: orderSchema });
 
-function toOrderResponse(row: Selectable<OrdersTable>) {
+function toOrderResponse(row: Selectable<OrdersTable>, listingTitle: string | null) {
   return {
     id: row.id,
     buyer_user_id: row.buyer_user_id,
@@ -52,7 +53,19 @@ function toOrderResponse(row: Selectable<OrdersTable>) {
     provider_ref: row.provider_ref ?? null,
     created_at: row.created_at,
     paid_at: row.paid_at ?? null,
+    listing_title: listingTitle,
   };
+}
+
+async function listingTitles(ctx: AppContext, listingIds: string[]): Promise<Map<string, string>> {
+  if (listingIds.length === 0) return new Map();
+  const rows = await ctx.db.selectFrom("listings").select(["id", "title"]).where("id", "in", listingIds).execute();
+  return new Map(rows.map((row) => [row.id, row.title]));
+}
+
+async function withTitle(ctx: AppContext, row: Selectable<OrdersTable>) {
+  const titles = await listingTitles(ctx, [row.listing_id]);
+  return toOrderResponse(row, titles.get(row.listing_id) ?? null);
 }
 
 export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) => {
@@ -91,7 +104,7 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
 
       if (existingOrder?.status === "paid") {
         return reply.status(200).send({
-          order: toOrderResponse(existingOrder),
+          order: toOrderResponse(existingOrder, listing.title),
           checkout_url: null,
           already_paid: true,
         });
@@ -146,7 +159,7 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
       const order = await ctx.db.selectFrom("orders").selectAll().where("id", "=", orderId).executeTakeFirstOrThrow();
 
       return reply.status(201).send({
-        order: toOrderResponse(order),
+        order: toOrderResponse(order, listing.title),
         checkout_url: checkoutResult.checkoutUrl,
         already_paid: false,
       });
@@ -164,7 +177,8 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
         .where("buyer_user_id", "=", userId)
         .orderBy("created_at", "desc")
         .execute();
-      return reply.send(rows.map(toOrderResponse));
+      const titles = await listingTitles(ctx, [...new Set(rows.map((row) => row.listing_id))]);
+      return reply.send(rows.map((row) => toOrderResponse(row, titles.get(row.listing_id) ?? null)));
     },
   );
 
@@ -181,7 +195,7 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
         .where("buyer_user_id", "=", userId)
         .executeTakeFirst();
       if (!order) throw AppError.notFound();
-      return reply.send(toOrderResponse(order));
+      return reply.send(await withTitle(ctx, order));
     },
   );
 
@@ -205,7 +219,7 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
 
         if (!order) throw AppError.notFound();
         if (order.status === "paid") {
-          return reply.send({ message: "Already paid", order: toOrderResponse(order) });
+          return reply.send({ message: "Already paid", order: await withTitle(ctx, order) });
         }
 
         await ctx.db
@@ -221,7 +235,7 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
 
         const updated = await ctx.db.selectFrom("orders").selectAll().where("id", "=", id).executeTakeFirstOrThrow();
 
-        return reply.send({ message: "Marked as paid", order: toOrderResponse(updated) });
+        return reply.send({ message: "Marked as paid", order: await withTitle(ctx, updated) });
       },
     );
   }

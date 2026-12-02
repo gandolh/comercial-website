@@ -84,6 +84,31 @@ describe("the fake purchase", () => {
     expect(again.json<{ message: string }>().message).toBe("Already paid");
   });
 
+  it("names the listing on every order it returns, so the orders page can show the title", async () => {
+    await seed();
+    const created = await t.app.inject({
+      method: "POST",
+      url: "/orders",
+      headers: t.bearer("buyer"),
+      payload: { listing_id: "paid" },
+    });
+    const orderId = created.json<{ order: { id: string; listing_title: string } }>().order.id;
+    expect(created.json<{ order: { listing_title: string } }>().order.listing_title).toBe("Pachet plătit");
+
+    const paid = await t.app.inject({
+      method: "POST",
+      url: `/orders/${orderId}/mark-paid`,
+      headers: t.bearer("buyer"),
+    });
+    expect(paid.json<{ order: { listing_title: string } }>().order.listing_title).toBe("Pachet plătit");
+
+    const list = await t.app.inject({ method: "GET", url: "/orders", headers: t.bearer("buyer") });
+    expect(list.json<{ listing_title: string }[]>().map((o) => o.listing_title)).toEqual(["Pachet plătit"]);
+
+    const one = await t.app.inject({ method: "GET", url: `/orders/${orderId}`, headers: t.bearer("buyer") });
+    expect(one.json<{ listing_title: string }>().listing_title).toBe("Pachet plătit");
+  });
+
   it("has no payment webhook any more", async () => {
     await seed();
     const res = await t.app.inject({ method: "POST", url: "/orders/webhook", payload: { order_id: "x", paid: true } });
