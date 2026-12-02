@@ -6,7 +6,7 @@ export function ConfidentialitatePage() {
       <div className="mx-auto max-w-3xl space-y-10">
         <header className="space-y-3">
           <h1 className={`${PAGE_TITLE} text-4xl text-on-surface max-md:text-[28px] max-md:leading-9`}>
-            Politică de Confidențialitate
+            Politică de confidențialitate
           </h1>
           <p className="text-sm text-on-surface-variant">Ultima actualizare: 1 mai 2026</p>
         </header>
@@ -19,7 +19,10 @@ export function ConfidentialitatePage() {
           </p>
           <p className="mt-3">
             Contact DPO:{" "}
-            <a href="mailto:privacy@mercatus.example" className="text-primary hover:underline">
+            <a
+              href="mailto:privacy@mercatus.example"
+              className="text-primary underline underline-offset-2 hover:decoration-2"
+            >
               privacy@mercatus.example
             </a>
           </p>
@@ -65,7 +68,7 @@ export function ConfidentialitatePage() {
             Utilizăm cookie-uri esențiale pentru funcționarea platformei (autentificare, sesiune) și cookie-uri
             opționale de analiză. Poți gestiona preferințele tale de cookie-uri prin bannerul afișat la prima vizită sau
             în orice moment prin{" "}
-            <Link to="/politica-cookies" className="text-primary hover:underline">
+            <Link to="/politica-cookies" className="text-primary underline underline-offset-2 hover:decoration-2">
               Politica de Cookies
             </Link>
             .
@@ -112,7 +115,10 @@ export function ConfidentialitatePage() {
           </ul>
           <p className="mt-4">
             Pentru exercitarea drepturilor, contactează-ne la{" "}
-            <a href="mailto:privacy@mercatus.example" className="text-primary hover:underline">
+            <a
+              href="mailto:privacy@mercatus.example"
+              className="text-primary underline underline-offset-2 hover:decoration-2"
+            >
               privacy@mercatus.example
             </a>
             . Vei primi răspuns în cel mult 30 de zile.
@@ -147,7 +153,7 @@ export function ConfidentialitatePage() {
               href="https://www.dataprotection.ro"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-primary hover:underline"
+              className="text-primary underline underline-offset-2 hover:decoration-2"
             >
               www.dataprotection.ro
             </a>

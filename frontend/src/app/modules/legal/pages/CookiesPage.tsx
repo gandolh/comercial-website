@@ -6,7 +6,7 @@ export function CookiesPage() {
       <div className="mx-auto max-w-3xl space-y-10">
         <header className="space-y-3">
           <h1 className={`${PAGE_TITLE} text-4xl text-on-surface max-md:text-[28px] max-md:leading-9`}>
-            Politică de Cookies
+            Politică de cookies
           </h1>
           <p className="text-sm text-on-surface-variant">Ultima actualizare: 1 mai 2026</p>
         </header>
@@ -85,7 +85,10 @@ export function CookiesPage() {
         <Section title="Contact">
           <p>
             Pentru întrebări referitoare la utilizarea cookie-urilor, scrie-ne la{" "}
-            <a href="mailto:privacy@mercatus.example" className="text-primary hover:underline">
+            <a
+              href="mailto:privacy@mercatus.example"
+              className="text-primary underline underline-offset-2 hover:decoration-2"
+            >
               privacy@mercatus.example
             </a>
             .

@@ -6,7 +6,7 @@ export function TermeniPage() {
       <div className="mx-auto max-w-3xl space-y-10">
         <header className="space-y-3">
           <h1 className={`${PAGE_TITLE} text-4xl text-on-surface max-md:text-[28px] max-md:leading-9`}>
-            Termeni și Condiții
+            Termeni și condiții
           </h1>
           <p className="text-sm text-on-surface-variant">Ultima actualizare: 1 mai 2026</p>
         </header>
@@ -87,17 +87,17 @@ export function TermeniPage() {
           <p>Eventualele litigii vor fi soluționate pe cale amiabilă. Dacă nu este posibil, te poți adresa:</p>
           <ul className="mt-3 list-inside list-disc space-y-1 text-on-surface-variant">
             <li>
-              <strong>ANPC</strong> — Autoritatea Națională pentru Protecția Consumatorilor, str. Gheorghe Manu nr. 28,
+              <strong>ANPC</strong>: Autoritatea Națională pentru Protecția Consumatorilor, str. Gheorghe Manu nr. 28,
               sector 1, București
             </li>
             <li>
-              <strong>SAL</strong> — Soluționarea Alternativă a Litigiilor, procedura prevăzută de OG nr. 38/2015, prin
+              <strong>SAL</strong>: Soluționarea Alternativă a Litigiilor, procedura prevăzută de OG nr. 38/2015, prin
               platforma ANPC:
               <a
                 href="https://reclamatiisal.anpc.ro/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ml-1 text-primary hover:underline"
+                className="ml-1 text-primary underline underline-offset-2 hover:decoration-2"
               >
                 reclamatiisal.anpc.ro
               </a>
@@ -116,7 +116,10 @@ export function TermeniPage() {
         <Section title="10. Contact">
           <p>
             Pentru întrebări legate de acești termeni, ne poți contacta la:{" "}
-            <a href="mailto:legal@mercatus.example" className="text-primary hover:underline">
+            <a
+              href="mailto:legal@mercatus.example"
+              className="text-primary underline underline-offset-2 hover:decoration-2"
+            >
               legal@mercatus.example
             </a>
           </p>

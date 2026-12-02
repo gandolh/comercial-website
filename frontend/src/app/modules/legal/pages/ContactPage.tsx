@@ -6,9 +6,7 @@ export function ContactPage() {
       <div className="mx-auto max-w-3xl space-y-12">
         <header className="space-y-3">
           <h1 className={`${PAGE_TITLE} text-4xl text-on-surface max-md:text-[28px] max-md:leading-9`}>Contact</h1>
-          <p className="text-lg text-on-surface-variant">
-            Suntem aici pentru a te ajuta. Alege canalul potrivit nevoii tale.
-          </p>
+          <p className="text-lg text-on-surface-variant">Alege canalul potrivit.</p>
         </header>
 
         <div className="grid gap-6 sm:grid-cols-2">
@@ -74,9 +72,9 @@ export function ContactPage() {
         <section className="space-y-3">
           <h2 className={`${PAGE_TITLE} text-xl text-on-surface`}>Timp de răspuns</h2>
           <p className="leading-relaxed text-on-surface-variant">
-            Ne străduim să răspundem la toate solicitările în termen de{" "}
-            <strong className="text-on-surface">2 zile lucrătoare</strong>. Solicitările GDPR sunt procesate în termenul
-            legal de 30 de zile. Program suport: Luni–Vineri, 09:00–18:00 (EET).
+            Răspundem la toate solicitările în cel mult <strong className="text-on-surface">2 zile lucrătoare</strong>.
+            Solicitările GDPR sunt procesate în termenul legal de 30 de zile. Program suport: Luni–Vineri, 09:00–18:00
+            (EET).
           </p>
         </section>
       </div>
@@ -99,14 +97,17 @@ function ContactCard({
 }) {
   return (
     <div className="space-y-3 rounded-2xl bg-surface-container p-6 transition-shadow hover:shadow-md">
-      <span className="material-symbols-outlined block text-gold-ink" style={{ fontSize: "28px" }}>
+      <span className="material-symbols-outlined block text-gold-ink" style={{ fontSize: "28px" }} aria-hidden="true">
         {icon}
       </span>
       <div>
         <h3 className="font-bold text-on-surface">{title}</h3>
         <p className="mt-1 text-sm text-on-surface-variant">{description}</p>
       </div>
-      <a href={href} className="text-sm font-medium break-all text-primary hover:underline">
+      <a
+        href={href}
+        className="text-sm font-medium break-all text-primary underline underline-offset-2 hover:decoration-2"
+      >
         {contact}
       </a>
     </div>
