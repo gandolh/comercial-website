@@ -26,7 +26,7 @@ function mix(a: Rgb, b: Rgb, amount: number): Rgb {
   return [0, 1, 2].map((i) => Math.round((a[i] ?? 0) * (1 - amount) + (b[i] ?? 0) * amount)) as unknown as Rgb;
 }
 
-export function parseHexColour(colour: string): Rgb {
+function parseHexColour(colour: string): Rgb {
   const m = /^#?([0-9a-f]{6})$/i.exec(colour);
   if (!m?.[1]) throw new Error(`not a #rrggbb colour: ${colour}`);
   const n = parseInt(m[1], 16);

@@ -1,0 +1,356 @@
+export type License = "personal" | "commercial" | "extended";
+type Item = readonly [title: string, description: string, price: number | null, format: string, license: License];
+
+export const CATEGORIES: readonly { slug: string; colour: string; items: readonly [Item, Item, Item] }[] = [
+  {
+    slug: "grafica",
+    colour: "#9a2617",
+    items: [
+      [
+        "Set de 80 de ilustrații vectoriale cu munții Carpați",
+        "Optzeci de ilustrații vectoriale cu peisaje montane, gata de folosit în afișe, site-uri și materiale de prezentare. Fișiere SVG și PDF.",
+        79,
+        "zip",
+        "commercial",
+      ],
+      [
+        "Texturi de hârtie și carton — 40 de fișiere",
+        "Patruzeci de texturi scanate la 300 dpi, în tonuri calde, pentru fundaluri și machete.",
+        35,
+        "zip",
+        "personal",
+      ],
+      [
+        "Pachet de 120 de pictograme liniare",
+        "Pictograme în stil liniar, cu grosime reglabilă, pentru aplicații și site-uri. Format SVG.",
+        null,
+        "zip",
+        "personal",
+      ],
+    ],
+  },
+  {
+    slug: "sabloane",
+    colour: "#6f5216",
+    items: [
+      [
+        "Șablon de prezentare — 20 de diapozitive",
+        "Prezentare curată, cu grafice și machete pentru cifre, ușor de adaptat la orice firmă mică.",
+        49,
+        "pptx",
+        "commercial",
+      ],
+      [
+        "Șablon de ofertă comercială, editabil",
+        "Document de ofertă cu tabel de prețuri, termeni și loc pentru sigla firmei. Se completează în câteva minute.",
+        25,
+        "docx",
+        "commercial",
+      ],
+      [
+        "Calendar de conținut pentru rețele sociale",
+        "Tabel editabil pentru planificarea postărilor pe un an întreg, cu sărbători legale românești.",
+        19,
+        "xlsx",
+        "personal",
+      ],
+    ],
+  },
+  {
+    slug: "software",
+    colour: "#2d1026",
+    items: [
+      [
+        "Extensie de browser pentru notițe rapide",
+        "Aplicație mică și rapidă pentru notițe, cu salvare locală și căutare. Include codul de instalare și ghidul.",
+        59,
+        "zip",
+        "personal",
+      ],
+      [
+        "Script de arhivare automată a fotografiilor",
+        "Sortează fotografiile după dată și locație și le copiază în foldere clare. Rulează pe orice sistem.",
+        29,
+        "zip",
+        "personal",
+      ],
+      [
+        "Utilitar de redenumire în masă a fișierelor",
+        "Redenumește mii de fișiere după reguli simple, cu previzualizare și anulare. Documentație în română.",
+        15,
+        "zip",
+        "commercial",
+      ],
+    ],
+  },
+  {
+    slug: "cod-sursa",
+    colour: "#1f4e5f",
+    items: [
+      [
+        "Aplicație de rezervări — cod sursă complet",
+        "Aplicație web pentru rezervări online, cu calendar, notificări prin e-mail și panou de administrare.",
+        349,
+        "zip",
+        "extended",
+      ],
+      [
+        "Bibliotecă de componente pentru formulare",
+        "Componente accesibile pentru formulare: câmpuri, liste, validare și mesaje de eroare în română.",
+        99,
+        "zip",
+        "commercial",
+      ],
+      [
+        "Exemple de teste automate pentru un API",
+        "Cincizeci de exemple comentate de teste pentru servicii web, cu date de probă incluse.",
+        null,
+        "zip",
+        "personal",
+      ],
+    ],
+  },
+  {
+    slug: "audio",
+    colour: "#3b5b3a",
+    items: [
+      [
+        "Efecte sonore pentru jocuri — 150 de sunete",
+        "Pași, uși, clicuri și ambianțe pentru jocuri mici, înregistrate și curățate cu grijă. Format WAV.",
+        69,
+        "zip",
+        "commercial",
+      ],
+      [
+        "Melodii pentru podcast — 10 piese scurte",
+        "Zece piese de câte 30 de secunde, potrivite pentru început și sfârșit de episod. Fără drepturi de autor.",
+        45,
+        "mp3",
+        "commercial",
+      ],
+      [
+        "Sunete de ploaie și furtună, 2 ore",
+        "Două ore de ploaie, tunete și vânt, în buclă, pentru relaxare, filme și prezentări.",
+        12,
+        "mp3",
+        "personal",
+      ],
+    ],
+  },
+  {
+    slug: "video",
+    colour: "#5b2a62",
+    items: [
+      [
+        "Tranziții video — 30 de efecte gata făcute",
+        "Treizeci de tranziții fluide, cu instrucțiuni de import în programele obișnuite de montaj.",
+        89,
+        "zip",
+        "commercial",
+      ],
+      [
+        "Fundaluri animate în buclă — 15 clipuri",
+        "Cincisprezece clipuri de 10 secunde, în rezoluție 1080p, pentru titluri și prezentări.",
+        59,
+        "mp4",
+        "commercial",
+      ],
+      [
+        "Intro de 5 secunde pentru canale mici",
+        "Șablon de introducere cu text editabil și muzică inclusă, potrivit pentru canale de tutoriale.",
+        19,
+        "zip",
+        "personal",
+      ],
+    ],
+  },
+  {
+    slug: "ebook",
+    colour: "#7a4b12",
+    items: [
+      [
+        "Ghid de buget personal pentru începători",
+        "Optzeci de pagini despre cum îți planifici cheltuielile lunare, cu fișe de completat și exemple.",
+        25,
+        "pdf",
+        "personal",
+      ],
+      [
+        "Curs video: bazele fotografiei de produs",
+        "Șase lecții despre lumină, fundal și editare, cu fișiere de exercițiu incluse.",
+        129,
+        "zip",
+        "personal",
+      ],
+      [
+        "Carte de rețete de post și de sărbători",
+        "Șaizeci de rețete tradiționale românești, cu pași clari și liste de cumpărături.",
+        null,
+        "pdf",
+        "personal",
+      ],
+    ],
+  },
+  {
+    slug: "fonturi",
+    colour: "#9a2617",
+    items: [
+      [
+        "Font serif pentru titluri — 6 stiluri",
+        "Familie de șase stiluri cu diacritice românești complete, inspirată de inscripțiile vechi.",
+        99,
+        "otf",
+        "commercial",
+      ],
+      [
+        "Font de mână „Scrisoare de vară”",
+        "Font caligrafic cu legături între litere și variante alternative, potrivit pentru invitații și ambalaje.",
+        39,
+        "ttf",
+        "commercial",
+      ],
+      [
+        "Font tehnic monospațiat pentru cod",
+        "Font clar pentru editoare de cod, cu ligaturi opționale și suport pentru ă, â, î, ș, ț.",
+        9,
+        "ttf",
+        "personal",
+      ],
+    ],
+  },
+  {
+    slug: "documente",
+    colour: "#2d1026",
+    items: [
+      [
+        "Contract de prestări servicii, model editabil",
+        "Model de contract între o firmă și un colaborator, cu clauze explicate pe margine. Nu înlocuiește un avocat.",
+        59,
+        "docx",
+        "commercial",
+      ],
+      [
+        "Regulament intern pentru o firmă mică",
+        "Document de bază cu program de lucru, concedii și reguli de conduită, gata de adaptat.",
+        79,
+        "docx",
+        "commercial",
+      ],
+      [
+        "Fișe de evidență pentru asociații de proprietari",
+        "Registre simple pentru cheltuieli, întreținere și ședințe, cu exemple completate.",
+        35,
+        "xlsx",
+        "personal",
+      ],
+    ],
+  },
+  {
+    slug: "3d",
+    colour: "#1f4e5f",
+    items: [
+      [
+        "Mobilier modern — 12 modele 3D",
+        "Canapele, mese și dulapuri modelate pentru randări de interior. Texturi incluse.",
+        149,
+        "zip",
+        "commercial",
+      ],
+      [
+        "Set de personaje simple pentru jocuri",
+        "Cinci personaje cu schelet și animații de mers și așteptare, gata de importat.",
+        119,
+        "zip",
+        "extended",
+      ],
+      [
+        "Casă tradițională, model 3D gratuit",
+        "Model detaliat al unei case țărănești românești, potrivit pentru scene și machete.",
+        null,
+        "zip",
+        "personal",
+      ],
+    ],
+  },
+  {
+    slug: "mestesugart",
+    colour: "#3b5b3a",
+    items: [
+      [
+        "Modele de broderie pentru ie — 25 de motive",
+        "Douăzeci și cinci de motive tradiționale redesenate, gata de tipărit sau de transferat pe pânză.",
+        45,
+        "pdf",
+        "personal",
+      ],
+      [
+        "Șabloane de decupat pentru felicitări",
+        "Patruzeci de șabloane pentru felicitări tăiate în hârtie, cu instrucțiuni pas cu pas.",
+        22,
+        "pdf",
+        "personal",
+      ],
+      [
+        "Planșe de colorat cu motive populare",
+        "Treizeci de planșe pentru copii și adulți, tipărite în format A4.",
+        9,
+        "pdf",
+        "personal",
+      ],
+    ],
+  },
+  {
+    slug: "invitatii",
+    colour: "#6f5216",
+    items: [
+      [
+        "Invitație de botez, șablon editabil",
+        "Șase variante de invitație cu motive florale, text ușor de schimbat, pentru telefon și tipar.",
+        29,
+        "zip",
+        "personal",
+      ],
+      [
+        "Invitații de majorat — 5 modele",
+        "Cinci modele moderne, în culori vii, cu loc pentru fotografie și program.",
+        35,
+        "zip",
+        "personal",
+      ],
+      [
+        "Meniu și cartonașe de nuntă",
+        "Set coordonat: meniu, cartonașe cu numele invitaților și numere de masă.",
+        55,
+        "zip",
+        "commercial",
+      ],
+    ],
+  },
+  {
+    slug: "diverse",
+    colour: "#7a4b12",
+    items: [
+      [
+        "Planificator săptămânal de tipărit",
+        "Pagini A5 pentru planificare pe zile, cu loc pentru obiective și mulțumiri.",
+        null,
+        "pdf",
+        "personal",
+      ],
+      [
+        "Fișe de studiu pentru bacalaureat, română",
+        "Șaptezeci de fișe cu rezumate și întrebări de exersat, redactate de un profesor.",
+        49,
+        "pdf",
+        "personal",
+      ],
+      [
+        "Pachet complet pentru atelierul de grafică",
+        "Trei produse la un preț redus: iconițe, texturi și șabloane de prezentare.",
+        129,
+        "zip",
+        "commercial",
+      ],
+    ],
+  },
+];
