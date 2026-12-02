@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { test, expect, SCREENS, openScreen, type Screen, type Theme } from "./fixtures";
+import { test, expect, IDS, SCREENS, openScreen, type Screen, type Theme } from "./fixtures";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21aa"];
 
@@ -18,6 +18,12 @@ const PUBLIC: Screen[] = SCREENS.filter((s) => !s.signedIn || s.name === "detail
   signedIn: false,
 }));
 
+const SIGNED_IN: Screen[] = [
+  ...SCREENS.filter((s) => s.signedIn),
+  { name: "order-confirmation-paid", path: `/comenzi/confirmare?order_id=${IDS.paidOrder}`, signedIn: true },
+  { name: "conversation", path: `/mesaje/${IDS.conversation}`, signedIn: true },
+];
+
 const home: Screen = { name: "home", path: "/" };
 
 async function seriousViolations(page: Page) {
@@ -33,6 +39,20 @@ for (const screen of PUBLIC) {
       test(`${screen.name} ${width} ${theme}: no serious or critical axe violation`, async ({ page }) => {
         await page.setViewportSize({ width, height });
         await openScreen(page, screen, theme);
+        expect(await seriousViolations(page)).toEqual([]);
+      });
+    }
+  }
+}
+
+for (const screen of SIGNED_IN) {
+  for (const [width, height] of SIZES) {
+    for (const theme of THEMES) {
+      test(`${screen.name} signed in ${width} ${theme}: no serious or critical axe violation`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await openScreen(page, screen, theme);
+        await expect(page).not.toHaveURL(/\/autentificare/);
+        await expect(page.locator("header").getByRole("link", { name: "Adaugă anunț" })).toBeVisible();
         expect(await seriousViolations(page)).toEqual([]);
       });
     }

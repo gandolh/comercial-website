@@ -4,6 +4,8 @@ export const IDS = {
   listing: "10000000000000000000000000000002",
   ownListing: "10000000000000000000000000000003",
   seller: "00000000000000000000000000000002",
+  paidOrder: "30000000000000000000000000000002",
+  conversation: "50000000000000000000000000000001",
 };
 
 export interface Screen {
@@ -49,7 +51,8 @@ async function sessionToken(): Promise<string> {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ email: "demo@example.com", password }),
   });
-  const body = (await response.json()) as { token: string };
+  const body = (await response.json()) as { token?: string };
+  if (!response.ok || !body.token) throw new Error(`the dev account's sign-in failed (${response.status})`);
   return body.token;
 }
 
