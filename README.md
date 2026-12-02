@@ -72,7 +72,7 @@ Then open <http://localhost:5173/>. Instead of passing `JWT_SECRET` each time, y
 |---|---|
 | `backend/app/` | `@mercatus/app`, the server: plugins, lib, db and the marketplace features |
 | `backend/migrations/` | SQL migrations, applied at start-up |
-| `backend/seed/` | The local demo data (`npm run seed:dev`, development only) and the sample listings' previews (`npm run seed:samples`) |
+| `backend/seed/` | The local demo data (`npm run seed:dev`, development only: six accounts and 46 listings with pictures, orders, reviews, messages) and the sample listings' previews (`npm run seed:samples`) |
 | `frontend/` | The React app, and its Playwright specs in `frontend/e2e/` |
 | `infrastructure/` | The API's container: `Dockerfile` and `docker-compose.yml` ([docs/deploy.md](docs/deploy.md)) |
 | `design/` | The design systems (the Roman identity, and Carpathian Clear as history), the comps and the HTML mock-ups |

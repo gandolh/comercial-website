@@ -86,23 +86,39 @@ data with:
 
 ```bash
 cd backend
-NODE_ENV=development npm run seed:dev
+NODE_ENV=development PIATARO_E2E_PASSWORD=<a password you choose> npm run seed:dev
 ```
 
 It refuses to run without `NODE_ENV=development`, applies the migrations first,
-and adds the rows in `backend/seed/dev/` (a rerun changes nothing):
+then the rows in `backend/seed/dev/`, then a TypeScript step
+(`backend/app/src/seed-dev-mock.ts`). A rerun changes nothing. Together they
+leave:
 
-- three accounts at `example.com` addresses, with verified email and phone.
-  Their shared password is in a comment at the top of
-  `backend/seed/dev/01-demo-accounts-and-listings.sql`;
-- five listings with file and image records.
+- six accounts at `example.com` addresses, with verified email and phone
+  (`demo@example.com` is the one the Playwright specs sign in as; one seller has
+  a company profile);
+- 46 listings: the five SQL ones, 39 more (three in each of the thirteen
+  categories, free to 349 RON, some with several pictures, one bundle of three
+  listings), and an expired one and a draft for the demo account;
+- generated 640 by 400 pictures and a demo ZIP for each, written under the
+  uploads and assets folders (no image is committed);
+- for the demo account: six paid orders (four with a review in Romanian), four
+  sales of its own listings, three conversations (one with an unread message)
+  and eleven favorites.
+
+`PIATARO_E2E_PASSWORD` is the sign-in password for all six accounts. The seed
+hashes it into them; it is never written to a file. Leave it out and the
+accounts keep the password hash from the SQL file, which nobody knows. Point
+`DATABASE_PATH`, `UPLOADS_DIR` and `ASSETS_DIR` at scratch folders when you do
+not want to touch `backend/app/data/`.
+
+The seed is dev-only. The image's Dockerfile deletes `seed-dev*`, and the live
+site keeps the nine sample listings from `seed:samples`.
 
 Until 2026-11-03 these rows were migrations, so a database made before then
 already has them; nothing removes them from it.
 
-The image and file records point at files that are not in the repo, so those
-five listings show broken previews. For listings with pictures and files, add
-the sample listings below; the README's screenshots show only those.
+The sample listings below are what the README's screenshots show.
 
 ## The sample listings
 
@@ -181,7 +197,8 @@ tests, and knip's notes on unused exports.
 The frontend's flows are Playwright specs in `frontend/e2e/`: focus rings,
 reduced motion, no overflow at 390 px, the theme switch, the filters, the
 overlays and the password form. They run against a dev server and an API on a
-scratch database seeded with `seed:dev` and `seed:samples`;
+scratch database seeded with `seed:dev` (run it with `PIATARO_E2E_PASSWORD` set, then give the specs the
+same variable and `PIATARO_E2E_API`, the scratch API's address) and `seed:samples`;
 `frontend/playwright.config.ts` and `frontend/e2e/fixtures.ts` name the
 variables they read.
 
