@@ -95,7 +95,7 @@ for (const width of [390, 360]) {
             Math.max(...els.filter((e) => e.getClientRects().length > 0).map((e) => e.getBoundingClientRect().right)),
           );
         expect(right).toBeLessThanOrEqual(width);
-        if (signedIn) await expect(page.getByRole("link", { name: "Adaugă Anunț" })).toBeVisible();
+        if (signedIn) await expect(page.getByRole("link", { name: "Adaugă anunț" })).toBeVisible();
       });
     }
   }

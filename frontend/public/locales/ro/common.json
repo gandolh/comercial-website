@@ -3,7 +3,12 @@
     "categories": "Categorii",
     "favorites": "Favorite",
     "messages": "Mesaje",
-    "addListing": "Adaugă Anunț"
+    "addListing": "Adaugă anunț",
+    "skipToContent": "Sari la conținut"
+  },
+  "share": {
+    "copied": "Am copiat adresa paginii.",
+    "failed": "Nu am putut copia adresa paginii."
   },
   "home": {
     "heroTitle": "Caută în toată",
@@ -12,14 +17,14 @@
     "searchPlaceholder": "Ce cauți astăzi?",
     "locationPlaceholder": "Toată România",
     "searchButton": "Caută",
-    "popularCategories": "Categorii Populare",
+    "popularCategories": "Categorii populare",
     "viewAllCategories": "Vezi toate categoriile",
-    "featuredListings": "Anunțuri Recomandate",
+    "featuredListings": "Anunțuri recomandate",
     "featuredSubtitle": "Cele mai noi oportunități selectate pentru tine",
     "loadMore": "Încarcă mai multe anunțuri",
     "ctaTitle": "Vrei să vinzi ceva rapid?",
     "ctaSubtitle": "Alătură-te celei mai active comunități din România. Postează primul tău anunț în mai puțin de 2 minute!",
-    "ctaButton": "Postează un Anunț Acum",
+    "ctaButton": "Postează un anunț acum",
     "ctaHowItWorks": "Cum funcționează?"
   },
   "listing": {
@@ -37,8 +42,8 @@
       "delete": "Șterge"
     },
     "download": {
-      "button": "Descarcă Asset",
-      "contactAuthor": "Contactează Autorul"
+      "button": "Descarcă asset",
+      "contactAuthor": "Contactează autorul"
     },
     "specs": {
       "format": "Format",
@@ -88,12 +93,14 @@
   },
   "footer": {
     "copyright": "Mercatus. Toate drepturile rezervate.",
-    "terms": "Termeni și Condiții",
-    "privacy": "Politică de Confidențialitate",
-    "cookies": "Politică Cookies",
+    "terms": "Termeni și condiții",
+    "privacy": "Politică de confidențialitate",
+    "cookies": "Politică cookies",
     "about": "Despre",
     "help": "Ajutor",
     "contact": "Contact",
+    "share": "Distribuie pagina",
+    "email": "Trimite un email",
     "theme": {
       "label": "Tema",
       "light": "Luminos",
@@ -348,7 +355,7 @@
     "memberSince": "Membru din",
     "activeListings": "anunțuri active",
     "totalDownloads": "descărcări totale",
-    "verifiedSeller": "Vânzător Verificat",
+    "verifiedSeller": "Vânzător verificat",
     "noListings": "Acest vânzător nu are niciun anunț activ momentan.",
     "listingsTitle": "Anunțurile acestui vânzător",
     "notFound": "Utilizator negăsit",
@@ -386,7 +393,7 @@
   "cookies": {
     "bannerLabel": "Notificare cookie-uri",
     "bannerText": "Folosim cookie-uri esențiale pentru funcționarea site-ului. Poți accepta sau respinge cookie-urile opționale. Află mai multe în",
-    "policyLink": "Politica de Confidențialitate",
+    "policyLink": "Politica de confidențialitate",
     "acceptAll": "Acceptă toate",
     "rejectAll": "Respinge toate"
   },
@@ -422,7 +429,7 @@
   },
   "reviews": {
     "title": "Recenzii cumpărători",
-    "noReviewsYet": "Nu există recenzii încă. Fii primul care lasă o recenzie!",
+    "noReviewsYet": "Nu există recenzii încă. Lasă prima recenzie.",
     "reviewCount_one": "1 recenzie",
     "reviewCount_few": "{{count}} recenzii",
     "reviewCount_other": "{{count}} recenzii",
@@ -432,7 +439,7 @@
       "heading": "Lasă o recenzie",
       "editHeading": "Editează recenzia ta",
       "ratingLabel": "Notă (1–5 stele)",
-      "ratingRequired": "Te rugăm să selectezi o notă.",
+      "ratingRequired": "Selectează o notă.",
       "bodyLabel": "Comentariu (opțional)",
       "bodyPlaceholder": "Spune-le altor cumpărători ce crezi despre acest activ digital...",
       "submit": "Trimite recenzia",
@@ -451,11 +458,11 @@
       "cancelled": "Anulat"
     },
     "buyButton": {
-      "label": "Cumpără — {{price}} RON",
+      "label": "Cumpără pentru {{price}} RON",
       "loading": "Se procesează...",
-      "owned": "Achiziționat — poți descărca",
+      "owned": "Achiziționat. Poți descărca",
       "error": "Eroare la inițierea plății. Încearcă din nou.",
-      "ariaLabel": "Cumpără acest activ digital pentru {{price}} RON",
+      "ariaLabel": "Cumpără pentru {{price}} RON",
       "simulated": "Plată simulată: este o demonstrație, nu se percep bani."
     },
     "download": {

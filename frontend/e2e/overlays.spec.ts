@@ -30,7 +30,7 @@ for (const width of [1280, 390]) {
     test("a modal", async ({ page }) => {
       if (!dir) return;
       await openScreen(page, { name: "detail", path: `/anunturi/${IDS.listing}`, signedIn: true });
-      await page.getByRole("button", { name: "Contactează Autorul", exact: true }).click();
+      await page.getByRole("button", { name: "Contactează autorul", exact: true }).first().click();
       await expect(page.getByRole("dialog")).toBeVisible();
       await page.waitForTimeout(500);
       await page.screenshot({ path: path.join(dir, `modal-light-${width}.png`) });

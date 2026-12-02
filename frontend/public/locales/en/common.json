@@ -3,7 +3,12 @@
     "categories": "Categories",
     "favorites": "Favorites",
     "messages": "Messages",
-    "addListing": "Add Listing"
+    "addListing": "Add listing",
+    "skipToContent": "Skip to content"
+  },
+  "share": {
+    "copied": "Page address copied.",
+    "failed": "Couldn't copy the page address."
   },
   "home": {
     "heroTitle": "Search all of",
@@ -12,14 +17,14 @@
     "searchPlaceholder": "What are you looking for?",
     "locationPlaceholder": "All of Romania",
     "searchButton": "Search",
-    "popularCategories": "Popular Categories",
+    "popularCategories": "Popular categories",
     "viewAllCategories": "View all categories",
-    "featuredListings": "Featured Listings",
+    "featuredListings": "Featured listings",
     "featuredSubtitle": "The newest opportunities selected for you",
     "loadMore": "Load more listings",
     "ctaTitle": "Want to sell something fast?",
     "ctaSubtitle": "Join Romania's most active community. Post your first listing in less than 2 minutes!",
-    "ctaButton": "Post a Listing Now",
+    "ctaButton": "Post a listing now",
     "ctaHowItWorks": "How does it work?"
   },
   "listing": {
@@ -34,6 +39,8 @@
     "about": "About",
     "help": "Help",
     "contact": "Contact",
+    "share": "Share this page",
+    "email": "Send an email",
     "theme": {
       "label": "Theme",
       "light": "Light",
@@ -120,7 +127,7 @@
     "memberSince": "Member since",
     "activeListings": "active listings",
     "totalDownloads": "total downloads",
-    "verifiedSeller": "Verified Seller",
+    "verifiedSeller": "Verified seller",
     "noListings": "This seller has no active listings at the moment.",
     "listingsTitle": "Listings by this seller",
     "notFound": "User not found",
@@ -246,7 +253,7 @@
   },
   "reviews": {
     "title": "Buyer reviews",
-    "noReviewsYet": "No reviews yet. Be the first to leave a review!",
+    "noReviewsYet": "No reviews yet. Leave the first one.",
     "reviewCount_one": "1 review",
     "reviewCount_few": "{{count}} reviews",
     "reviewCount_other": "{{count}} reviews",
@@ -256,7 +263,7 @@
       "heading": "Leave a review",
       "editHeading": "Edit your review",
       "ratingLabel": "Rating (1–5 stars)",
-      "ratingRequired": "Please select a rating.",
+      "ratingRequired": "Select a rating.",
       "bodyLabel": "Comment (optional)",
       "bodyPlaceholder": "Tell other buyers what you think about this digital asset...",
       "submit": "Submit review",
@@ -275,11 +282,11 @@
       "cancelled": "Cancelled"
     },
     "buyButton": {
-      "label": "Buy — {{price}} RON",
+      "label": "Buy for {{price}} RON",
       "loading": "Processing...",
-      "owned": "Purchased — ready to download",
+      "owned": "Purchased. Ready to download",
       "error": "Error initiating payment. Please try again.",
-      "ariaLabel": "Buy this digital asset for {{price}} RON",
+      "ariaLabel": "Buy for {{price}} RON",
       "simulated": "Simulated payment: this is a demo, no money is charged."
     },
     "download": {
