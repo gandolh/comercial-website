@@ -108,3 +108,26 @@ All settled. None of them is open.
   demo, that is a separate decision, because the demo is signed into by the owner alone and a larger public catalogue
   changes what visitors see.
 - Mine (technical): generated PNGs instead of committed images; three listings per category.
+
+## Outcome (2026-12-02)
+
+- Built: `lib/placeholder-png.ts` (a 640 by 400 palette PNG, about 1.3 KB, same bytes for the same title and colour),
+  `seed-dev-mock.ts` and `seed-dev-mock-data.ts`, called from `seed-dev.ts` after the SQL files. Everything is
+  `INSERT OR IGNORE` on fixed ids; a second run changes no count (tested).
+- Counts after `seed:dev`: 6 accounts, 46 listings (5 SQL + 39 mock, three per category, one of them a bundle of three,
+  prices free to 349 RON, created over the last 90 days, two with three pictures; plus an expired and a draft listing for
+  the demo account, which makes 41 added, not 39), 10 orders (6 bought by the demo account, 4 sales of its listings), 11 demo favorites, 6 reviews, 3 conversations with 8 messages (one unread message for the demo account).
+- Password: nothing is committed. The SQL file has no password comment (the old docs were wrong). `seed:dev` reads
+  `PIATARO_E2E_PASSWORD` (through `loadDevMockConfig` in `config.ts`, the one environment reader) and, when set, hashes it
+  into all six accounts. Unset, the accounts keep the unknown hash from the SQL file.
+- Deviations: `config.ts` gained `loadDevMockConfig` (not in the files list; the env rule needs it there). The
+  Dockerfile deletion became `seed-dev*` so `seed-dev-mock.*` is dropped from the image. Company profile is `bio` and
+  `website` on one seller, because the invoice profile table is unused since brief 35. The five old `.jpg` keys got PNG
+  bytes and render in the browser; no `UPDATE` was needed.
+- Checked on a scratch database: all 13 category pages list 3 or 4 cards and every picture loads; listing detail, `/cont`
+  (8 active listings, 1 unread message), `/cont/anunturi` and `/comenzi` have rows; `category.spec.ts` and
+  `filters.spec.ts` pass (10) with no count changed.
+- Found, not fixed (frontend, out of scope): `/favorite` shows "Nu am putut încărca favoritele" because `GET /me/favorites`
+  returns a bare array while the page's mapper reads an object with `listings`; `/comenzi` rows are titled
+  "Anunț <listing id>" instead of the listing title. Briefs 33 and 34 should pick these up.
+- The seed never runs on the server: the image drops it, the live database and its nine samples are untouched.

@@ -422,3 +422,7 @@ depend on it.
 Frontend module, API features (invoices, anaf), locale strings, e2e screen entry, docs and wiki updated; the About page
 lost its two pitch sections. Migrations and live tables untouched. Ready for deploy with `node cli.ts piataro all`
 (after the database rename, status.md step 8).
+
+## 2026-12-02: brief 32, a richer dev seed
+
+`seed:dev` now adds six accounts, 41 more listings, generated pictures, orders, reviews, messages, favorites and a bundle (dev only; `seed-dev*` is deleted from the image). `PIATARO_E2E_PASSWORD` sets the dev password. The favorites page and the orders list titles have frontend faults, noted in the brief for 33 and 34.

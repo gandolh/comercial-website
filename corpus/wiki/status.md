@@ -42,6 +42,7 @@ updates 2026-10-23. On 2026-11-03 the owner decided it becomes a deployed demo
 - 30 (done, ready for deploy): the colour mode is kept under `piataro.theme` instead of the bare `theme` that seven apps on the shared domain wrote; the old value carries over once, in the boot script and the store, and the bare key is never written. [Brief 30](../briefs/done/30-the-colour-mode-is-kept-under-its-own-key.md).
 - 31 (research, nothing changed): what an unslop pass would change in the UI text and look, 2026-12-01: 99 word findings (74 Change, 7 Owner, 18 Keep) and 20 look findings (9 Change, 2 Owner, 9 Keep); [ai-tells](ai-tells.md), the Change rows in [the todo](../todos/unslop-the-ui.md), waiting for the owner's go.
 - 35 (done, ready for deploy): the invoice generator (`/facturi`, PDF and e-Factura XML) and the ANAF company lookup are gone from the frontend and the API, and the About page lost its "Ce vindem" and "De ce Mercatus?" sections; the migrations and live tables stay. [Brief 35](../briefs/done/35-mercatus-drops-the-invoice-generator-and-the-about-pages-pitch.md).
+- 32 (done, dev-only): `seed:dev` also adds a TypeScript step with six accounts, 41 more listings across the thirteen categories, generated pictures, orders, reviews, messages and favorites; `PIATARO_E2E_PASSWORD` sets the dev accounts' password. Nothing ships to the server. [Brief 32](../briefs/done/32-a-richer-dev-seed-for-every-screen.md).
 
 ## Owed by the owner
 
