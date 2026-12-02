@@ -85,3 +85,26 @@ All settled. None of them is open.
 - Asked 2026-12-02 (owner): "remove our services and keep only the good selling part". Asked back by the controller
   the same day which part was meant; the owner's answer: "Invoices + About tiles". Keeping the tables, and removing
   every link and the two About sections whole, are the controller's calls.
+
+## Outcome
+
+Done 2026-12-02. Commits: the removal (42acd1c), the docs and wiki (1f1fc1f), the closeout.
+
+- Deleted `frontend/src/app/modules/invoices/`, `backend/app/src/features/invoices/` and `features/anaf/`, with their
+  tests, their registration in `app.ts` and `routes/index.tsx`, the `invoices` locale block in both languages, the
+  `/facturi` entry in the e2e screens, the two `schema.ts` table types, and the three `conventions.json` lines that
+  named them. The migrations folder is untouched (`git diff --stat` shows no file under it); the tables stay.
+- No menu, dashboard or account link named Facturi: the screen was reached by URL only. `/facturi` now shows
+  "Not Found" (checked in the browser).
+- knip, before and after: one new finding, the `ErrorCard` barrel export (its only user was the invoices list); the
+  barrel line is removed, the component stays for the pages that import it directly.
+- About page: "Ce vindem" and "De ce Mercatus?" removed whole; no copy rewritten. Shots at 1280 x 800 light and
+  390 x 844 (before and after, taken against a scratch API with `seed:samples`): "Misiunea noastră" is followed by the
+  demo band with the same 48 px rhythm as before, and no gap is left.
+- Docs: README, `docs/architecture.md`, `docs/images/shots.md`, `CLAUDE.md`; wiki: `invoicing.md` (dated removal note),
+  `decisions.md` (2026-11-03 revisit), `status.md`, `ai-tells.md`, `user.md`; the unslop todo's DesprePage row is
+  marked removed.
+- Left alone: the Ajutor page's answer "Cum primesc factura?" (about a purchase receipt, not the generator); owner
+  call whether that copy still holds.
+- `npm run check` exits 0. The signed-out e2e specs (shell, overflow-390, About among the screens) pass; the
+  signed-in ones need the dev account's password and were not run.

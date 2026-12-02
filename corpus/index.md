@@ -20,7 +20,7 @@ Start here. Triage on the summary lines; open at most 2–3 pages.
 - [expiry-reminders](wiki/expiry-reminders.md) — Expiry-reminder emails three days before and on the day a listing expires, with the opt-out and no duplicates.
 - [gdpr-kits](wiki/gdpr-kits.md) — Market research: Romanian GDPR document kits, the documents the law requires, competitors' prices and the gap for sector packs.
 - [glossary](wiki/glossary.md) — The project's vocabulary — Mercatus (formerly PiațăRo and, in the code, my-olx), listing, asset, order, sample listing, platform fee, payout — one definition each with the words it displaces.
-- [invoicing](wiki/invoicing.md) — The offline invoice generator (PDF and UBL 2.1 e-Factura XML, issuer profiles) and the ANAF CUI lookup; never checked against live ANAF, which the owner dropped on 2026-11-03.
+- [invoicing](wiki/invoicing.md) — REMOVED 2026-12-02 (brief 35). What the offline invoice generator (PDF and UBL 2.1 e-Factura XML, issuer profiles) and the ANAF CUI lookup; never checked against live ANAF, which the owner dropped on 2026-11-03.
 - [legal-and-compliance](wiki/legal-and-compliance.md) — The static legal and info pages, and the GDPR cookie-consent banner.
 - [listing-lifecycle](wiki/listing-lifecycle.md) — The listing preview before publishing, and expiry and renewal in the dashboard.
 - [listing](wiki/listing.md) — The Listing entity, the marketplace's unit for sale: columns, status lifecycle, pricing, expiry and the publish rule (at least one asset).

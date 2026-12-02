@@ -413,6 +413,12 @@ Filed from the owner's ask of 2026-12-02. 32: the dev seed (`seed:dev`, never th
 
 The owner asked to "remove our services and keep only the good selling part". No screen says services, so the
 controller asked; the owner named the invoice generator (with its ANAF lookup) and the About page's "Ce vindem" and
-"De ce Mercatus?" sections. [Task 35](briefs/todo/35-mercatus-drops-the-invoice-generator-and-the-about-pages-pitch.md)
+"De ce Mercatus?" sections. [Task 35](briefs/done/35-mercatus-drops-the-invoice-generator-and-the-about-pages-pitch.md)
 removes the code and every link, keeps the migrations and the live tables, and runs before tasks 33 and 34, which now
 depend on it.
+
+## [2026-12-02] done | Task 35: the invoice generator and the About page's pitch are removed
+
+Frontend module, API features (invoices, anaf), locale strings, e2e screen entry, docs and wiki updated; the About page
+lost its two pitch sections. Migrations and live tables untouched. Ready for deploy with `node cli.ts piataro all`
+(after the database rename, status.md step 8).
