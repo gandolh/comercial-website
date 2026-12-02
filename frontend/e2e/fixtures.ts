@@ -35,7 +35,6 @@ export const SCREENS: Screen[] = [
   { name: "dashboard", path: "/cont", signedIn: true },
   { name: "my-listings", path: "/cont/anunturi", signedIn: true },
   { name: "settings", path: "/cont/setari", signedIn: true },
-  { name: "invoices", path: "/facturi", signedIn: true },
   { name: "create", path: "/adauga-anunt", signedIn: true },
   { name: "edit", path: `/anunturi/${IDS.ownListing}/editeaza`, signedIn: true },
 ];

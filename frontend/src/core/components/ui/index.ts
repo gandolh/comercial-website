@@ -19,7 +19,6 @@ export { EmptyState } from "./EmptyState";
 export { Divider } from "./Divider";
 export { ProgressBar } from "./ProgressBar";
 export { Skeleton, CardSkeleton } from "./Skeleton";
-export { ErrorCard } from "./ErrorCard";
 export { CityAutocomplete } from "./CityAutocomplete";
 export { SearchAutocomplete } from "./SearchAutocomplete";
 export { Slider } from "./Slider";

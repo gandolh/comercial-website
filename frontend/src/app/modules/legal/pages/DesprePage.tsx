@@ -21,65 +21,6 @@ export function DesprePage() {
           </p>
         </section>
 
-        <section className="space-y-4">
-          <h2 className={`${PAGE_TITLE} text-2xl text-on-surface`}>Ce vindem</h2>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {[
-              { icon: "code", label: "Software & Cod Sursă" },
-              { icon: "palette", label: "Grafică & Ilustrații" },
-              { icon: "description", label: "Șabloane & Documente" },
-              { icon: "music_note", label: "Audio & Muzică" },
-              { icon: "movie", label: "Video & Motion" },
-              { icon: "menu_book", label: "E-Bookuri & Cursuri" },
-            ].map(({ icon, label }) => (
-              <div key={label} className="flex items-center gap-3 rounded-xl bg-surface-container p-4">
-                <span className="material-symbols-outlined text-gold-ink" style={{ fontSize: "20px" }}>
-                  {icon}
-                </span>
-                <span className="text-sm font-medium text-on-surface">{label}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="space-y-4">
-          <h2 className={`${PAGE_TITLE} text-2xl text-on-surface`}>De ce Mercatus?</h2>
-          <ul className="space-y-3">
-            {[
-              {
-                icon: "bolt",
-                title: "Publicare rapidă",
-                desc: "Anunțul tău apare în mai puțin de 3 minute.",
-              },
-              {
-                icon: "lock",
-                title: "Descărcări protejate",
-                desc: "Fișierele tale sunt accesibile doar cumpărătorilor autorizați.",
-              },
-              {
-                icon: "language",
-                title: "Totul în românește",
-                desc: "Interfață, suport și prețuri adaptate pieței locale.",
-              },
-              {
-                icon: "verified",
-                title: "Vânzători verificați",
-                desc: "Conturile verificate primesc insigna de încredere.",
-              },
-            ].map(({ icon, title, desc }) => (
-              <li key={title} className="flex items-start gap-4">
-                <span className="material-symbols-outlined mt-0.5 text-gold-ink" style={{ fontSize: "22px" }}>
-                  {icon}
-                </span>
-                <div>
-                  <p className="font-semibold text-on-surface">{title}</p>
-                  <p className="text-sm text-on-surface-variant">{desc}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-
         <section className="space-y-4 rounded-2xl bg-nav-band p-8 text-center ring-1 ring-on-nav-band-variant ring-inset">
           <h2 className={`${PAGE_TITLE} text-2xl text-on-nav-band`}>Mercatus este o demonstrație.</h2>
           <p className="text-on-nav-band">

@@ -136,45 +136,6 @@ export interface MigrationsTable {
   applied_at: Generated<string>;
 }
 
-export interface UserInvoiceProfilesTable {
-  user_id: string;
-  company_name: string | null;
-  cui: string | null;
-  reg_com: string | null;
-  address: string | null;
-  iban: string | null;
-  bank_name: string | null;
-  email: string | null;
-  phone: string | null;
-  updated_at: Generated<string>;
-}
-
-export interface InvoicesTable {
-  id: Generated<string>;
-  user_id: string;
-  series: ColumnType<string, string | undefined, string>;
-  number: number;
-  issue_date: string;
-  due_date: string | null;
-  seller_name: string;
-  seller_cui: string | null;
-  seller_reg_com: string | null;
-  seller_address: string | null;
-  seller_iban: string | null;
-  seller_bank: string | null;
-  seller_email: string | null;
-  buyer_name: string;
-  buyer_cui: string | null;
-  buyer_address: string | null;
-  line_items: string;
-  currency: ColumnType<string, string | undefined, string>;
-  subtotal: number;
-  vat_amount: number;
-  total: number;
-  order_id: number | null;
-  created_at: Generated<string>;
-}
-
 export interface OrdersTable {
   id: Generated<string>;
   buyer_user_id: string;
@@ -222,8 +183,6 @@ export interface Database {
   favorites: FavoritesTable;
   conversations: ConversationsTable;
   messages: MessagesTable;
-  user_invoice_profiles: UserInvoiceProfilesTable;
-  invoices: InvoicesTable;
   orders: OrdersTable;
   reviews: ReviewsTable;
   bundle_items: BundleItemsTable;
