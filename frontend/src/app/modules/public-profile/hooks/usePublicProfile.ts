@@ -9,10 +9,10 @@ export function usePublicProfile(userId: string) {
   });
 }
 
-export function useUserListings(userId: string, page = 1) {
+export function useUserListings(userId: string) {
   return useQuery({
-    queryKey: ["user-listings", userId, page],
-    queryFn: () => getUserListings(userId, { page, per_page: 12 }),
+    queryKey: ["user-listings", userId],
+    queryFn: () => getUserListings(userId),
     enabled: !!userId,
   });
 }

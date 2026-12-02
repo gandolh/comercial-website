@@ -14,7 +14,7 @@ axiosInstance.interceptors.request.use((config) => {
 axiosInstance.interceptors.response.use(
   (res) => res,
   (error) => {
-    if (error.response?.status === 401) {
+    if (error.response?.status === 401 && !error.config?.url?.endsWith("/auth/login")) {
       localStorage.removeItem("auth_token");
       window.location.href = "/autentificare";
     }

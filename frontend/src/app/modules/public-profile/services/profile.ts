@@ -1,5 +1,6 @@
 import { axiosInstance } from "@core/lib/axios";
 import type { ListingCard } from "@app/types/listing";
+import { mapListingCard, type ListingCardApi } from "@app/modules/categories/services/listings";
 
 export interface PublicUserResponse {
   id: string;
@@ -11,20 +12,12 @@ export interface PublicUserResponse {
   total_downloads: number;
 }
 
-export interface ListingsPageResponse {
-  items: ListingCard[];
-  total: number;
-  page: number;
-  per_page: number;
-  total_pages: number;
-}
-
 export async function getPublicProfile(userId: string): Promise<PublicUserResponse> {
   const res = await axiosInstance.get(`/users/${userId}`);
   return res.data;
 }
 
-export async function getUserListings(userId: string, params?: Record<string, unknown>): Promise<ListingsPageResponse> {
-  const res = await axiosInstance.get(`/users/${userId}/listings`, { params });
-  return res.data;
+export async function getUserListings(userId: string): Promise<ListingCard[]> {
+  const res = await axiosInstance.get<ListingCardApi[]>(`/users/${userId}/listings`, { params: { active: "true" } });
+  return res.data.map(mapListingCard);
 }

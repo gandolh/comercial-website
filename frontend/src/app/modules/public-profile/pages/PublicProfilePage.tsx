@@ -22,12 +22,12 @@ export function PublicProfilePage() {
   const { id } = useParams<{ id: string }>();
   const { data: _profileRaw, isLoading: isProfileLoading } = usePublicProfile(id);
   const profile = _profileRaw as SellerProfile | undefined;
-  const { data: listingsPage, isLoading: isListingsLoading } = useUserListings(id);
+  const { data: listings, isLoading: isListingsLoading } = useUserListings(id);
   const { t } = useTranslation();
 
   if (isProfileLoading) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-12">
+      <main className="mx-auto max-w-7xl px-4 py-12">
         <div className="mb-12 rounded-3xl bg-surface-container-low p-8 motion-safe:animate-pulse">
           <div className="flex flex-col items-center gap-8 md:flex-row">
             <div className="h-32 w-32 rounded-full bg-surface-container-high" />
@@ -37,34 +37,33 @@ export function PublicProfilePage() {
             </div>
           </div>
         </div>
-      </div>
+      </main>
     );
   }
 
   if (!profile) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-24 text-center">
+      <main className="mx-auto max-w-7xl px-4 py-24 text-center">
         <h1 className={`${PAGE_TITLE} mb-4 text-4xl max-md:text-[28px] max-md:leading-9`}>{t("seller.notFound")}</h1>
         <p className="text-on-surface-variant">{t("seller.notFoundDesc")}</p>
-      </div>
+      </main>
     );
   }
 
   const hasSocialLinks = profile.social_twitter || profile.social_instagram || profile.social_github;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12">
+    <main className="mx-auto max-w-7xl px-4 py-12">
       <div className="mb-12 rounded-3xl border border-outline-variant bg-surface-container-low p-8 shadow-sm">
         <div className="flex flex-col items-center gap-8 md:flex-row">
           <div className="h-32 w-32 shrink-0 overflow-hidden rounded-full border-4 border-surface-container-lowest bg-surface-container-high shadow-md">
             {profile.avatar_url ? (
-              <img
-                src={profile.avatar_url}
-                alt={profile.display_name || "Seller"}
-                className="h-full w-full object-cover"
-              />
+              <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
             ) : (
-              <div className="flex h-full w-full items-center justify-center text-4xl font-bold text-on-surface-variant">
+              <div
+                aria-hidden="true"
+                className="flex h-full w-full items-center justify-center text-4xl font-bold text-on-surface-variant"
+              >
                 {profile.display_name?.[0] || "U"}
               </div>
             )}
@@ -176,9 +175,9 @@ export function PublicProfilePage() {
             <div key={i} className="h-80 rounded-2xl bg-surface-container-low motion-safe:animate-pulse" />
           ))}
         </div>
-      ) : listingsPage?.items && listingsPage.items.length > 0 ? (
+      ) : listings && listings.length > 0 ? (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {listingsPage.items.map((listing) => (
+          {listings.map((listing) => (
             <ListingCard key={listing.id} listing={listing} />
           ))}
         </div>
@@ -187,6 +186,6 @@ export function PublicProfilePage() {
           <p className="text-on-surface-variant">{t("seller.noListings")}</p>
         </div>
       )}
-    </div>
+    </main>
   );
 }

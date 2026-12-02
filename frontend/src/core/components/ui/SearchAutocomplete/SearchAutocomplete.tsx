@@ -58,7 +58,7 @@ export function SearchAutocomplete({
   return (
     <Autocomplete.Root
       value={inputValue}
-      onValueChange={(val) => handleSelect(val)}
+      onValueChange={(val, details) => (details.reason === "item-press" ? handleSelect(val) : handleChange(val))}
       items={suggestions}
       itemToStringValue={(s) => s}
       openOnInputClick
@@ -68,24 +68,26 @@ export function SearchAutocomplete({
           <span
             className="material-symbols-outlined shrink-0 text-on-surface-variant motion-safe:animate-spin"
             style={{ fontSize: "20px" }}
+            aria-hidden="true"
           >
             progress_activity
           </span>
         ) : (
-          <span className="material-symbols-outlined shrink-0 text-on-surface-variant">search</span>
+          <span className="material-symbols-outlined shrink-0 text-on-surface-variant" aria-hidden="true">
+            search
+          </span>
         )}
         <Autocomplete.Input
           className="h-12 w-full border-none bg-transparent text-body text-on-surface outline-none placeholder:text-on-surface-variant"
           placeholder={placeholder}
           aria-label="Caută anunțuri"
-          onChange={(e) => handleChange(e.target.value)}
         />
         {inputValue && (
           <Autocomplete.Clear
             aria-label="Șterge căutarea"
             className="flex cursor-pointer items-center justify-center text-on-surface-variant transition-colors hover:text-on-surface"
           >
-            <span className="material-symbols-outlined" style={{ fontSize: "18px" }}>
+            <span className="material-symbols-outlined" style={{ fontSize: "18px" }} aria-hidden="true">
               close
             </span>
           </Autocomplete.Clear>
@@ -105,7 +107,11 @@ export function SearchAutocomplete({
                   value={title}
                   className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 text-control text-on-surface transition-colors hover:bg-primary-fixed data-[highlighted]:bg-primary-fixed"
                 >
-                  <span className="material-symbols-outlined text-on-surface-variant" style={{ fontSize: "16px" }}>
+                  <span
+                    className="material-symbols-outlined text-on-surface-variant"
+                    style={{ fontSize: "16px" }}
+                    aria-hidden="true"
+                  >
                     search
                   </span>
                   <span>{title}</span>
