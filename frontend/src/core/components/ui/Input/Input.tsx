@@ -1,5 +1,5 @@
 import { cn } from "@core/lib/cn";
-import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
+import { forwardRef, useId, type InputHTMLAttributes, type ReactNode } from "react";
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -12,7 +12,10 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ label, error, hint, iconLeft, iconRight, fullWidth = false, className = "", id, ...props }, ref) => {
-    const inputId = id ?? label?.toLowerCase().replace(/\s+/g, "-");
+    const fallbackId = useId();
+    const inputId = id ?? label?.toLowerCase().replace(/\s+/g, "-") ?? fallbackId;
+    const messageId = error || hint ? `${inputId}-message` : undefined;
+    const describedBy = [props["aria-describedby"], messageId].filter(Boolean).join(" ") || undefined;
 
     return (
       <div className={fullWidth ? "w-full" : ""}>
@@ -34,6 +37,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             id={inputId}
             {...props}
+            aria-invalid={error ? true : props["aria-invalid"]}
+            aria-describedby={describedBy}
             className={cn(
               "w-full rounded-control bg-surface-container-low text-on-surface ring-1 ring-outline ring-inset",
               "h-12 px-3.5 text-body",
@@ -51,8 +56,16 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             <span className="absolute top-1/2 right-3 -translate-y-1/2 text-on-surface-variant">{iconRight}</span>
           )}
         </div>
-        {error && <p className="mt-1.5 text-sm text-error">{error}</p>}
-        {hint && !error && <p className="mt-1.5 text-sm text-on-surface-variant">{hint}</p>}
+        {error && (
+          <p id={messageId} role="alert" className="mt-1.5 text-sm text-error">
+            {error}
+          </p>
+        )}
+        {hint && !error && (
+          <p id={messageId} className="mt-1.5 text-sm text-on-surface-variant">
+            {hint}
+          </p>
+        )}
       </div>
     );
   },

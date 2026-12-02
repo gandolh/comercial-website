@@ -55,13 +55,11 @@ export function EmailVerifyPage() {
     return (
       <AuthCardShell title="Eroare verificare">
         <div className="text-center">
-          <span className="material-symbols-outlined mb-4 text-error" style={{ fontSize: "48px" }}>
+          <span className="material-symbols-outlined mb-4 text-error" style={{ fontSize: "48px" }} aria-hidden="true">
             error
           </span>
           <p className="mb-2 font-medium text-on-surface">Link-ul de verificare a expirat sau a fost deja folosit.</p>
-          <p className="mb-6 text-sm text-on-surface-variant">
-            Te rugăm să soliciți un nou email de verificare din contul tău.
-          </p>
+          <p className="mb-6 text-sm text-on-surface-variant">Solicită un nou email de verificare din contul tău.</p>
           <Link
             to="/autentificare"
             className="inline-block rounded-lg bg-action-fill px-6 py-2 text-on-action-fill transition-colors hover:bg-action-fill-hover"
@@ -75,12 +73,16 @@ export function EmailVerifyPage() {
 
   if (verifyMutation.isSuccess) {
     return (
-      <AuthCardShell title="Email verificat!">
+      <AuthCardShell title="Email verificat">
         <div className="text-center">
-          <span className="material-symbols-outlined mb-4 text-tertiary" style={{ fontSize: "48px" }}>
+          <span
+            className="material-symbols-outlined mb-4 text-tertiary"
+            style={{ fontSize: "48px" }}
+            aria-hidden="true"
+          >
             check_circle
           </span>
-          <p className="mb-2 font-medium text-on-surface">Emailul tău a fost verificat cu succes!</p>
+          <p className="mb-2 font-medium text-on-surface">Emailul tău a fost verificat.</p>
           <p className="mb-6 text-sm text-on-surface-variant">
             Acum poți posta anunțuri și folosi toate funcționalitățile platformei.
           </p>

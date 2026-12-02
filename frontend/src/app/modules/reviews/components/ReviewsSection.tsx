@@ -23,6 +23,7 @@ function StarRating({ value, interactive = false, onChange, size = "md" }: StarR
 
   const star = (n: number, filled: boolean) => (
     <span
+      key={n}
       className={[
         "material-symbols-outlined",
         iconSize,
@@ -32,15 +33,18 @@ function StarRating({ value, interactive = false, onChange, size = "md" }: StarR
         .filter(Boolean)
         .join(" ")}
       style={{ fontVariationSettings: filled ? "'FILL' 1" : "'FILL' 0" }}
-      aria-hidden={interactive ? true : undefined}
-      aria-label={interactive ? undefined : `${n} stele`}
+      aria-hidden="true"
     >
       star
     </span>
   );
 
   if (!interactive) {
-    return <div className="flex items-center gap-0.5">{[1, 2, 3, 4, 5].map((n) => star(n, value >= n))}</div>;
+    return (
+      <div role="img" aria-label={`${value} din 5 stele`} className="flex items-center gap-0.5">
+        {[1, 2, 3, 4, 5].map((n) => star(n, value >= n))}
+      </div>
+    );
   }
 
   return (

@@ -59,7 +59,7 @@ export function SearchResultsPage() {
   }
 
   return (
-    <>
+    <main className="flex grow flex-col">
       <ResultsBand
         title={q ? `Rezultate pentru "${q}"` : "Toate anunțurile"}
         titleIsUserText={Boolean(q)}
@@ -71,7 +71,7 @@ export function SearchResultsPage() {
         onReset={resetFilters}
       />
 
-      <main className="mx-auto w-full max-w-310 grow px-4 pt-5 pb-9 md:px-6 md:pt-6 md:pb-16">
+      <div className="mx-auto w-full max-w-310 grow px-4 pt-5 pb-9 md:px-6 md:pt-6 md:pb-16">
         {isError ? (
           <ErrorCard message="Nu am putut încărca anunțurile." onRetry={() => void refetch()} />
         ) : (
@@ -89,7 +89,7 @@ export function SearchResultsPage() {
             />
           </>
         )}
-      </main>
-    </>
+      </div>
+    </main>
   );
 }

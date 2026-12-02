@@ -6,7 +6,7 @@ interface ErrorCardProps {
 export function ErrorCard({ message, onRetry }: ErrorCardProps) {
   return (
     <div className="flex flex-col items-center justify-center gap-4 py-16 text-center">
-      <span className="material-symbols-outlined text-error" style={{ fontSize: "48px" }}>
+      <span className="material-symbols-outlined text-error" style={{ fontSize: "48px" }} aria-hidden="true">
         error
       </span>
       <p className="font-medium text-on-surface">{message ?? "A apărut o eroare. Încearcă din nou."}</p>

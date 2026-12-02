@@ -30,7 +30,7 @@ export function LoginPage() {
   return (
     <AuthCardShell title="Autentifică-te" description="Mercatus este o demonstrație: doar proprietarul are cont.">
       {wardError && (
-        <div className="mb-4 rounded-lg bg-error-container p-3 text-sm text-on-error-container">
+        <div role="alert" className="mb-4 rounded-lg bg-error-container p-3 text-sm text-on-error-container">
           {wardErrorMessage(wardError)}
         </div>
       )}
@@ -54,8 +54,8 @@ export function LoginPage() {
         />
 
         {loginMutation.isError && (
-          <div className="rounded-lg bg-error-container p-3 text-sm text-on-error-container">
-            {tooManyTriesMessage(loginMutation.error) ?? "Email sau parolă incorectă. Te rugăm să încerci din nou."}
+          <div role="alert" className="rounded-lg bg-error-container p-3 text-sm text-on-error-container">
+            {tooManyTriesMessage(loginMutation.error) ?? "Email sau parolă incorectă. Încearcă din nou."}
           </div>
         )}
 

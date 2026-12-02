@@ -19,14 +19,14 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
   }
 
   return (
-    <div className="mt-10 flex items-center justify-center gap-4">
+    <nav aria-label="Paginare" className="mt-10 flex items-center justify-center gap-4">
       <button
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
         className="flex h-12 w-12 items-center justify-center rounded-full border border-outline-variant text-on-surface-variant transition-colors hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
         aria-label="Pagina anterioară"
       >
-        <span className="material-symbols-outlined" style={{ fontSize: "20px" }}>
+        <span className="material-symbols-outlined" style={{ fontSize: "20px" }} aria-hidden="true">
           chevron_left
         </span>
       </button>
@@ -34,13 +34,16 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
       <div className="flex items-center gap-2">
         {pages.map((p, i) =>
           p === "..." ? (
-            <span key={`ellipsis-${i}`} className="px-2 text-on-surface-variant">
+            <span key={`ellipsis-${i}`} className="px-2 text-on-surface-variant" aria-hidden="true">
               ...
             </span>
           ) : (
             <button
               key={p}
+              type="button"
               onClick={() => onPageChange(p)}
+              aria-label={`Pagina ${p}`}
+              aria-current={p === currentPage ? "page" : undefined}
               className={`h-12 w-12 rounded-full font-semibold transition-colors ${
                 p === currentPage
                   ? "bg-primary-fixed text-on-primary-fixed ring-1 ring-primary ring-inset"
@@ -59,10 +62,10 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
         className="flex h-12 w-12 items-center justify-center rounded-full border border-outline-variant text-on-surface-variant transition-colors hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
         aria-label="Pagina următoare"
       >
-        <span className="material-symbols-outlined" style={{ fontSize: "20px" }}>
+        <span className="material-symbols-outlined" style={{ fontSize: "20px" }} aria-hidden="true">
           chevron_right
         </span>
       </button>
-    </div>
+    </nav>
   );
 }
