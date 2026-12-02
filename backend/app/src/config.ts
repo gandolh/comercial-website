@@ -118,6 +118,16 @@ export function loadDevSeedConfig(env: NodeJS.ProcessEnv = process.env): { datab
   return { databasePath: resolveDataPaths(env).databasePath };
 }
 
+export function loadDevMockConfig(env: NodeJS.ProcessEnv = process.env): {
+  uploadsDir: string;
+  assetsDir: string;
+  password: string | undefined;
+} {
+  loadDevSeedConfig(env);
+  const { uploadsDir, assetsDir } = resolveDataPaths(env);
+  return { uploadsDir, assetsDir, password: env.PIATARO_E2E_PASSWORD || undefined };
+}
+
 export function loadEnvFile(file: string = ENV_FILE): string | undefined {
   if (!existsSync(file)) return undefined;
   process.loadEnvFile(file);

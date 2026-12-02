@@ -38,7 +38,7 @@ COPY --from=builder /app/app/dist ./app/dist
 COPY backend/app/vendor ./app/vendor
 COPY backend/migrations ./migrations
 COPY backend/seed/samples ./seed/samples
-RUN find ./app/dist \( -name '*.test.*' -o -name 'test-app.*' -o -name 'seed-dev.*' \) -delete
+RUN find ./app/dist \( -name '*.test.*' -o -name 'test-app.*' -o -name 'seed-dev*' \) -delete
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=8807 \

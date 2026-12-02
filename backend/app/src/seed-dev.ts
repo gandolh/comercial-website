@@ -4,7 +4,8 @@ import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { runMigrations } from "./db/migrator.js";
-import { ConfigError, loadDevSeedConfig, loadEnvFile } from "./config.js";
+import { ConfigError, loadDevMockConfig, loadDevSeedConfig, loadEnvFile } from "./config.js";
+import { seedDevMock } from "./seed-dev-mock.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 loadEnvFile();
@@ -27,4 +28,8 @@ for (const file of readdirSync(seedDir)
   db.exec(readFileSync(path.join(seedDir, file), "utf8"));
   console.log(`seed:dev applied ${file}`);
 }
+const mock = loadDevMockConfig();
+await seedDevMock(db, mock);
+console.log("seed:dev added the mock sellers, listings, orders, messages and pictures");
+if (!mock.password) console.log("seed:dev left the accounts' passwords alone (set PIATARO_E2E_PASSWORD to choose one)");
 db.close();
