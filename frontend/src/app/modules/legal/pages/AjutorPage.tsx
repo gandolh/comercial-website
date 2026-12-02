@@ -1,9 +1,11 @@
 import { PAGE_TITLE } from "@core/components/brand";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocation } from "@core/lib/router";
 import { Accordion, AccordionItem } from "@core/components/ui";
 
 const FAQ_ITEMS = [
   {
+    id: "cont",
     category: "Cont și autentificare",
     questions: [
       {
@@ -21,6 +23,7 @@ const FAQ_ITEMS = [
     ],
   },
   {
+    id: "anunturi",
     category: "Postarea anunțurilor",
     questions: [
       {
@@ -42,6 +45,7 @@ const FAQ_ITEMS = [
     ],
   },
   {
+    id: "cumparare",
     category: "Cumpărare și descărcări",
     questions: [
       {
@@ -59,6 +63,7 @@ const FAQ_ITEMS = [
     ],
   },
   {
+    id: "plati",
     category: "Plăți și facturare",
     questions: [
       {
@@ -67,16 +72,17 @@ const FAQ_ITEMS = [
       },
       {
         q: "Cum primesc factura?",
-        a: "Factura fiscală se generează automat și este trimisă pe email după fiecare achiziție. O poți descărca și din contul tău.",
+        a: "Mercatus nu emite facturi: este o demonstrație, iar plățile sunt simulate. Comenzile tale apar în „Comenzile mele”.",
       },
     ],
   },
   {
+    id: "siguranta",
     category: "Siguranță și raportare",
     questions: [
       {
         q: "Cum raportez un anunț suspect?",
-        a: 'Pe fiecare pagina de anunt exista butonul "Raporteaza". Selecteaza motivul si trimite raportul - echipa noastra va analiza in maxim 48 de ore.',
+        a: "Pe pagina anunțului, apasă „Raportează anunțul”. Se deschide un email către suport cu adresa anunțului: scrie motivul și trimite-l.",
       },
       {
         q: "Ce fac dacă un fișier descărcat conține malware?",
@@ -88,6 +94,14 @@ const FAQ_ITEMS = [
 
 export function AjutorPage() {
   const [openItem, setOpenItem] = useState<string | null>(null);
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    const section = hash ? document.getElementById(hash.replace(/^#/, "")) : null;
+    if (!section) return;
+    section.scrollIntoView();
+    section.focus({ preventScroll: true });
+  }, [hash]);
 
   return (
     <main className="mx-auto w-full max-w-310 px-4 pt-10 pb-20 md:px-6">
@@ -105,7 +119,7 @@ export function AjutorPage() {
           onValueChange={(open) => setOpenItem(open[0] ?? null)}
         >
           {FAQ_ITEMS.map((group) => (
-            <section key={group.category} className="space-y-3">
+            <section key={group.id} id={group.id} tabIndex={-1} className="scroll-mt-24 space-y-3">
               <h2 className={`${PAGE_TITLE} border-b border-gold pb-2 text-xl text-on-surface`}>{group.category}</h2>
               <div className="space-y-2">
                 {group.questions.map((item) => (
@@ -123,7 +137,11 @@ export function AjutorPage() {
         </Accordion>
 
         <section className="space-y-3 rounded-2xl bg-secondary-container p-8 text-center">
-          <span className="material-symbols-outlined block text-on-secondary-container" style={{ fontSize: "36px" }}>
+          <span
+            className="material-symbols-outlined block text-on-secondary-container"
+            style={{ fontSize: "36px" }}
+            aria-hidden="true"
+          >
             chat
           </span>
           <h2 className={`${PAGE_TITLE} text-xl text-on-secondary-container`}>Nu ai găsit răspunsul?</h2>

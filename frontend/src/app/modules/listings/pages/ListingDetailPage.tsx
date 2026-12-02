@@ -130,6 +130,12 @@ function AssetFileList({ listingId, assets, isPaidListing = false, canDownload =
   );
 }
 
+function reportHref(title: string) {
+  const subject = `Raportez anunțul „${title}”`;
+  const body = `Adresa anunțului: ${window.location.href}\n\nMotivul: `;
+  return `mailto:suport@mercatus.example?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 function PageLoader() {
   return (
     <main className="mx-auto w-full max-w-310 grow px-4 pt-5 pb-9 md:px-6 md:pb-16">
@@ -235,7 +241,9 @@ export function ListingDetailPage() {
       <main className="mx-auto flex min-h-[50vh] w-full max-w-310 grow flex-col items-center justify-center space-y-6 px-4 py-10 md:px-6">
         <ErrorCard message="Anunțul nu a fost găsit sau a fost dezactivat." onRetry={() => void refetch()} />
         <Link to="/" className="flex items-center gap-2 font-semibold text-primary underline underline-offset-3">
-          <span className="material-symbols-outlined">arrow_back</span>
+          <span className="material-symbols-outlined" aria-hidden="true">
+            arrow_back
+          </span>
           Înapoi la pagina principală
         </Link>
       </main>
@@ -276,7 +284,7 @@ export function ListingDetailPage() {
                 <span className="material-symbols-outlined" aria-hidden="true">
                   timer_off
                 </span>
-                Anunț Expirat
+                Anunț expirat
               </div>
             )}
             {!data.active && (
@@ -284,7 +292,7 @@ export function ListingDetailPage() {
                 <span className="material-symbols-outlined" aria-hidden="true">
                   visibility_off
                 </span>
-                Anunț Inactiv
+                Anunț inactiv
               </div>
             )}
           </div>
@@ -374,15 +382,15 @@ export function ListingDetailPage() {
               </div>
 
               <div className="flex justify-center">
-                <button
-                  type="button"
-                  className="inline-flex h-11 items-center gap-2 text-control text-on-surface-variant transition-colors hover:text-error"
+                <a
+                  href={reportHref(data.title)}
+                  className="inline-flex h-11 items-center gap-2 text-control text-on-surface-variant no-underline transition-colors hover:text-error"
                 >
                   <span className="material-symbols-outlined" style={{ fontSize: "18px" }} aria-hidden="true">
                     report
                   </span>
-                  Raportează Anunțul
-                </button>
+                  Raportează anunțul
+                </a>
               </div>
             </div>
           </div>

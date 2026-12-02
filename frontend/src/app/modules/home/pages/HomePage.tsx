@@ -181,12 +181,13 @@ export function HomePage() {
             >
               {t("home.ctaButton")}
             </button>
-            <button
-              type="button"
-              className={`inline-flex h-12 items-center justify-center rounded-control border border-on-nav-band-variant px-6 text-body font-bold tracking-wide text-on-nav-band transition-colors hover:bg-on-nav-band/10 active:brightness-90 ${bandFocus}`}
+            <Link
+              to="/ajutor"
+              hash="anunturi"
+              className={`inline-flex h-12 items-center justify-center rounded-control border border-on-nav-band-variant px-6 text-body font-bold tracking-wide text-on-nav-band no-underline transition-colors hover:bg-on-nav-band/10 active:brightness-90 ${bandFocus}`}
             >
               {t("home.ctaHowItWorks")}
-            </button>
+            </Link>
           </div>
         </section>
       </div>

@@ -82,15 +82,6 @@ export function Navbar() {
           <div className="ml-auto flex items-center gap-2">
             {isAuthenticated ? (
               <>
-                <button
-                  type="button"
-                  className={cn(navButton, "hidden w-11 border-transparent px-0 min-[360px]:inline-flex")}
-                  aria-label="Notificări"
-                >
-                  <span className="material-symbols-outlined" aria-hidden="true">
-                    notifications
-                  </span>
-                </button>
                 <span className="hidden md:inline-flex">
                   <Dropdown
                     trigger={

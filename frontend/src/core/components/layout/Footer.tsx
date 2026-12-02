@@ -1,6 +1,6 @@
 import { Link } from "@core/lib/router";
 import { useTranslation } from "react-i18next";
-import { ThemeSwitch } from "@core/components/ui";
+import { ShareButton, ThemeSwitch } from "@core/components/ui";
 import { Frieze, Wordmark } from "@core/components/brand";
 import { toRoman } from "@core/lib/roman";
 
@@ -13,6 +13,8 @@ function RomanYear() {
     </>
   );
 }
+
+const SUPPORT_EMAIL = "suport@mercatus.example";
 
 const iconButton =
   "grid size-11 place-items-center rounded-control border border-outline bg-surface-container-lowest text-on-surface transition-colors hover:bg-surface-container-low";
@@ -55,16 +57,20 @@ export function Footer() {
           <div className="flex flex-wrap items-center justify-between gap-5">
             <ThemeSwitch />
             <div className="flex gap-2">
-              <button type="button" className={iconButton} aria-label="Distribuie">
+              <ShareButton label={t("footer.share")} className={iconButton}>
                 <span className="material-symbols-outlined" style={{ fontSize: "20px" }} aria-hidden="true">
                   share
                 </span>
-              </button>
-              <button type="button" className={iconButton} aria-label="Email">
+              </ShareButton>
+              <a
+                href={`mailto:${SUPPORT_EMAIL}`}
+                className={`${iconButton} no-underline`}
+                aria-label={t("footer.email")}
+              >
                 <span className="material-symbols-outlined" style={{ fontSize: "20px" }} aria-hidden="true">
                   mail
                 </span>
-              </button>
+              </a>
             </div>
           </div>
         </div>

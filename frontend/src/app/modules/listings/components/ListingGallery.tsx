@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { cn } from "@core/lib/cn";
+import { ShareButton } from "@core/components/ui";
 import type { ListingImage } from "@app/types/listing";
 import { Panel } from "./Panel";
 import { PreviewImage } from "./PreviewImage";
@@ -21,15 +22,14 @@ export function ListingGallery({ images, title, category, className }: ListingGa
     <Panel aria-label="Galerie" className={cn("gap-0 p-3 md:p-3", className)}>
       <div className="relative aspect-16/10 overflow-hidden rounded-lg">
         <PreviewImage src={activeImage} alt={title} category={category} showLabel iconSize={56} />
-        <button
-          type="button"
+        <ShareButton
+          label="Distribuie anunțul"
           className="absolute top-3 right-3 grid size-11 place-items-center rounded-full bg-surface-container-lowest text-on-surface shadow-card transition-colors hover:bg-surface-container-low"
-          aria-label="Distribuie anunțul"
         >
           <span className="material-symbols-outlined" aria-hidden="true">
             share
           </span>
-        </button>
+        </ShareButton>
       </div>
 
       {hasImages && (
@@ -46,7 +46,7 @@ export function ListingGallery({ images, title, category, className }: ListingGa
               )}
               aria-label={`Imagine ${i + 1}`}
             >
-              <PreviewImage src={image.url} alt={`${title} — imagine ${i + 1}`} category={category} iconSize={24} />
+              <PreviewImage src={image.url} alt={`${title}, imagine ${i + 1}`} category={category} iconSize={24} />
             </button>
           ))}
         </div>

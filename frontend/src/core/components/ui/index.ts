@@ -21,6 +21,7 @@ export { ProgressBar } from "./ProgressBar";
 export { Skeleton, CardSkeleton } from "./Skeleton";
 export { CityAutocomplete } from "./CityAutocomplete";
 export { SearchAutocomplete } from "./SearchAutocomplete";
+export { ShareButton } from "./ShareButton";
 export { Slider } from "./Slider";
 export { Tabs, TabPanel } from "./Tabs";
 export { ConfirmDialog } from "./ConfirmDialog";
