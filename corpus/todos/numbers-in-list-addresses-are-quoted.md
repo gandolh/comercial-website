@@ -12,3 +12,9 @@ Any other numeric search value written through the same wrapper (the price filte
 
 A fix is a custom `stringifySearch` / `parseSearch` on the router, or numbers passed as numbers. It touches the shared
 router wrapper that every list uses, so it is its own small brief with the list specs re-run.
+
+Brief 34 (2026-12-02) found the reading side of the same default: the router parses a search value that is all digits
+as a number, so the seed's order id `30000000000000000000000000000002` reads back as `3e+31`. The sign-in return path
+first carried that form; `RequireSignIn` (`frontend/src/app/routes/RequireSignIn.tsx`) now builds it from
+`window.location` instead, and the payment confirmation already reads `order_id` that way. Real ids are random and
+rarely all digits, so only the seed's ids show it. The same `parseSearch` fix covers both.
