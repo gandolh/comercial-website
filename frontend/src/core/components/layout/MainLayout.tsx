@@ -3,6 +3,7 @@ import { Outlet } from "@tanstack/react-router";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { BottomBar } from "./BottomBar";
+import { SkipLink } from "./SkipLink";
 import { CardSkeleton } from "@core/components/ui/Skeleton";
 import { GlobalLoadingIndicator } from "@core/components/ui/GlobalLoadingIndicator";
 import { CookieConsent } from "@core/components/ui/CookieConsent";
@@ -22,6 +23,7 @@ function PageLoader() {
 export function MainLayout() {
   return (
     <div className="flex min-h-screen flex-col">
+      <SkipLink />
       <GlobalLoadingIndicator />
       <Navbar />
       <Suspense fallback={<PageLoader />}>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@core/components/ui/Button";
 import { Link } from "@core/lib/router";
@@ -19,6 +19,10 @@ export function CookieConsent() {
     setVisible(false);
   }
 
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Escape") setVisible(false);
+  }
+
   if (!visible) return null;
 
   return (
@@ -26,6 +30,7 @@ export function CookieConsent() {
       role="dialog"
       aria-modal="false"
       aria-label={t("cookies.bannerLabel")}
+      onKeyDown={handleKeyDown}
       className="fixed right-0 bottom-0 left-0 z-overlay border-t border-outline-variant bg-surface shadow-popup max-md:bottom-[calc(4rem+env(safe-area-inset-bottom))]"
     >
       <div className="mx-auto flex max-w-310 flex-col items-start gap-4 px-4 py-4 sm:flex-row sm:items-center sm:px-8 sm:py-5">
