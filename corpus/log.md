@@ -438,3 +438,15 @@ the first key, a seller's profile listed nothing, and a wrong password reloaded 
 `overflow-390` still fails on the dashboard (brief 34's module), as it did before this brief. Four todos filed. The
 first builder's session ended before it committed; a second one re-ran the checks and committed. Ready for deploy with
 `node cli.ts piataro deploy`.
+
+## [2026-12-02] done | Task 34: the signed-in screens pass axe, and every flow behind the sign-in works
+
+`e2e/a11y.spec.ts` now also runs axe over the 12 signed-in screens at 1280 and 390, light and dark; 117 tests pass. The
+first run's only failure was the create wizard's stepper scrolling sideways at 390. The eight flows (sell, buy, talk,
+review, earn, keep, settings, sign out and back) were walked at both widths on a fresh scratch seed and work: a bought
+file downloads as a valid ZIP, an order, a review and a ledger line with the 2.5 percent fee appear. The walks found
+and fixed Favorites listing nothing, Orders showing ids (the API now names each order's listing), edits reported as
+failed, the contact dialog opening nothing, another buyer's review shown as yours, an unread mark that stayed, wizard
+step jumps and the lost way back after sign in; the dashboard no longer overflows at 390. Keyboard and screen-reader
+checks were scripted. Six todos filed. Ready for deploy with `node cli.ts piataro server`, then
+`node cli.ts piataro deploy` (after the database rename, status.md step 8).

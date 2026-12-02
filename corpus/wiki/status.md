@@ -44,6 +44,7 @@ updates 2026-10-23. On 2026-11-03 the owner decided it becomes a deployed demo
 - 35 (done, ready for deploy): the invoice generator (`/facturi`, PDF and e-Factura XML) and the ANAF company lookup are gone from the frontend and the API, and the About page lost its "Ce vindem" and "De ce Mercatus?" sections; the migrations and live tables stay. [Brief 35](../briefs/done/35-mercatus-drops-the-invoice-generator-and-the-about-pages-pitch.md).
 - 32 (done, dev-only): `seed:dev` also adds a TypeScript step with six accounts, 41 more listings across the thirteen categories, generated pictures, orders, reviews, messages and favorites; `PIATARO_E2E_PASSWORD` sets the dev accounts' password. Nothing ships to the server. [Brief 32](../briefs/done/32-a-richer-dev-seed-for-every-screen.md).
 - 33 (done, ready for deploy): the public screens pass axe (serious and critical, tags `wcag2a`, `wcag2aa`, `wcag21aa`) at 1280 and 390 in both themes, in `e2e/a11y.spec.ts` with `@axe-core/playwright` 4.14.1; a skip link lands on `main`; the dead controls are wired (how it works, share, email, report) or gone (notifications); the home search no longer leaves on the first key, a seller's profile lists their listings, and a wrong password is said on the sign-in page instead of reloading it. Four todos filed (the listing page's reading order, the cookie banner's lost focus, the help page's untrue answers, quoted numbers in list addresses); the dashboard's overflow at 390, older than 33, is left to 34. [Brief 33](../briefs/done/33-accessibility-and-function-the-public-screens.md).
+- 34 (done, ready for deploy): the signed-in screens pass the same axe check (12 screens, 1280 and 390, light and dark, in `e2e/a11y.spec.ts`), and the eight things the owner does behind the sign-in (sell, buy, talk, review, earn, keep, settings, sign out and back) were walked at both widths on the scratch seed and work. Fixed on the way: Favorites listed nothing, Orders showed ids (the API names each order's listing), an edit, pause or activate said it failed, contacting a seller opened nothing, another buyer's review showed as yours, the unread mark stayed, the wizard jumped steps, signed-in pages lost the way back after sign in, and the dashboard overflowed at 390. Six todos filed (orders deleted with their listing, drafts using the weekly limit, drag-only picture order, the edit page's files, orders missing from the user menu, a stale token on public pages). [Brief 34](../briefs/done/34-accessibility-and-function-the-signed-in-screens.md).
 
 ## Owed by the owner
 
@@ -86,5 +87,8 @@ updates 2026-10-23. On 2026-11-03 the owner decided it becomes a deployed demo
 11. Brief 35 (invoices and ANAF removed) changes the server: `node cli.ts piataro all` from vps-deploy, after step 8. The old invoice tables stay in the database, unused.
 12. Brief 33 (the public screens' accessibility and dead controls) is web only: `node cli.ts piataro deploy` from
     vps-deploy, after step 8 (with brief 35's `all`, the web part ships anyway).
+13. Brief 34 (the signed-in screens' accessibility and the walked flows) changes the API (orders name their listing):
+    `node cli.ts piataro server`, then `node cli.ts piataro deploy` from vps-deploy, after step 8 (brief 35's `all` ships
+    both).
 
 [docs/deploy.md](../../docs/deploy.md) has the details and a password reset.
