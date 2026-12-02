@@ -16,34 +16,34 @@ Paths are from the repo root. Each Change keeps every fact, number and name of t
 
 | File:line | Today | Proposed | Pattern |
 |---|---|---|---|
-| `frontend/public/locales/ro/common.json:15` | `Categorii Populare` | `Categorii populare` (en:15 `Popular Categories`) | 17 |
-| `frontend/public/locales/ro/common.json:17` | `Anunțuri Recomandate` | `Anunțuri recomandate` (en:17 `Featured Listings`) | 17 |
-| `frontend/public/locales/ro/common.json:22` | `Postează un Anunț Acum` | `Postează un anunț acum` (en:22 `Post a Listing Now`) | 17 |
-| `frontend/public/locales/ro/common.json:6` | `Adaugă Anunț` | `Adaugă anunț` (en:6 `Add Listing`); `frontend/e2e/shell.spec.ts:98` asserts the name | 17 |
-| `frontend/public/locales/ro/common.json:91` | `Termeni și Condiții` | `Termeni și condiții` | 17 |
-| `frontend/public/locales/ro/common.json:92` | `Politică de Confidențialitate` | `Politică de confidențialitate` | 17 |
-| `frontend/public/locales/ro/common.json:93` | `Politică Cookies` | `Politică cookies` | 17 |
-| `frontend/public/locales/ro/common.json:389` | `Politica de Confidențialitate` | `Politica de confidențialitate` (the cookie banner's link) | 17 |
-| `frontend/src/app/modules/legal/pages/TermeniPage.tsx:9` | `Termeni și Condiții` | `Termeni și condiții` | 17 |
-| `frontend/src/app/modules/legal/pages/ConfidentialitatePage.tsx:9` | `Politică de Confidențialitate` | `Politică de confidențialitate` | 17 |
-| `frontend/src/app/modules/legal/pages/CookiesPage.tsx:9` | `Politică de Cookies` | `Politică de cookies` | 17 |
+| `frontend/public/locales/ro/common.json:15` | `Categorii Populare` | `Categorii populare` (en:15 `Popular Categories`) | 17. Promoted to brief 33. |
+| `frontend/public/locales/ro/common.json:17` | `Anunțuri Recomandate` | `Anunțuri recomandate` (en:17 `Featured Listings`) | 17. Promoted to brief 33. |
+| `frontend/public/locales/ro/common.json:22` | `Postează un Anunț Acum` | `Postează un anunț acum` (en:22 `Post a Listing Now`) | 17. Promoted to brief 33. |
+| `frontend/public/locales/ro/common.json:6` | `Adaugă Anunț` | `Adaugă anunț` (en:6 `Add Listing`); `frontend/e2e/shell.spec.ts:98` asserts the name | 17. Promoted to brief 33. |
+| `frontend/public/locales/ro/common.json:91` | `Termeni și Condiții` | `Termeni și condiții` | 17. Promoted to brief 33. |
+| `frontend/public/locales/ro/common.json:92` | `Politică de Confidențialitate` | `Politică de confidențialitate` | 17. Promoted to brief 33. |
+| `frontend/public/locales/ro/common.json:93` | `Politică Cookies` | `Politică cookies` | 17. Promoted to brief 33. |
+| `frontend/public/locales/ro/common.json:389` | `Politica de Confidențialitate` | `Politica de confidențialitate` (the cookie banner's link) | 17. Promoted to brief 33. |
+| `frontend/src/app/modules/legal/pages/TermeniPage.tsx:9` | `Termeni și Condiții` | `Termeni și condiții` | 17. Promoted to brief 33. |
+| `frontend/src/app/modules/legal/pages/ConfidentialitatePage.tsx:9` | `Politică de Confidențialitate` | `Politică de confidențialitate` | 17. Promoted to brief 33. |
+| `frontend/src/app/modules/legal/pages/CookiesPage.tsx:9` | `Politică de Cookies` | `Politică de cookies` | 17. Promoted to brief 33. |
 | `frontend/index.html:8` | `Mercatus — Anunțuri din toată România` | `Mercatus · anunțuri din toată România` (the tab title; `frontend/e2e/rename.spec.ts:5` matches `/^Mercatus/`, so it stays green) | 13 |
 
 ### Listing detail and the seller
 
 | File:line | Today | Proposed | Pattern |
 |---|---|---|---|
-| `frontend/public/locales/ro/common.json:40` | `Descarcă Asset` | `Descarcă asset` | 17 |
-| `frontend/public/locales/ro/common.json:41` | `Contactează Autorul` | `Contactează autorul` (the seller card already writes it so, `frontend/src/app/modules/listings/components/SellerCard.tsx:67`; `frontend/e2e/overlays.spec.ts:33` asserts the old form) | 17, 11 |
-| `frontend/public/locales/ro/common.json:351` | `Vânzător Verificat` | `Vânzător verificat` (`corpus/wiki/decisions.md:122` rules sentence case for it; en:123 `Verified Seller`) | 17 |
+| `frontend/public/locales/ro/common.json:40` | `Descarcă Asset` | `Descarcă asset` | 17. Promoted to brief 33. |
+| `frontend/public/locales/ro/common.json:41` | `Contactează Autorul` | `Contactează autorul` (the seller card already writes it so, `frontend/src/app/modules/listings/components/SellerCard.tsx:67`; `frontend/e2e/overlays.spec.ts:33` asserts the old form) | 17, 11. Promoted to brief 33. |
+| `frontend/public/locales/ro/common.json:351` | `Vânzător Verificat` | `Vânzător verificat` (`corpus/wiki/decisions.md:122` rules sentence case for it; en:123 `Verified Seller`) | 17. Promoted to brief 33. |
 | `frontend/src/app/modules/settings/pages/SettingsPage.tsx:105` | `Vânzător Verificat` | `Vânzător verificat` | 17 |
-| `frontend/src/app/modules/listings/pages/ListingDetailPage.tsx:279` | `Anunț Expirat` | `Anunț expirat` | 17 |
-| `frontend/src/app/modules/listings/pages/ListingDetailPage.tsx:287` | `Anunț Inactiv` | `Anunț inactiv` | 17 |
+| `frontend/src/app/modules/listings/pages/ListingDetailPage.tsx:279` | `Anunț Expirat` | `Anunț expirat` | 17. Promoted to brief 33. |
+| `frontend/src/app/modules/listings/pages/ListingDetailPage.tsx:287` | `Anunț Inactiv` | `Anunț inactiv` | 17. Promoted to brief 33. |
 | `frontend/src/app/modules/listings/components/PricingCard.tsx:116` | `Trimite Mesaj` | `Trimite mesaj` | 17 |
-| `frontend/src/app/modules/listings/pages/ListingDetailPage.tsx:384` | `Raportează Anunțul` | `Raportează anunțul` | 17 |
+| `frontend/src/app/modules/listings/pages/ListingDetailPage.tsx:384` | `Raportează Anunțul` | `Raportează anunțul` | 17. Promoted to brief 33. |
 | `frontend/src/app/modules/listings/components/RelatedListings.tsx:14` | `Anunțuri Similare` | `Anunțuri similare` | 17 |
 | `frontend/src/app/modules/listings/components/RenewButton.tsx:99` | `Expiră astăzi — Reînnoiește` | `Expiră astăzi. Reînnoiește` | 13 |
-| `frontend/src/app/modules/listings/components/ListingGallery.tsx:49` | `${title} — imagine ${i + 1}` | `${title}, imagine ${i + 1}` (the `alt`) | 13 |
+| `frontend/src/app/modules/listings/components/ListingGallery.tsx:49` | `${title} — imagine ${i + 1}` | `${title}, imagine ${i + 1}` (the `alt`) | 13. Promoted to brief 33. |
 
 ### Filters and sort (the board draws these words in title case; each fix is case only)
 
@@ -63,12 +63,12 @@ Paths are from the repo root. Each Change keeps every fact, number and name of t
 | File:line | Today | Proposed | Pattern |
 |---|---|---|---|
 | `frontend/public/locales/ro/common.json:283` | `Previzualizare — exact cum vor vedea` | `Previzualizare, exact cum vor vedea` (en:225) | 13 |
-| `frontend/public/locales/ro/common.json:525` | `Cumpără — {{price}} RON` | `Cumpără pentru {{price}} RON` (en:349 `Buy — {{price}} RON` to `Buy for {{price}} RON`) | 13 |
-| `frontend/public/locales/ro/common.json:527` | `Achiziționat — poți descărca` | `Achiziționat. Poți descărca` (en:351) | 13 |
+| `frontend/public/locales/ro/common.json:525` | `Cumpără — {{price}} RON` | `Cumpără pentru {{price}} RON` (en:349 `Buy — {{price}} RON` to `Buy for {{price}} RON`) | 13. Promoted to brief 33. |
+| `frontend/public/locales/ro/common.json:527` | `Achiziționat — poți descărca` | `Achiziționat. Poți descărca` (en:351) | 13. Promoted to brief 33. |
 | `frontend/src/app/modules/legal/pages/DesprePage.tsx:18` | `România — designeri` | `România (designeri` | 13 |
 | `frontend/src/app/modules/legal/pages/DesprePage.tsx:19` | `scriitori — care` | `scriitori) care` | 13 |
-| `frontend/src/app/modules/legal/pages/TermeniPage.tsx:90` | `</strong> — Autoritatea` | `</strong>: Autoritatea` | 13 |
-| `frontend/src/app/modules/legal/pages/TermeniPage.tsx:94` | `</strong> — Soluționarea` | `</strong>: Soluționarea` | 13 |
+| `frontend/src/app/modules/legal/pages/TermeniPage.tsx:90` | `</strong> — Autoritatea` | `</strong>: Autoritatea` | 13. Promoted to brief 33. |
+| `frontend/src/app/modules/legal/pages/TermeniPage.tsx:94` | `</strong> — Soluționarea` | `</strong>: Soluționarea` | 13. Promoted to brief 33. |
 | `frontend/src/app/modules/create-listing/steps/AssetUploadStep.tsx:92` | `importantă parte - anunțurile` | `importantă parte, iar anunțurile` (a hyphen used as a dash) | 13 |
 | `frontend/src/app/modules/create-listing/steps/ReviewStep.tsx:49` | `"—"` | `"fără categorie"` (a blank shown as a dash) | 13 |
 | `frontend/src/app/modules/create-listing/steps/ReviewStep.tsx:87` | `?? "—"` | `?? "fără licență"` | 13 |
@@ -80,24 +80,24 @@ Paths are from the repo root. Each Change keeps every fact, number and name of t
 | File:line | Today | Proposed | Pattern |
 |---|---|---|---|
 | `frontend/src/app/modules/settings/components/PasswordSection.tsx:47` | `Parola a fost schimbată cu succes!` | `Parola a fost schimbată.` (`frontend/e2e/password.spec.ts:43` asserts the old text and moves with it) | 23, 20 |
-| `frontend/src/app/modules/auth/pages/EmailVerifyPage.tsx:78` | `title="Email verificat!"` | `title="Email verificat"` | 20 |
-| `frontend/src/app/modules/auth/pages/EmailVerifyPage.tsx:83` | `Emailul tău a fost verificat cu succes!` | `Emailul tău a fost verificat.` | 23, 20 |
+| `frontend/src/app/modules/auth/pages/EmailVerifyPage.tsx:78` | `title="Email verificat!"` | `title="Email verificat"` | 20. Promoted to brief 33. |
+| `frontend/src/app/modules/auth/pages/EmailVerifyPage.tsx:83` | `Emailul tău a fost verificat cu succes!` | `Emailul tău a fost verificat.` | 23, 20. Promoted to brief 33. |
 | `frontend/public/locales/ro/common.json:131` | `Telefon verificat cu succes!` | `Telefon verificat.` (phoneVerify.success; the en key is missing) | 23, 20 |
 | `frontend/public/locales/ro/common.json:57` | `Anunț actualizat cu succes` | `Anunț actualizat` | 23 |
 | `frontend/src/app/modules/create-listing/components/CreateListingWizard.tsx:67` | `Anunțul tău a fost publicat!` | `Anunțul a fost publicat.` | 20 |
 | `frontend/public/locales/ro/common.json:552` | `Plată confirmată!` | `Plată confirmată` (en:376) | 20 |
 | `frontend/public/locales/ro/common.json:553` | `Mulțumim! Poți descărca activul digital acum.` | `Poți descărca activul digital.` (en:377) | 20 |
-| `frontend/public/locales/ro/common.json:496` | `Fii primul care lasă o recenzie!` | `Lasă prima recenzie.` (en:320) | 20 |
+| `frontend/public/locales/ro/common.json:496` | `Fii primul care lasă o recenzie!` | `Lasă prima recenzie.` (en:320) | 20. Promoted to brief 33. |
 | `frontend/public/locales/ro/common.json:249` | `Inspiră-te și postează primul tău anunț chiar acum!` | `Postează un anunț ca să apară aici.` | 20, 27 |
 | `frontend/public/locales/ro/common.json:192` | `Iată ce se întâmplă cu contul tău astăzi.` | `Rezumatul contului tău.` | 27 |
-| `frontend/src/app/modules/auth/pages/LoginPage.tsx:58` | `Te rugăm să încerci din nou.` | `Încearcă din nou.` | 23 |
+| `frontend/src/app/modules/auth/pages/LoginPage.tsx:58` | `Te rugăm să încerci din nou.` | `Încearcă din nou.` | 23. Promoted to brief 33. |
 | `frontend/public/locales/ro/common.json:132` | `Te rugăm să aștepți 10 minute.` | `Așteaptă 10 minute.` | 23 |
-| `frontend/public/locales/ro/common.json:506` | `Te rugăm să selectezi o notă.` | `Selectează o notă.` (en:330) | 23 |
-| `frontend/src/app/modules/auth/pages/EmailVerifyPage.tsx:63` | `Te rugăm să soliciți un nou email de verificare` | `Solicită un nou email de verificare` | 23 |
+| `frontend/public/locales/ro/common.json:506` | `Te rugăm să selectezi o notă.` | `Selectează o notă.` (en:330) | 23. Promoted to brief 33. |
+| `frontend/src/app/modules/auth/pages/EmailVerifyPage.tsx:63` | `Te rugăm să soliciți un nou email de verificare` | `Solicită un nou email de verificare` | 23. Promoted to brief 33. |
 | `frontend/src/app/modules/settings/components/PasswordSection.tsx:17` | `A apărut o eroare la schimbarea parolei. Încearcă din nou.` | `Nu am putut schimba parola. Încearcă din nou.` (names the action, as the house form `Nu am putut ...` does) | 25 |
 | `frontend/src/app/modules/listings/components/RenewButton.tsx:69` | `A apărut o eroare. Încearcă din nou.` | `Nu am putut reînnoi anunțul. Încearcă din nou.` (the key `errors.generic` is missing from the locale, so this default is what shows) | 25 |
-| `frontend/src/app/modules/legal/pages/ContactPage.tsx:10` | `Suntem aici pentru a te ajuta. Alege canalul potrivit nevoii tale.` | `Alege canalul potrivit.` | 20, 27 |
-| `frontend/src/app/modules/legal/pages/ContactPage.tsx:77` | `Ne străduim să răspundem la toate solicitările în termen de` | `Răspundem la toate solicitările în cel mult` (the page's `2 zile lucrătoare` stays) | 22 |
+| `frontend/src/app/modules/legal/pages/ContactPage.tsx:10` | `Suntem aici pentru a te ajuta. Alege canalul potrivit nevoii tale.` | `Alege canalul potrivit.` | 20, 27. Promoted to brief 33. |
+| `frontend/src/app/modules/legal/pages/ContactPage.tsx:77` | `Ne străduim să răspundem la toate solicitările în termen de` | `Răspundem la toate solicitările în cel mult` (the page's `2 zile lucrătoare` stays) | 22. Promoted to brief 33. |
 
 ### One thing, two names or a wrong name
 
