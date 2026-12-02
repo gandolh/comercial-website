@@ -1,6 +1,6 @@
 ---
 summary: Dated snapshot (2026-11-23) — Mercatus (PiațăRo until 2026-11-21) as a deployed demo; briefs 01-30 are done (one line each), 10-27 wait for a deploy (21-27: the Roman identity and the rename), and the owner's steps.
-updated: 2026-11-26
+updated: 2026-12-02
 ---
 
 # Status — 2026-11-13
@@ -43,6 +43,7 @@ updates 2026-10-23. On 2026-11-03 the owner decided it becomes a deployed demo
 - 31 (research, nothing changed): what an unslop pass would change in the UI text and look, 2026-12-01: 99 word findings (74 Change, 7 Owner, 18 Keep) and 20 look findings (9 Change, 2 Owner, 9 Keep); [ai-tells](ai-tells.md), the Change rows in [the todo](../todos/unslop-the-ui.md), waiting for the owner's go.
 - 35 (done, ready for deploy): the invoice generator (`/facturi`, PDF and e-Factura XML) and the ANAF company lookup are gone from the frontend and the API, and the About page lost its "Ce vindem" and "De ce Mercatus?" sections; the migrations and live tables stay. [Brief 35](../briefs/done/35-mercatus-drops-the-invoice-generator-and-the-about-pages-pitch.md).
 - 32 (done, dev-only): `seed:dev` also adds a TypeScript step with six accounts, 41 more listings across the thirteen categories, generated pictures, orders, reviews, messages and favorites; `PIATARO_E2E_PASSWORD` sets the dev accounts' password. Nothing ships to the server. [Brief 32](../briefs/done/32-a-richer-dev-seed-for-every-screen.md).
+- 33 (done, ready for deploy): the public screens pass axe (serious and critical, tags `wcag2a`, `wcag2aa`, `wcag21aa`) at 1280 and 390 in both themes, in `e2e/a11y.spec.ts` with `@axe-core/playwright` 4.14.1; a skip link lands on `main`; the dead controls are wired (how it works, share, email, report) or gone (notifications); the home search no longer leaves on the first key, a seller's profile lists their listings, and a wrong password is said on the sign-in page instead of reloading it. Four todos filed (the listing page's reading order, the cookie banner's lost focus, the help page's untrue answers, quoted numbers in list addresses); the dashboard's overflow at 390, older than 33, is left to 34. [Brief 33](../briefs/done/33-accessibility-and-function-the-public-screens.md).
 
 ## Owed by the owner
 
@@ -83,5 +84,7 @@ updates 2026-10-23. On 2026-11-03 the owner decided it becomes a deployed demo
 9. Brief 29 pins the image's node base: it ships with the next `node cli.ts piataro server`, after step 8.
 10. Brief 30 (the colour-mode key) ships with the web deploy, `node cli.ts piataro deploy`; no server restart. On the first load Mercatus takes the mode last picked in any app, once.
 11. Brief 35 (invoices and ANAF removed) changes the server: `node cli.ts piataro all` from vps-deploy, after step 8. The old invoice tables stay in the database, unused.
+12. Brief 33 (the public screens' accessibility and dead controls) is web only: `node cli.ts piataro deploy` from
+    vps-deploy, after step 8 (with brief 35's `all`, the web part ships anyway).
 
 [docs/deploy.md](../../docs/deploy.md) has the details and a password reset.

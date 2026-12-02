@@ -426,3 +426,15 @@ lost its two pitch sections. Migrations and live tables untouched. Ready for dep
 ## 2026-12-02: brief 32, a richer dev seed
 
 `seed:dev` now adds six accounts, 41 more listings, generated pictures, orders, reviews, messages, favorites and a bundle (dev only; `seed-dev*` is deleted from the image). `PIATARO_E2E_PASSWORD` sets the dev password. The favorites page and the orders list titles have frontend faults, noted in the brief for 33 and 34.
+
+## [2026-12-02] done | Task 33: the public screens pass axe, work by keyboard and lose their dead controls
+
+`e2e/a11y.spec.ts` (`@axe-core/playwright` 4.14.1) runs axe over the 15 public screens at 1280 and 390, light and dark,
+and checks the skip link, the footer's order and names, Esc on the cookie banner and the sign-in form's errors; 69 tests
+pass. The first run's 12 failures were in-text links on the legal pages marked by colour only. Wired: how it works (to
+Help's posting section), share (copies the address, or the system sheet), email and report (mail to support); removed:
+notifications. The keyboard and function walks found three real faults, fixed: the home search left for the results on
+the first key, a seller's profile listed nothing, and a wrong password reloaded the sign-in page instead of saying so.
+`overflow-390` still fails on the dashboard (brief 34's module), as it did before this brief. Four todos filed. The
+first builder's session ended before it committed; a second one re-ran the checks and committed. Ready for deploy with
+`node cli.ts piataro deploy`.
