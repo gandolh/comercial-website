@@ -100,7 +100,7 @@ backend/
   app/src/        @mercatus/app: server.ts (the entry: listens), app.ts (buildApp), config.ts (the one
                   reader of the environment), features/<name>/ (routes.ts, schemas.ts, service.ts,
                   store.ts, index.ts: auth, users, favorites, listings, images, assets, bundles,
-                  messaging, orders, reviews, payouts, invoices, anaf, ward, health, reminders),
+                  messaging, orders, reviews, payouts, ward, health, reminders),
                   plugins/ (errors, http: CORS, compression, multipart, /uploads/; auth: the authenticate
                   preHandler; each a fastify-plugin; they read no environment), lib/ (AppError, JWT +
                   Argon2 tokens, email, disk storage; no Fastify), db/ (Kysely, SQLite, the migrator,

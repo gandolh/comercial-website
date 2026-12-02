@@ -50,7 +50,7 @@ real appears. The titles, sellers, reviewers and pictures are invented.
 ## Not taken
 
 - **Signed-in screens.** The account pages (dashboard, my listings, orders,
-  invoices, messages, settings) all load, but for a new demo account they are
+  messages, settings) all load, but for a new demo account they are
   empty, and a sample seller cannot sign in. The README shows the public side
   only.
 

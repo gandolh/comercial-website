@@ -10,7 +10,7 @@ revisit and a `log.md` note.
 
 ## A deployed demo, not a live shop
 _2026-11-03_ — PiațăRo runs as a working demo on the owner's server with **fake payments**; the live
-ANAF e-Factura verification is dropped (the offline generator stays, see [invoicing](invoicing.md)).
+ANAF e-Factura verification is dropped (the offline generator stayed then; revisited 2026-12-02: it is gone too, see below and [invoicing](invoicing.md)).
 Rejected: launching for real (it needs a company, a usable name, seller KYC and live PSP and ANAF
 work) and fixing it locally only (the owner wants it visible).
 
@@ -74,8 +74,8 @@ finding at once (a dated warning in each ESLint config holds `no-explicit-any`, 
 _2026-11-10, built 2026-11-12 (brief 12)_ — Every interactive widget starts from Base UI 1.9.0 behind a wrapper
 in `frontend/src/core/components/ui/<Name>/` (the folder-per-wrapper layout stays; Base UI is imported only
 there). `sonner` is gone: a `toast` object in `ui/Toast/` keeps its call shape over Base UI's Toast, and an
-error toast stays until dismissed. The two native `<select>`s (the sort bar, the invoice form) **stay native**:
-both are used on phones, where the native picker is the better control (Q16). The cookie banner stays
+error toast stays until dismissed. The native `<select>` (the sort bar; the invoice form's went with the invoice generator on 2026-12-02) **stays native**:
+it is used on phones, where the native picker is the better control (Q16). The cookie banner stays
 hand-built: it is non-modal and Base UI has no banner part. Rejected: keeping `sonner` (it injects its own CSS at
 run time) and an `Icon` wrapper (66 files; the unlayered `.material-symbols-outlined` rule and the 31 inline
 icon sizes stay as recorded exceptions).

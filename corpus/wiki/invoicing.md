@@ -1,9 +1,14 @@
 ---
-summary: The offline invoice generator (PDF and UBL 2.1 e-Factura XML, issuer profiles) and the ANAF CUI lookup; never checked against live ANAF, which the owner dropped on 2026-11-03.
-updated: 2026-11-12
+summary: REMOVED 2026-12-02 (brief 35). What the offline invoice generator (PDF and UBL 2.1 e-Factura XML, issuer profiles) and the ANAF CUI lookup; never checked against live ANAF, which the owner dropped on 2026-11-03.
+updated: 2026-12-02
 ---
 
 # Invoicing & ANAF CUI Lookup
+
+> **Removed 2026-12-02 on the owner's ask ("keep only the good selling part"), by commit 42acd1c (brief 35).** The
+> screens, routes, features, locale strings and tests are gone. The migrations stay, so the `invoices` and
+> `user_invoice_profiles` tables still exist in the live database, unused; no migration drops them. This page is
+> history.
 
 A v1 invoice generator: sellers save an issuer profile and generate Romanian invoices as downloadable
 **PDF** and **UBL 2.1 XML** (e-Factura shape). Company data auto-fills from a CUI via an ANAF proxy.

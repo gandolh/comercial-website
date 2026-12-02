@@ -97,7 +97,7 @@ Keep rows (each with its reason):
 | `frontend/src/app/modules/dashboard/components/EarningsSection.tsx:28-72` | `Câștiguri`, `comisionul`, `Retragerile sunt simulate: nu se transferă bani.` | The glossary's `_Avoid_ withdrawal` is about code names; the Romanian UI word is `retragere`; the colon explains |
 | `frontend/src/app/modules/categories/components/filterModel.ts:40` | `${formatRON(min ?? 0)} – ${formatRON(max ?? PRICE_MAX)}`; the same dash in `frontend/src/core/components/ui/Slider/Slider.tsx:83`, `1–5 stele` (`ro:505`), `Luni–Vineri, 09:00–18:00` (`ContactPage.tsx:79`) | Numeric ranges, not connectors; the rebrand critique fixed the spaced en dash (fix 5) |
 | `frontend/src/core/components/ui/Pagination/Pagination.tsx:30` | `…` | The skipped pages glyph |
-| `frontend/src/app/modules/invoices/` (forms, errors) | Field names `CUI`, `Reg. Com.`, `IBAN`, sample data `S.C. Exemplu S.R.L.` | Fiscal terms of art and placeholders |
+| `frontend/src/app/modules/invoices/` (forms, errors) | Field names `CUI`, `Reg. Com.`, `IBAN`, sample data `S.C. Exemplu S.R.L.` | Fiscal terms of art and placeholders. Removed with brief 35 |
 | `backend/app/src/lib/email.ts:126,178,240` | `Bună, ${recipientName}!` greeting | A greeting, not a neutral message; tests in `reminders/service.test.ts` and `messaging/routes.test.ts` match `Bună` |
 | `frontend/public/locales/ro/common.json:387-391` | The cookie banner and `Acceptă toate` / `Respinge toate` | Plain; `esențiale` is the statute's word for the cookie class |
 | `frontend/src/app/modules/dashboard/pages/DashboardPage.tsx:59` | `{displayName}!` after `Bună` | A greeting, not a neutral message |

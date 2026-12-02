@@ -41,6 +41,7 @@ updates 2026-10-23. On 2026-11-03 the owner decided it becomes a deployed demo
 - 28 (done, ready for deploy): Termeni section 4 cites OUG 34/2014 art. 9 alin. (1) and art. 16 alin. (1) lit. m) with its three conditions (GEO 141/2021 gone); section 8's SAL item links ANPC's SAL platform and the closed ODR link is gone; `e2e/legal-citations.spec.ts`. Open owner decision: a consent tick at checkout. [Brief 28](../briefs/done/28-the-terms-cite-the-right-consumer-law.md).
 - 30 (done, ready for deploy): the colour mode is kept under `piataro.theme` instead of the bare `theme` that seven apps on the shared domain wrote; the old value carries over once, in the boot script and the store, and the bare key is never written. [Brief 30](../briefs/done/30-the-colour-mode-is-kept-under-its-own-key.md).
 - 31 (research, nothing changed): what an unslop pass would change in the UI text and look, 2026-12-01: 99 word findings (74 Change, 7 Owner, 18 Keep) and 20 look findings (9 Change, 2 Owner, 9 Keep); [ai-tells](ai-tells.md), the Change rows in [the todo](../todos/unslop-the-ui.md), waiting for the owner's go.
+- 35 (done, ready for deploy): the invoice generator (`/facturi`, PDF and e-Factura XML) and the ANAF company lookup are gone from the frontend and the API, and the About page lost its "Ce vindem" and "De ce Mercatus?" sections; the migrations and live tables stay. [Brief 35](../briefs/done/35-mercatus-drops-the-invoice-generator-and-the-about-pages-pitch.md).
 
 ## Owed by the owner
 
@@ -58,7 +59,7 @@ updates 2026-10-23. On 2026-11-03 the owner decided it becomes a deployed demo
 
 6. After brief 13's deploy: the API container turns healthy, `docker stop` on it ends at once (close-with-grace),
    and `/piataro-api/listings`, `/piataro-api/listings/featured` and a listing page answer 200; signed in,
-   open Comenzile mele, Facturi, Mesaje, Câștiguri and Setări once. A stored value outside a response schema
+   open Comenzile mele, Mesaje, Câștiguri and Setări once. A stored value outside a response schema
    would answer 500 there while `/health` stays green. If `JWT_SECRET` were ever missing,
    the container now exits at start with `JWT_SECRET environment variable is required`.
 
@@ -80,5 +81,6 @@ updates 2026-10-23. On 2026-11-03 the owner decided it becomes a deployed demo
 
 9. Brief 29 pins the image's node base: it ships with the next `node cli.ts piataro server`, after step 8.
 10. Brief 30 (the colour-mode key) ships with the web deploy, `node cli.ts piataro deploy`; no server restart. On the first load Mercatus takes the mode last picked in any app, once.
+11. Brief 35 (invoices and ANAF removed) changes the server: `node cli.ts piataro all` from vps-deploy, after step 8. The old invoice tables stay in the database, unused.
 
 [docs/deploy.md](../../docs/deploy.md) has the details and a password reset.

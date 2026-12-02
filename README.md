@@ -14,10 +14,9 @@ A Romanian marketplace for digital files. Creators sell templates, graphics, fon
 - Lets buyers filter by licence, file format, date, price and verified authors, and search without diacritics: `sablon` finds `șablon`.
 - Keeps a paid listing's files locked until the order is paid, then lets the buyer download them. Only buyers who paid can leave a review.
 - Sells bundles: one listing that grants the files of several others, such as a wedding pack of invitation, menu and place cards.
-- Generates invoices as PDF and as e-Factura XML (UBL 2.1), with company details filled in from a CUI through ANAF.
 - Expires listings after 30 days, with reminder emails before and on the day, and allows 5 new listings a week per account.
 
-The market research in the corpus found no Romanian platform that combines Romanian-language listings, prices in lei and e-Factura invoices; the closest local shops sell only legal documents. Mercatus leaves out physical goods, shipping and locations on purpose.
+The market research in the corpus found no Romanian platform that combines Romanian-language listings, prices in lei; the closest local shops sell only legal documents. Mercatus leaves out physical goods, shipping and locations on purpose.
 
 ## Screenshots
 
@@ -39,14 +38,13 @@ The screens show the nine sample listings `npm run seed:samples` adds, the same 
 
 ## How it works
 
-Two separate npm projects. `backend/` is a Fastify API in one package, `@mercatus/app`. Its `features/` folder holds the marketplace routes (listings, files, orders, reviews, bundles, invoices, messages, payouts), and `db/`, `lib/` and `plugins/` hold the engine (SQLite through Kysely with migrations that run at start-up, JWT and Argon2 sign-in, files on disk, email). `frontend/` is a React app on Vite with TanStack Router, React Query, Base UI, Tailwind CSS v4 and react-i18next, in Romanian by default. Payments go through a fake provider; no money moves.
+Two separate npm projects. `backend/` is a Fastify API in one package, `@mercatus/app`. Its `features/` folder holds the marketplace routes (listings, files, orders, reviews, bundles, messages, payouts), and `db/`, `lib/` and `plugins/` hold the engine (SQLite through Kysely with migrations that run at start-up, JWT and Argon2 sign-in, files on disk, email). `frontend/` is a React app on Vite with TanStack Router, React Query, Base UI, Tailwind CSS v4 and react-i18next, in Romanian by default. Payments go through a fake provider; no money moves.
 
 ```mermaid
 flowchart LR
   web["frontend/<br/>React + Vite, port 5173"] -- "JSON over HTTP, Bearer token" --> api["backend/app<br/>Fastify, port 8080"]
   api --> db[("SQLite<br/>mercatus.db")]
   api --> files[("Files on disk<br/>public previews, private paid files")]
-  api -. "CUI lookup" .-> anaf["ANAF"]
 ```
 
 More in [docs/architecture.md](docs/architecture.md).

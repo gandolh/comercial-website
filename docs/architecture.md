@@ -6,8 +6,8 @@ SQLite (better-sqlite3) with a small migrator, JWT and Argon2 for sign-in,
 disk storage for uploads, the email service and Fastify plugins for errors,
 CORS, compression, multipart and static files. Its `features/` are the
 marketplace on top: one module per area
-(auth, users, listings, images, assets, orders, reviews, bundles, invoices,
-favorites, messaging, payouts, reminders, the ANAF lookup, Sign in with Ward),
+(auth, users, listings, images, assets, orders, reviews, bundles,
+favorites, messaging, payouts, reminders, Sign in with Ward),
 each registering its own routes. At start-up it applies every new SQL file in
 `backend/migrations/`. `frontend/` is a React app on Vite: TanStack Router for
 routes, React Query and Axios for data (the Axios client adds the Bearer
@@ -29,13 +29,11 @@ flowchart LR
   db[("SQLite")]
   disk[("uploads/ public previews<br/>assets/ private paid files")]
   psp["Payment provider<br/>fake (simulated)"]
-  anaf["ANAF VAT-payer API"]
   web -- "JSON, Bearer token" --> app
   app --> core
   core --> db
   core --> disk
   app --> psp
-  app --> anaf
 ```
 
 ## Buying a file

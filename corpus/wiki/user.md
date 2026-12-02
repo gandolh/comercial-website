@@ -54,4 +54,4 @@ An account on the platform. Seller and buyer are the same account type — a use
 - [stack](stack.md) — JWT + Argon2 details
 - [accounts-and-profiles](accounts-and-profiles.md) — password reset, seller profile fields, uploads
 - [notifications](notifications.md) — `email_notifications` opt-out preference
-- [invoicing](invoicing.md) — per-user invoice issuer profile
+- [invoicing](invoicing.md) — per-user invoice issuer profile (removed 2026-12-02)
