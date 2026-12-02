@@ -6,11 +6,9 @@ import { useConversations } from "../hooks/useConversations";
 import type { ConversationSummary } from "../services/messaging";
 import { ConversationListItem } from "../components/ConversationListItem";
 import { EmptyInbox } from "../components/EmptyInbox";
-import { useNavigate } from "@core/lib/router";
 
 export const ConversationsPage: React.FC = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const routerState = useRouterState();
   const { data: conversations, isLoading } = useConversations();
 
@@ -30,17 +28,16 @@ export const ConversationsPage: React.FC = () => {
           </div>
           <div className="flex-1 overflow-y-auto">
             {isLoading ? (
-              <div className="flex h-32 items-center justify-center">
-                <div className="h-8 w-8 rounded-full border-b-2 border-primary motion-safe:animate-spin" />
+              <div className="flex h-32 items-center justify-center" role="status">
+                <div
+                  className="h-8 w-8 rounded-full border-b-2 border-primary motion-safe:animate-spin"
+                  aria-hidden="true"
+                />
+                <span className="sr-only">{t("common:messaging.loading")}</span>
               </div>
             ) : conversations && conversations.length > 0 ? (
               conversations.map((conv: ConversationSummary) => (
-                <ConversationListItem
-                  key={conv.id}
-                  conversation={conv}
-                  isActive={conversationId === conv.id}
-                  onClick={() => navigate(`/mesaje/${conv.id}`)}
-                />
+                <ConversationListItem key={conv.id} conversation={conv} isActive={conversationId === conv.id} />
               ))
             ) : (
               <div className="p-8 text-center text-sm text-on-surface-variant">

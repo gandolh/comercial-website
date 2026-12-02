@@ -12,9 +12,18 @@ import { PhotosStep } from "@app/modules/create-listing/steps/PhotosStep";
 import { RenewButton } from "@app/modules/listings/components/RenewButton";
 import { BundleManagerSection } from "@app/modules/bundles/components/BundleManagerSection";
 import { useAuth } from "@core/lib/auth";
+import { RequireSignIn } from "@app/routes/RequireSignIn";
 import { ChevronLeft } from "lucide-react";
 
 export function EditListingPage() {
+  return (
+    <RequireSignIn>
+      <EditListing />
+    </RequireSignIn>
+  );
+}
+
+function EditListing() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -41,22 +50,23 @@ export function EditListingPage() {
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-2xl py-24 text-center">
-        <span className="material-symbols-outlined text-5xl text-primary motion-safe:animate-spin">
+      <main className="mx-auto max-w-2xl py-24 text-center" aria-busy="true">
+        <span className="material-symbols-outlined text-5xl text-primary motion-safe:animate-spin" aria-hidden="true">
           progress_activity
         </span>
-      </div>
+        <span className="sr-only">Se încarcă anunțul…</span>
+      </main>
     );
   }
 
   if (error || !listing) {
     return (
-      <div className="mx-auto max-w-2xl space-y-4 py-24 text-center">
-        <h2 className={`${PAGE_TITLE} text-2xl`}>Anunțul nu a fost găsit.</h2>
+      <main className="mx-auto max-w-2xl space-y-4 py-24 text-center">
+        <h1 className={`${PAGE_TITLE} text-2xl`}>Anunțul nu a fost găsit.</h1>
         <button onClick={() => navigate("/")} className="font-bold text-primary hover:underline">
           Înapoi la prima pagină
         </button>
-      </div>
+      </main>
     );
   }
 

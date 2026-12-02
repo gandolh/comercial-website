@@ -5,9 +5,10 @@ import { format } from "date-fns";
 interface Props {
   message: MessageResponse;
   isMe: boolean;
+  sender: string;
 }
 
-export const MessageBubble: React.FC<Props> = ({ message, isMe }) => {
+export const MessageBubble: React.FC<Props> = ({ message, isMe, sender }) => {
   return (
     <div className={`mb-4 flex flex-col ${isMe ? "items-end" : "items-start"}`}>
       <div
@@ -17,7 +18,10 @@ export const MessageBubble: React.FC<Props> = ({ message, isMe }) => {
             : "rounded-bl-none bg-surface-container text-on-surface"
         }`}
       >
-        <p className="break-words whitespace-pre-wrap">{message.body}</p>
+        <p className="break-words whitespace-pre-wrap">
+          <span className="sr-only">{sender}: </span>
+          {message.body}
+        </p>
       </div>
       <span className="mt-1 text-label text-on-surface-variant">{format(new Date(message.created_at), "HH:mm")}</span>
     </div>

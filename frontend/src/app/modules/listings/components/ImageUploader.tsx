@@ -12,6 +12,7 @@ interface ImageUploaderProps {
 export function ImageUploader({ existingCount, onUploadFiles }: ImageUploaderProps) {
   const [error, setError] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const remainingSlots = Math.max(0, 10 - existingCount);
@@ -35,9 +36,11 @@ export function ImageUploader({ existingCount, onUploadFiles }: ImageUploaderPro
     }
 
     setError(null);
+    setAnnouncement("");
     setIsUploading(true);
     try {
       await onUploadFiles(selected);
+      setAnnouncement(`Am încărcat: ${selected.map((file) => file.name).join(", ")}.`);
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) {
@@ -85,7 +88,14 @@ export function ImageUploader({ existingCount, onUploadFiles }: ImageUploaderPro
         onChange={(event) => void handleFiles(event.target.files)}
       />
 
-      {error ? <p className="text-sm text-error">{error}</p> : null}
+      {error ? (
+        <p role="alert" className="text-sm text-error">
+          {error}
+        </p>
+      ) : null}
+      <p role="status" className="sr-only">
+        {announcement}
+      </p>
     </section>
   );
 }

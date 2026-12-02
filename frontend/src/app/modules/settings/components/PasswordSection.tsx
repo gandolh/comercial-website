@@ -14,7 +14,7 @@ function failureMessage(err: unknown): string {
     if (err.response?.status === 403) return "Parola actuală nu este corectă.";
     if (err.response?.status === 422) return `Parola nouă trebuie să aibă cel puțin ${MIN_PASSWORD_LENGTH} caractere.`;
   }
-  return "A apărut o eroare la schimbarea parolei. Încearcă din nou.";
+  return "Nu am putut schimba parola. Încearcă din nou.";
 }
 
 export function PasswordSection() {
@@ -44,7 +44,7 @@ export function PasswordSection() {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      toast.success("Parola a fost schimbată cu succes!");
+      toast.success("Parola a fost schimbată.");
     } catch (err: unknown) {
       setError(failureMessage(err));
     }

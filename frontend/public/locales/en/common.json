@@ -29,7 +29,8 @@
   },
   "listing": {
     "verified": "Verified",
-    "noPreview": "No preview"
+    "noPreview": "No preview",
+    "free": "Free"
   },
   "footer": {
     "copyright": "Mercatus. All rights reserved.",
@@ -110,7 +111,12 @@
       "empty": {
         "title": "No listings in this category",
         "subtitle": "Get inspired and post your first listing right now!"
-      }
+      },
+      "actionError": "Could not update the listing. Try again."
+    },
+    "quickActions": {
+      "orders": "My orders",
+      "signOut": "Sign out"
     }
   },
   "comingSoon": {
@@ -229,7 +235,7 @@
     "preview": {
       "heading": "Review and publish",
       "subheading": "Take one last look before your listing goes public.",
-      "previewBanner": "Preview — exactly how buyers will see your listing",
+      "previewBanner": "Preview, exactly how buyers will see your listing",
       "cardLabel": "Listing preview",
       "summaryCategory": "Category",
       "summaryPrice": "Price",
@@ -302,15 +308,17 @@
       "empty": "You have no orders yet.",
       "browse": "Browse digital assets",
       "listingLink": "Listing",
-      "downloadAction": "Download"
+      "downloadAction": "Download",
+      "loading": "Loading orders…",
+      "downloadActionNamed": "Download “{{title}}”"
     },
     "confirmation": {
       "loading": "Verifying payment...",
       "noOrderId": "Order ID missing from URL.",
       "loadError": "Could not load order. Please try again.",
       "errorTitle": "Error",
-      "successTitle": "Payment confirmed!",
-      "successBody": "Thank you! You can now download the digital asset.",
+      "successTitle": "Payment confirmed",
+      "successBody": "You can download the digital asset.",
       "pendingTitle": "Payment pending",
       "pendingBody": "Payment has not been confirmed yet. Check back later.",
       "orderId": "Order ID",
@@ -319,7 +327,8 @@
       "paidAt": "Paid at",
       "goDownload": "Download asset",
       "viewOrders": "All my orders",
-      "backHome": "Back home"
+      "backHome": "Back home",
+      "goDownloadNamed": "Download “{{title}}”"
     }
   },
   "bundles": {
@@ -353,5 +362,16 @@
   "search": {
     "count_one": "1 listing found",
     "count_other": "{{count}} listings found"
+  },
+  "messaging": {
+    "back_to_messages": "Back to messages",
+    "unread_one": "{{count}} unread message",
+    "unread_other": "{{count}} unread messages",
+    "loading": "Loading conversations…",
+    "message_list": "Messages with {{name}}",
+    "you": "You",
+    "composer_label": "Your message",
+    "send": "Send the message",
+    "send_error": "Could not send the message. Try again."
   }
 }

@@ -56,6 +56,9 @@ export function LocationPriceStep({
               <input
                 id="priceRon"
                 type="number"
+                inputMode="numeric"
+                aria-invalid={errors.priceRon ? true : undefined}
+                aria-describedby={errors.priceRon ? "priceRon-error" : undefined}
                 disabled={isFree}
                 placeholder="Ex: 150"
                 defaultValue={initialData?.priceRon ?? ""}
@@ -66,7 +69,11 @@ export function LocationPriceStep({
               />
               <span className="absolute top-1/2 right-5 -translate-y-1/2 font-bold text-on-surface-variant">RON</span>
             </div>
-            {errors.priceRon && <p className="px-1 text-xs text-error">{errors.priceRon.message}</p>}
+            {errors.priceRon && (
+              <p id="priceRon-error" role="alert" className="px-1 text-xs text-error">
+                {errors.priceRon.message}
+              </p>
+            )}
           </div>
 
           <div className="px-1">

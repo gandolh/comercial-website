@@ -33,7 +33,9 @@ export function CategoryStep({ onSelect, selectedCategory }: CategoryStepProps) 
         {CATEGORIES.map(({ icon, label, slug }) => (
           <button
             key={slug}
+            type="button"
             onClick={() => onSelect(slug)}
+            aria-pressed={selectedCategory === slug}
             className={`group flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 p-6 text-center transition-all ${
               selectedCategory === slug
                 ? "border-primary bg-primary-fixed text-on-primary-fixed shadow-md"
@@ -47,7 +49,7 @@ export function CategoryStep({ onSelect, selectedCategory }: CategoryStepProps) 
                   : "bg-niche text-gold-ink ring-1 ring-gold group-hover:text-primary"
               }`}
             >
-              <span className="material-symbols-outlined" style={{ fontSize: "24px" }}>
+              <span className="material-symbols-outlined" style={{ fontSize: "24px" }} aria-hidden="true">
                 {icon}
               </span>
             </div>

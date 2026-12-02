@@ -40,7 +40,7 @@ test.describe("the change-password form on the account settings", () => {
       route.fulfill({ status: 200, contentType: "application/json", body: "{}" }),
     );
     await fill(page, "whatever", "a-long-new-password", "a-long-new-password");
-    await expect(page.getByText("Parola a fost schimbată cu succes!")).toBeVisible();
+    await expect(page.getByText("Parola a fost schimbată.")).toBeVisible();
     await expect(page.getByLabel("Parola actuală")).toHaveValue("");
     await expect(page.getByLabel("Parola nouă", { exact: true })).toHaveValue("");
     await expect(page.getByRole("alert")).toHaveCount(0);

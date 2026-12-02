@@ -66,7 +66,7 @@ export const RenewButton: React.FC<RenewButtonProps> = ({
         );
       }
     } catch {
-      toast.error(t("errors.generic", "A apărut o eroare. Încearcă din nou."));
+      toast.error(t("renew.error", "Nu am putut reînnoi anunțul. Încearcă din nou."));
     } finally {
       setIsPending(false);
     }
@@ -93,14 +93,19 @@ export const RenewButton: React.FC<RenewButtonProps> = ({
       onClick={(e) => void handleRenew(e)}
       className={`border-2 border-primary text-primary hover:bg-primary-container ${className}`}
     >
-      {isExpired
-        ? t("renew.expired", "Reactivează")
-        : differenceInMinutes(expiryDate, now) < 24 * 60
-          ? t("renew.expiresInHours", "Expiră astăzi — Reînnoiește")
-          : t("renew.remaining", {
-              days: daysRemaining,
-              defaultValue: `Expiră în ${daysRemaining} zile`,
-            })}
+      {isExpired ? (
+        t("renew.button", "Reînnoiește (+30 zile)")
+      ) : differenceInMinutes(expiryDate, now) < 24 * 60 ? (
+        t("renew.expiresInHours", "Expiră astăzi. Reînnoiește")
+      ) : (
+        <>
+          {t("renew.remaining", {
+            days: daysRemaining,
+            defaultValue: `Expiră în ${daysRemaining} zile`,
+          })}
+          <span className="sr-only">. {t("listing.actions.renew", "Reînnoiește")}</span>
+        </>
+      )}
     </Button>
   );
 };

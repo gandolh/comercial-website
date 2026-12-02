@@ -24,9 +24,14 @@ export function StatCard({ title, value, label, icon, to, color = "primary" }: S
     >
       <div className="mb-4 flex items-center justify-between">
         <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${colorClasses[color]}`}>
-          <span className="material-symbols-outlined text-2xl">{icon}</span>
+          <span className="material-symbols-outlined text-2xl" aria-hidden="true">
+            {icon}
+          </span>
         </div>
-        <span className="material-symbols-outlined text-on-surface-variant opacity-0 transition-opacity group-hover:opacity-100">
+        <span
+          className="material-symbols-outlined text-on-surface-variant opacity-0 transition-opacity group-hover:opacity-100"
+          aria-hidden="true"
+        >
           arrow_forward
         </span>
       </div>

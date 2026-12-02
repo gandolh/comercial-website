@@ -95,24 +95,20 @@ export interface UpdateListingRequest {
   active?: boolean;
 }
 
-export async function updateListing(id: string, patch: UpdateListingRequest): Promise<ListingDetail> {
-  const response = await axiosInstance.patch<ListingDetailApi>(`/listings/${id}`, patch);
-  return mapListingDetail(response.data);
+export async function updateListing(id: string, patch: UpdateListingRequest): Promise<void> {
+  await axiosInstance.patch(`/listings/${id}`, patch);
 }
 
-export async function renewListing(id: string): Promise<ListingDetail> {
-  const response = await axiosInstance.post<ListingDetailApi>(`/listings/${id}/renew`);
-  return mapListingDetail(response.data);
+export async function renewListing(id: string): Promise<void> {
+  await axiosInstance.post(`/listings/${id}/renew`);
 }
 
-export async function deactivateListing(id: string): Promise<ListingDetail> {
-  const response = await axiosInstance.post<ListingDetailApi>(`/listings/${id}/deactivate`);
-  return mapListingDetail(response.data);
+export async function deactivateListing(id: string): Promise<void> {
+  await axiosInstance.post(`/listings/${id}/deactivate`);
 }
 
-export async function activateListing(id: string): Promise<ListingDetail> {
-  const response = await axiosInstance.post<ListingDetailApi>(`/listings/${id}/activate`);
-  return mapListingDetail(response.data);
+export async function activateListing(id: string): Promise<void> {
+  await axiosInstance.post(`/listings/${id}/activate`);
 }
 
 export async function deleteListing(id: string): Promise<void> {

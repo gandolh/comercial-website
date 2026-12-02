@@ -46,7 +46,7 @@ export function ReviewStep({ draft, onPublish, onBack, isPublishing }: ReviewSte
   const fileCount = draft.assets.length;
 
   const categoryLabel =
-    draft.categoryLabel || (draft.category ? t(`categories.${draft.category}`, draft.category) : "—");
+    draft.categoryLabel || (draft.category ? t(`categories.${draft.category}`, draft.category) : "fără categorie");
 
   const licenseLabel = draft.licenseType
     ? t(`createListing.preview.license_${draft.licenseType}`, draft.licenseType)
@@ -65,7 +65,9 @@ export function ReviewStep({ draft, onPublish, onBack, isPublishing }: ReviewSte
       </div>
 
       <div className="flex items-center gap-3 rounded-2xl border border-primary/20 bg-secondary-container/40 px-5 py-3">
-        <span className="material-symbols-outlined text-xl text-primary">visibility</span>
+        <span className="material-symbols-outlined text-xl text-primary" aria-hidden="true">
+          visibility
+        </span>
         <span className="text-sm font-semibold text-on-secondary-container">
           {t("createListing.preview.previewBanner")}
         </span>
@@ -84,7 +86,7 @@ export function ReviewStep({ draft, onPublish, onBack, isPublishing }: ReviewSte
 
         <div className="space-y-1 rounded-xl bg-surface-container p-4">
           <p className="text-xs font-medium text-on-surface-variant">{t("createListing.preview.summaryLicense")}</p>
-          <p className="text-sm font-bold text-on-surface">{licenseLabel ?? "—"}</p>
+          <p className="text-sm font-bold text-on-surface">{licenseLabel ?? "fără licență"}</p>
         </div>
 
         <div className="space-y-1 rounded-xl bg-surface-container p-4">
@@ -95,7 +97,7 @@ export function ReviewStep({ draft, onPublish, onBack, isPublishing }: ReviewSte
                   count: fileCount,
                   size: formatFileSize(totalSizeBytes),
                 })
-              : "—"}
+              : "fără fișiere"}
           </p>
         </div>
       </div>
@@ -121,7 +123,9 @@ export function ReviewStep({ draft, onPublish, onBack, isPublishing }: ReviewSte
 
       <div className="overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-low shadow-sm">
         <div className="flex items-center gap-2 border-b border-primary/20 bg-primary-fixed px-6 py-2">
-          <span className="material-symbols-outlined text-base text-primary">preview</span>
+          <span className="material-symbols-outlined text-base text-primary" aria-hidden="true">
+            preview
+          </span>
           <span className="text-xs font-bold text-primary">{t("createListing.preview.cardLabel")}</span>
         </div>
 
@@ -146,7 +150,9 @@ export function ReviewStep({ draft, onPublish, onBack, isPublishing }: ReviewSte
                         key={asset.id}
                         className="flex items-center gap-4 rounded-xl border border-outline-variant bg-surface-container p-4"
                       >
-                        <span className="material-symbols-outlined shrink-0 text-primary">file_present</span>
+                        <span className="material-symbols-outlined shrink-0 text-primary" aria-hidden="true">
+                          file_present
+                        </span>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-medium">{asset.originalFilename}</p>
                           <p className="text-xs text-on-surface-variant">{formatFileSize(asset.fileSizeBytes)}</p>
@@ -186,7 +192,11 @@ export function ReviewStep({ draft, onPublish, onBack, isPublishing }: ReviewSte
               </span>
             }
           />
-          {errors.acceptsTerms && <p className="px-8 text-xs text-error">{errors.acceptsTerms.message}</p>}
+          {errors.acceptsTerms && (
+            <p role="alert" className="px-8 text-xs text-error">
+              {errors.acceptsTerms.message}
+            </p>
+          )}
         </div>
 
         <div className="flex gap-4">
@@ -205,7 +215,9 @@ export function ReviewStep({ draft, onPublish, onBack, isPublishing }: ReviewSte
           >
             {isPublishing ? (
               <>
-                <span className="material-symbols-outlined motion-safe:animate-spin">progress_activity</span>
+                <span className="material-symbols-outlined motion-safe:animate-spin" aria-hidden="true">
+                  progress_activity
+                </span>
                 {t("createListing.preview.publishing")}
               </>
             ) : (

@@ -1,5 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "@core/lib/router";
 import type { ConversationSummary } from "../services/messaging";
 import { formatDistanceToNow } from "date-fns";
 import { ro } from "date-fns/locale";
@@ -7,31 +8,26 @@ import { ro } from "date-fns/locale";
 interface Props {
   conversation: ConversationSummary;
   isActive: boolean;
-  onClick: () => void;
 }
 
-export const ConversationListItem: React.FC<Props> = ({ conversation, isActive, onClick }) => {
+export const ConversationListItem: React.FC<Props> = ({ conversation, isActive }) => {
   const { t } = useTranslation();
+  const name = conversation.counterparty.display_name || t("common:messaging.unknown_user");
 
   return (
-    <div
-      onClick={onClick}
-      className={`flex cursor-pointer items-center border-b border-surface-container-low p-4 transition-colors ${
+    <Link
+      to={`/mesaje/${conversation.id}`}
+      aria-current={isActive ? "page" : undefined}
+      className={`flex items-center border-b border-surface-container-low p-4 transition-colors ${
         isActive ? "bg-surface-container" : "hover:bg-surface-container-low"
       }`}
     >
-      <div className="relative shrink-0">
+      <div className="relative shrink-0" aria-hidden="true">
         <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-surface-container">
           {conversation.counterparty.avatar_url ? (
-            <img
-              src={conversation.counterparty.avatar_url}
-              alt={conversation.counterparty.display_name || ""}
-              className="h-full w-full object-cover"
-            />
+            <img src={conversation.counterparty.avatar_url} alt="" className="h-full w-full object-cover" />
           ) : (
-            <span className="text-sm font-bold text-on-surface-variant">
-              {(conversation.counterparty.display_name || "U").charAt(0)}
-            </span>
+            <span className="text-sm font-bold text-on-surface-variant">{name.charAt(0)}</span>
           )}
         </div>
         {conversation.unread_count > 0 && (
@@ -42,10 +38,8 @@ export const ConversationListItem: React.FC<Props> = ({ conversation, isActive, 
       </div>
 
       <div className="ml-4 min-w-0 flex-1">
-        <div className="flex items-baseline justify-between">
-          <h3 className="truncate text-sm font-semibold text-on-surface">
-            {conversation.counterparty.display_name || t("common:messaging.unknown_user")}
-          </h3>
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 className="truncate text-sm font-semibold text-on-surface">{name}</h2>
           <span className="shrink-0 text-xs text-on-surface-variant">
             {formatDistanceToNow(new Date(conversation.last_message_at), {
               addSuffix: true,
@@ -53,6 +47,9 @@ export const ConversationListItem: React.FC<Props> = ({ conversation, isActive, 
             })}
           </span>
         </div>
+        {conversation.unread_count > 0 && (
+          <span className="sr-only">{t("common:messaging.unread", { count: conversation.unread_count })}</span>
+        )}
         <p className="mt-0.5 truncate text-xs text-on-surface-variant">{conversation.listing.title}</p>
         <p
           className={`mt-1 truncate text-sm ${conversation.unread_count > 0 ? "font-bold text-on-surface" : "text-on-surface-variant"}`}
@@ -60,6 +57,6 @@ export const ConversationListItem: React.FC<Props> = ({ conversation, isActive, 
           {conversation.last_message?.body || t("common:messaging.no_messages")}
         </p>
       </div>
-    </div>
+    </Link>
   );
 };

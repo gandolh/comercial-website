@@ -1,12 +1,13 @@
 import { lazy } from "react";
 import type { ModuleRoute } from "@app/routes/types";
+import { signedInOnly } from "@app/routes/RequireSignIn";
 
 export const dashboardRoutes: ModuleRoute[] = [
   {
     path: "/cont",
     component: lazy(() =>
       import("../pages/DashboardPage").then((m) => ({
-        default: m.DashboardPage,
+        default: signedInOnly(m.DashboardPage),
       })),
     ),
   },
@@ -14,7 +15,7 @@ export const dashboardRoutes: ModuleRoute[] = [
     path: "/cont/anunturi",
     component: lazy(() =>
       import("../pages/MyListingsPage").then((m) => ({
-        default: m.MyListingsPage,
+        default: signedInOnly(m.MyListingsPage),
       })),
     ),
   },

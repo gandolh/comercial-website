@@ -17,7 +17,7 @@ export function QuotaCard({ count, limit, resetsAt }: QuotaCardProps) {
     <div className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-6">
       <div className="mb-6 flex items-start justify-between">
         <div>
-          <h3 className="mb-1 text-lg font-bold text-on-surface">{t("dashboard.quota.title", "Limita săptămânală")}</h3>
+          <h2 className="mb-1 text-lg font-bold text-on-surface">{t("dashboard.quota.title", "Limita săptămânală")}</h2>
           <p className="text-sm text-on-surface-variant">
             {t("dashboard.quota.subtitle", "Anunțuri postate în ultimele 7 zile")}
           </p>
@@ -28,7 +28,7 @@ export function QuotaCard({ count, limit, resetsAt }: QuotaCardProps) {
       </div>
 
       <div className="space-y-4">
-        <div className="h-3 overflow-hidden rounded-full bg-surface-container-high">
+        <div className="h-3 overflow-hidden rounded-full bg-surface-container-high" aria-hidden="true">
           <div
             className={`h-full transition-all duration-500 ${count >= limit ? "bg-error" : "bg-gold-ink"}`}
             style={{ width: `${percentage}%` }}
@@ -36,7 +36,9 @@ export function QuotaCard({ count, limit, resetsAt }: QuotaCardProps) {
         </div>
 
         <div className="flex items-center gap-2 text-sm text-on-surface-variant">
-          <span className="material-symbols-outlined text-sm">history</span>
+          <span className="material-symbols-outlined text-sm" aria-hidden="true">
+            history
+          </span>
           <span>
             {t("dashboard.quota.resets", "Se resetează în")}{" "}
             <span className="font-bold text-on-surface">{formatDistanceToNow(resetDate, { locale: ro })}</span>

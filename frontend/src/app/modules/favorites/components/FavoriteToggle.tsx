@@ -59,6 +59,7 @@ export function FavoriteToggle({ listingId, className = "", size = "md" }: Favor
           fontSize: iconSize,
           fontVariationSettings: isFavorited ? "'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24" : undefined,
         }}
+        aria-hidden="true"
       >
         favorite
       </span>

@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "@core/lib/router";
 import { useAuth } from "@core/lib/auth";
-import { useNavigate } from "@core/lib/router";
 import { ordersService, type Order } from "../services/orders.service";
 
 const STATUS_STYLES: Record<string, string> = {
@@ -16,16 +15,12 @@ const STATUS_STYLES: Record<string, string> = {
 export function MyOrdersPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const navigate = useNavigate();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!user) {
-      navigate("/autentificare");
-      return;
-    }
+    if (!user) return;
     let cancelled = false;
     ordersService
       .listOrders()
@@ -44,7 +39,7 @@ export function MyOrdersPage() {
     return () => {
       cancelled = true;
     };
-  }, [user, navigate, t]);
+  }, [user, t]);
 
   return (
     <main className="mx-auto w-full max-w-screen-md space-y-8 px-4 pt-10 pb-20 md:px-8">
@@ -53,16 +48,26 @@ export function MyOrdersPage() {
       </div>
 
       {loading && (
-        <div className="flex justify-center py-16">
-          <div className="h-10 w-10 rounded-full border-4 border-primary border-t-transparent motion-safe:animate-spin" />
+        <div className="flex justify-center py-16" role="status">
+          <div
+            className="h-10 w-10 rounded-full border-4 border-primary border-t-transparent motion-safe:animate-spin"
+            aria-hidden="true"
+          />
+          <span className="sr-only">{t("orders.list.loading")}</span>
         </div>
       )}
 
-      {error && <div className="rounded-xl bg-error-container px-4 py-3 text-on-error-container">{error}</div>}
+      {error && (
+        <div role="alert" className="rounded-xl bg-error-container px-4 py-3 text-on-error-container">
+          {error}
+        </div>
+      )}
 
       {!loading && !error && orders.length === 0 && (
         <div className="flex flex-col items-center space-y-4 py-16 text-center">
-          <span className="material-symbols-outlined text-[64px] text-on-surface-variant">receipt_long</span>
+          <span className="material-symbols-outlined text-[64px] text-on-surface-variant" aria-hidden="true">
+            receipt_long
+          </span>
           <p className="text-on-surface-variant">{t("orders.list.empty")}</p>
           <Link
             to="/"
@@ -79,12 +84,11 @@ export function MyOrdersPage() {
             <li key={order.id} className="space-y-3 rounded-2xl bg-surface-container p-5">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0 flex-1 space-y-1">
-                  <Link
-                    to={`/anunturi/${order.listing_id}`}
-                    className="block truncate font-mono text-sm font-semibold text-primary hover:underline"
-                  >
-                    {t("orders.list.listingLink")} {order.listing_id}
-                  </Link>
+                  <h2 className="truncate font-semibold text-on-surface">
+                    <Link to={`/anunturi/${order.listing_id}`} className="text-primary hover:underline">
+                      {order.listing_title ?? t("orders.list.listingLink")}
+                    </Link>
+                  </h2>
                   <p className="text-xs text-on-surface-variant">
                     {new Date(order.created_at).toLocaleDateString("ro-RO", {
                       year: "numeric",
@@ -108,8 +112,13 @@ export function MyOrdersPage() {
                   <Link
                     to={`/anunturi/${order.listing_id}`}
                     className="flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                    aria-label={t("orders.list.downloadActionNamed", {
+                      title: order.listing_title ?? t("orders.list.listingLink"),
+                    })}
                   >
-                    <span className="material-symbols-outlined text-[18px]">download</span>
+                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                      download
+                    </span>
                     {t("orders.list.downloadAction")}
                   </Link>
                 )}

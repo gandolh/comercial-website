@@ -1,6 +1,7 @@
 import { PAGE_TITLE } from "@core/components/brand";
 import { useState } from "react";
 import { useAuth } from "@core/lib/auth";
+import { Link } from "@core/lib/router";
 import { Button } from "@core/components/ui";
 import { PhoneVerifyModal } from "../../auth/components/PhoneVerifyModal";
 import { ProfileSection } from "../components/ProfileSection";
@@ -25,19 +26,19 @@ export function SettingsPage() {
                     person
                   </span>
                 </div>
-                <h2 className={`${PAGE_TITLE} text-xl text-on-surface`}>Informații Profil</h2>
+                <h2 className={`${PAGE_TITLE} text-xl text-on-surface`}>Informații profil</h2>
               </div>
 
               <div className="space-y-4">
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-on-surface-variant">Nume afișat</label>
+                  <p className="mb-1 block text-sm font-medium text-on-surface-variant">Nume afișat</p>
                   <div className="rounded-lg border border-outline-variant bg-surface-container px-4 py-3 text-on-surface">
-                    {user?.display_name || user?.email?.split("@")[0] || "—"}
+                    {user?.display_name || user?.email?.split("@")[0] || "nesetat"}
                   </div>
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-on-surface-variant">Adresa de email</label>
+                  <p className="mb-1 block text-sm font-medium text-on-surface-variant">Adresa de email</p>
                   <div className="flex items-center gap-2 rounded-lg border border-outline-variant bg-surface-container px-4 py-3 text-on-surface">
                     <span className="material-symbols-outlined text-base text-on-surface-variant" aria-hidden="true">
                       mail
@@ -66,7 +67,7 @@ export function SettingsPage() {
                     phone
                   </span>
                 </div>
-                <h2 className={`${PAGE_TITLE} text-xl text-on-surface`}>Verificare Telefon</h2>
+                <h2 className={`${PAGE_TITLE} text-xl text-on-surface`}>Verificare telefon</h2>
               </div>
 
               <div className="flex flex-col items-center gap-6 md:flex-row">
@@ -102,7 +103,7 @@ export function SettingsPage() {
                     shield
                   </span>
                   <div className="text-sm text-on-surface-variant">
-                    Contul tău are insigna de <strong>Vânzător Verificat</strong>. Aceasta crește încrederea
+                    Contul tău are insigna de <strong>Vânzător verificat</strong>. Aceasta crește încrederea
                     cumpărătorilor în anunțurile tale.
                   </div>
                 </div>
@@ -112,11 +113,14 @@ export function SettingsPage() {
 
           <div className="space-y-6">
             <section className="rounded-2xl border border-outline-variant bg-surface-container-low p-6 shadow-sm">
-              <h3 className="mb-4 font-bold text-on-surface">Suport</h3>
+              <h2 className="mb-4 font-bold text-on-surface">Suport</h2>
               <p className="mb-4 text-sm text-on-surface-variant">Ai nevoie de ajutor cu setările contului tău?</p>
-              <Button variant="ghost" className="w-full border-2 border-outline-variant">
-                Contactează Echipa
-              </Button>
+              <Link
+                to="/contact"
+                className="inline-flex h-12 w-full items-center justify-center rounded-control border-2 border-outline-variant px-5 font-bold tracking-wide text-primary transition-colors outline-none hover:bg-primary-fixed focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              >
+                Contactează echipa
+              </Link>
             </section>
           </div>
         </div>

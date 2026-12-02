@@ -27,10 +27,14 @@ export const detailsStepSchema = z.object({
   description: z.string().min(10, "Minimum 10 caractere").max(5000, "Maximum 5000 caractere"),
 });
 
-export const priceStepSchema = z.object({
-  priceRon: z.number().int("Prețul trebuie să fie un număr întreg").positive("Preț invalid").nullable().optional(),
-  isFree: z.boolean(),
-});
+const PRICE_OR_FREE = "Scrie un preț sau marchează anunțul ca gratuit.";
+
+export const priceStepSchema = z
+  .object({
+    priceRon: z.number().int("Prețul trebuie să fie un număr întreg").positive("Preț invalid").nullable().optional(),
+    isFree: z.boolean(),
+  })
+  .refine((price) => price.isFree || price.priceRon != null, { message: PRICE_OR_FREE, path: ["priceRon"] });
 
 export const reviewStepSchema = z.object({
   acceptsTerms: z.literal(true, {
@@ -38,10 +42,12 @@ export const reviewStepSchema = z.object({
   }),
 });
 
-export const locationPriceStepSchema = z.object({
-  priceRon: z.number().int("Prețul trebuie să fie un număr întreg").positive("Preț invalid").nullable().optional(),
-  isFree: z.boolean(),
-});
+export const locationPriceStepSchema = z
+  .object({
+    priceRon: z.number().int("Prețul trebuie să fie un număr întreg").positive("Preț invalid").nullable().optional(),
+    isFree: z.boolean(),
+  })
+  .refine((price) => price.isFree || price.priceRon != null, { message: PRICE_OR_FREE, path: ["priceRon"] });
 
 export type DetailsStepInput = z.infer<typeof detailsStepSchema>;
 export type PriceStepInput = z.infer<typeof priceStepSchema>;

@@ -12,6 +12,7 @@ export interface Order {
   provider_ref: string | null;
   created_at: string;
   paid_at: string | null;
+  listing_title: string | null;
 }
 
 export interface CreateOrderResponse {

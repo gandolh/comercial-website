@@ -7,7 +7,7 @@ import { RenewButton } from "@app/modules/listings/components/RenewButton";
 import { differenceInDays, format, formatDistanceToNow } from "date-fns";
 import { ro } from "date-fns/locale";
 import { ErrorCard } from "@core/components/ui/ErrorCard";
-import { Tabs, ConfirmDialog, Badge } from "@core/components/ui";
+import { Tabs, ConfirmDialog, Badge, toast } from "@core/components/ui";
 import { Link } from "@core/lib/router";
 import type { ListingCard as ListingCardType } from "@app/types/listing";
 
@@ -64,9 +64,8 @@ export function MyListingsPage() {
     try {
       await action();
       void refetch();
-    } catch (error) {
-      // eslint-disable-next-line no-console -- a developer diagnostic; the user is told through the UI
-      console.error("Action failed:", error);
+    } catch {
+      toast.error(t("dashboard.listings.actionError", "Nu am putut actualiza anunțul. Încearcă din nou."));
     }
   };
 
@@ -103,7 +102,9 @@ export function MyListingsPage() {
           to="/adauga-anunt"
           className="flex items-center justify-center gap-2 rounded-xl bg-action-fill px-6 py-3 font-bold text-on-action-fill transition-all hover:bg-action-fill-hover"
         >
-          <span className="material-symbols-outlined">add_circle</span>
+          <span className="material-symbols-outlined" aria-hidden="true">
+            add_circle
+          </span>
           {t("nav.addListing")}
         </Link>
       </div>
@@ -148,14 +149,16 @@ export function MyListingsPage() {
       ) : data?.listings?.length === 0 ? (
         <div className="space-y-4 rounded-2xl border border-outline-variant bg-surface-container-lowest p-12 text-center">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-surface-container-low text-on-surface-variant">
-            <span className="material-symbols-outlined text-4xl">inventory</span>
+            <span className="material-symbols-outlined text-4xl" aria-hidden="true">
+              inventory
+            </span>
           </div>
           <div className="space-y-2">
-            <h3 className="text-xl font-bold text-on-surface">
+            <h2 className="text-xl font-bold text-on-surface">
               {t("dashboard.listings.empty.title", "Niciun anunț în această categorie")}
-            </h3>
+            </h2>
             <p className="mx-auto max-w-sm text-on-surface-variant">
-              {t("dashboard.listings.empty.subtitle", "Inspiră-te și postează primul tău anunț chiar acum!")}
+              {t("dashboard.listings.empty.subtitle", "Postează un anunț ca să apară aici.")}
             </p>
           </div>
           <Link
@@ -190,7 +193,9 @@ export function MyListingsPage() {
                     <img src={listing.coverUrl} alt={listing.title} className="h-full w-full object-cover" />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center text-on-surface-variant">
-                      <span className="material-symbols-outlined text-4xl">image</span>
+                      <span className="material-symbols-outlined text-4xl" aria-hidden="true">
+                        image
+                      </span>
                     </div>
                   )}
                 </div>
@@ -200,9 +205,9 @@ export function MyListingsPage() {
                     <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-on-surface-variant">
                       <span className="rounded-sm bg-surface-container-high px-2 py-0.5">{listing.category}</span>
                     </div>
-                    <h3 className="truncate text-lg font-bold text-on-surface">{listing.title}</h3>
+                    <h2 className="truncate text-lg font-bold text-on-surface">{listing.title}</h2>
                     <div className="text-xl font-extrabold text-gold-ink tabular-nums">
-                      {listing.priceRon ? `${listing.priceRon} RON` : "Preț negociabil"}
+                      {listing.priceRon ? `${listing.priceRon} RON` : t("listing.free")}
                     </div>
                   </div>
 
@@ -222,8 +227,11 @@ export function MyListingsPage() {
                     to={`/anunturi/${listing.id}/editeaza`}
                     className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-surface-container-low px-4 py-2 font-bold text-on-surface transition-colors hover:bg-surface-container-high md:flex-none"
                   >
-                    <span className="material-symbols-outlined text-sm">edit</span>
+                    <span className="material-symbols-outlined text-sm" aria-hidden="true">
+                      edit
+                    </span>
                     {t("listing.actions.edit")}
+                    <span className="sr-only"> {listing.title}</span>
                   </Link>
 
                   {activeTab === "active" && (
@@ -231,8 +239,11 @@ export function MyListingsPage() {
                       onClick={() => void handleAction(() => deactivate.mutateAsync(listing.id))}
                       className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-surface-container-low px-4 py-2 font-bold text-on-surface transition-colors hover:bg-surface-container-high md:flex-none"
                     >
-                      <span className="material-symbols-outlined text-sm">pause</span>
+                      <span className="material-symbols-outlined text-sm" aria-hidden="true">
+                        pause
+                      </span>
                       {t("listing.actions.deactivate")}
+                      <span className="sr-only"> {listing.title}</span>
                     </button>
                   )}
 
@@ -241,8 +252,11 @@ export function MyListingsPage() {
                       onClick={() => void handleAction(() => activate.mutateAsync(listing.id))}
                       className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-outline px-4 py-2 font-bold text-on-surface transition-colors hover:bg-surface-container-low md:flex-none"
                     >
-                      <span className="material-symbols-outlined text-sm">play_arrow</span>
+                      <span className="material-symbols-outlined text-sm" aria-hidden="true">
+                        play_arrow
+                      </span>
                       {t("listing.actions.activate")}
+                      <span className="sr-only"> {listing.title}</span>
                     </button>
                   )}
 
@@ -259,8 +273,11 @@ export function MyListingsPage() {
                     onClick={() => setDeleteTarget(listing.id)}
                     className="flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 font-bold text-error transition-colors hover:bg-error/10 md:flex-none"
                   >
-                    <span className="material-symbols-outlined text-sm">delete</span>
+                    <span className="material-symbols-outlined text-sm" aria-hidden="true">
+                      delete
+                    </span>
                     {t("listing.actions.delete")}
+                    <span className="sr-only"> {listing.title}</span>
                   </button>
                 </div>
               </div>

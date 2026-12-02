@@ -1,5 +1,5 @@
 import { PAGE_TITLE } from "@core/components/brand";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { uploadAsset, deleteAsset } from "../services/assets";
 import type { ListingAsset } from "../services/assets";
 
@@ -22,6 +22,8 @@ export function AssetUploadStep({
 }: AssetUploadStepProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const formatFileSize = (bytes: number): string => {
     if (bytes === 0) return "0 Bytes";
@@ -36,6 +38,7 @@ export function AssetUploadStep({
 
     setIsUploading(true);
     setUploadError(null);
+    setAnnouncement("");
 
     try {
       for (const file of files) {
@@ -43,22 +46,23 @@ export function AssetUploadStep({
       }
 
       onAssetsChange();
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Eroare la încărcarea fișierelor";
-      setUploadError(message);
+      setAnnouncement(`Am încărcat: ${files.map((file) => file.name).join(", ")}.`);
+    } catch {
+      setUploadError("Nu am putut încărca fișierele. Încearcă din nou.");
     } finally {
       setIsUploading(false);
     }
   };
 
-  const handleDeleteAsset = async (assetId: string) => {
+  const handleDeleteAsset = async (assetId: string, filename: string) => {
     try {
       setIsUploading(true);
       await deleteAsset(listingId, assetId);
       onAssetsChange();
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Eroare la ștergerea fișierului";
-      setUploadError(message);
+      setAnnouncement(`Am șters: ${filename}.`);
+      fileInputRef.current?.focus();
+    } catch {
+      setUploadError("Nu am putut șterge fișierul. Încearcă din nou.");
     } finally {
       setIsUploading(false);
     }
@@ -66,7 +70,7 @@ export function AssetUploadStep({
 
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
-    void handleUploadFiles(files);
+    if (!isUploading) void handleUploadFiles(files);
     e.target.value = "";
   };
 
@@ -89,22 +93,27 @@ export function AssetUploadStep({
       <div className="space-y-2 text-center">
         <h2 className={`${PAGE_TITLE} text-2xl`}>Adaugă fișierele de descărcare</h2>
         <p className="text-on-surface-variant">
-          Aceasta este cea mai importantă parte - anunțurile cu fișiere clare primesc mai multe descărcări.
+          Aceasta este cea mai importantă parte, iar anunțurile cu fișiere clare primesc mai multe descărcări.
         </p>
       </div>
 
       {uploadError && (
-        <div className="rounded-2xl border border-error/20 bg-error/10 p-4 text-sm text-error">{uploadError}</div>
+        <div role="alert" className="rounded-2xl border border-error/20 bg-error/10 p-4 text-sm text-error">
+          {uploadError}
+        </div>
       )}
 
       <div className="space-y-6">
         <div
           onDragOver={handleDragOver}
           onDrop={handleDrop}
-          className="group cursor-pointer space-y-4 rounded-2xl border-2 border-dashed border-outline-variant bg-surface-container-low p-12 text-center transition-colors hover:border-primary hover:bg-primary/5"
+          className="group cursor-pointer space-y-4 rounded-2xl border-2 border-dashed border-outline-variant bg-surface-container-low p-12 text-center transition-colors hover:border-primary hover:bg-primary/5 has-[:focus-visible]:border-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary"
         >
           <label htmlFor="file-input" className="block cursor-pointer">
-            <span className="material-symbols-outlined mb-4 block text-5xl text-on-surface-variant transition-colors group-hover:text-primary">
+            <span
+              className="material-symbols-outlined mb-4 block text-5xl text-on-surface-variant transition-colors group-hover:text-primary"
+              aria-hidden="true"
+            >
               cloud_upload
             </span>
             <p className="mb-1 font-semibold text-on-surface">Trage fișierele aici</p>
@@ -114,8 +123,8 @@ export function AssetUploadStep({
               type="file"
               multiple
               onChange={handleFileInputChange}
-              disabled={isUploading}
-              className="hidden"
+              ref={fileInputRef}
+              className="sr-only"
               accept="*/*"
             />
           </label>
@@ -133,7 +142,9 @@ export function AssetUploadStep({
                   className="group flex items-center justify-between rounded-2xl border border-outline-variant bg-surface-container-low p-4 transition-colors hover:bg-surface-container-high"
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-4">
-                    <span className="material-symbols-outlined shrink-0 text-primary">file_present</span>
+                    <span className="material-symbols-outlined shrink-0 text-primary" aria-hidden="true">
+                      file_present
+                    </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">{asset.originalFilename}</p>
                       <p className="text-xs text-on-surface-variant">{formatFileSize(asset.fileSizeBytes)}</p>
@@ -141,11 +152,14 @@ export function AssetUploadStep({
                   </div>
                   <button
                     type="button"
-                    onClick={() => void handleDeleteAsset(asset.id)}
+                    onClick={() => void handleDeleteAsset(asset.id, asset.originalFilename)}
                     disabled={isUploading}
+                    aria-label={`Șterge ${asset.originalFilename}`}
                     className="shrink-0 rounded-full p-2 text-error transition-colors hover:bg-error/10 disabled:opacity-50"
                   >
-                    <span className="material-symbols-outlined text-sm">delete</span>
+                    <span className="material-symbols-outlined text-sm" aria-hidden="true">
+                      delete
+                    </span>
                   </button>
                 </div>
               ))}
@@ -155,16 +169,25 @@ export function AssetUploadStep({
 
         {!hasAssets && !isUploading && (
           <div className="space-y-4 rounded-2xl border-2 border-dashed border-outline-variant bg-surface-container-low p-12 text-center">
-            <span className="material-symbols-outlined text-5xl text-on-surface-variant">download_for_offline</span>
+            <span className="material-symbols-outlined text-5xl text-on-surface-variant" aria-hidden="true">
+              download_for_offline
+            </span>
             <p className="mx-auto max-w-xs text-sm text-on-surface-variant">
               Încarcă cel puțin un fișier pentru a putea publica anunțul.
             </p>
           </div>
         )}
 
+        <p role="status" className="sr-only">
+          {announcement}
+        </p>
+
         {isUploading && (
           <div className="space-y-4 rounded-2xl border-2 border-dashed border-primary bg-surface-container-low p-12 text-center">
-            <span className="material-symbols-outlined text-5xl text-primary motion-safe:animate-spin">
+            <span
+              className="material-symbols-outlined text-5xl text-primary motion-safe:animate-spin"
+              aria-hidden="true"
+            >
               progress_activity
             </span>
             <p className="text-sm text-on-surface-variant">Se încarcă fișierele...</p>

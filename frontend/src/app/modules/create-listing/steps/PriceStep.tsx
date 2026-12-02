@@ -37,7 +37,7 @@ export function PriceStep({ initialData, onNext, onBack, hideFooter = false, sub
     <form onSubmit={(e) => void handleSubmit(onNext)(e)} className="space-y-8 duration-500">
       <div className="space-y-2 text-center">
         <h2 className={`${PAGE_TITLE} text-2xl`}>Stabilește prețul</h2>
-        <p className="text-on-surface-variant">Cât costă produsul tău?</p>
+        <p className="text-on-surface-variant">Cât costă produsul tău digital?</p>
       </div>
 
       <div className="space-y-6">
@@ -50,6 +50,9 @@ export function PriceStep({ initialData, onNext, onBack, hideFooter = false, sub
               <input
                 id="priceRon"
                 type="number"
+                inputMode="numeric"
+                aria-invalid={errors.priceRon ? true : undefined}
+                aria-describedby={errors.priceRon ? "priceRon-error" : undefined}
                 disabled={isFree}
                 placeholder="Ex: 150"
                 defaultValue={initialData?.priceRon ?? ""}
@@ -60,7 +63,11 @@ export function PriceStep({ initialData, onNext, onBack, hideFooter = false, sub
               />
               <span className="absolute top-1/2 right-5 -translate-y-1/2 font-bold text-on-surface-variant">RON</span>
             </div>
-            {errors.priceRon && <p className="px-1 text-xs text-error">{errors.priceRon.message}</p>}
+            {errors.priceRon && (
+              <p id="priceRon-error" role="alert" className="px-1 text-xs text-error">
+                {errors.priceRon.message}
+              </p>
+            )}
           </div>
 
           <div className="px-1">

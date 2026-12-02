@@ -66,10 +66,7 @@ export const messagingService = {
   },
 
   startConversation: async (listingId: string, body: string) => {
-    const { data } = await axiosInstance.post<{
-      conversation: ConversationSummary;
-      message: MessageResponse;
-    }>(`/listings/${listingId}/conversations`, { body });
+    const { data } = await axiosInstance.post<ConversationSummary>(`/listings/${listingId}/conversations`, { body });
     return data;
   },
 

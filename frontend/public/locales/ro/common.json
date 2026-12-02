@@ -53,13 +53,14 @@
       "downloads_few": "{{count}} descărcări",
       "downloads_other": "{{count}} descărcări"
     },
-    "noPreview": "Fără previzualizare"
+    "noPreview": "Fără previzualizare",
+    "free": "Gratuit"
   },
   "edit": {
     "title": "Editează anunțul",
     "save": "Salvează modificările",
     "cancel": "Anulează",
-    "success": "Anunț actualizat cu succes",
+    "success": "Anunț actualizat",
     "sections": {
       "details": "Detalii",
       "photos": "Fotografii",
@@ -121,7 +122,17 @@
     "contact_seller_title": "Trimite un mesaj lui {{name}}",
     "contact_placeholder": "Bună, sunt interesat de acest anunț. Mai este valabil?",
     "empty_inbox_title": "Niciun mesaj selectat",
-    "empty_inbox_description": "Alege o conversație din listă pentru a începe să comunici."
+    "empty_inbox_description": "Alege o conversație din listă pentru a începe să comunici.",
+    "back_to_messages": "Înapoi la mesaje",
+    "unread_one": "{{count}} mesaj necitit",
+    "unread_few": "{{count}} mesaje necitite",
+    "unread_other": "{{count}} de mesaje necitite",
+    "loading": "Se încarcă conversațiile…",
+    "message_list": "Mesajele cu {{name}}",
+    "you": "Tu",
+    "composer_label": "Mesajul tău",
+    "send": "Trimite mesajul",
+    "send_error": "Nu am putut trimite mesajul. Încearcă din nou."
   },
   "phoneVerify": {
     "title": "Verifică numărul de telefon",
@@ -135,8 +146,8 @@
     "verifyCode": "Verifică codul",
     "resendCode": "Retrimite codul în {{seconds}} secunde",
     "resendReady": "Retrimite codul",
-    "success": "Telefon verificat cu succes!",
-    "errorRateLimit": "Prea multe încercări. Te rugăm să aștepți 10 minute.",
+    "success": "Telefon verificat.",
+    "errorRateLimit": "Prea multe încercări. Așteaptă 10 minute.",
     "errorInvalidCode": "Codul introdus este invalid.",
     "devHint": "Mod Dezvoltare: Folosește codul 123456"
   },
@@ -196,7 +207,7 @@
   },
   "dashboard": {
     "greeting": "Bună",
-    "subtitle": "Iată ce se întâmplă cu contul tău astăzi.",
+    "subtitle": "Rezumatul contului tău.",
     "error": "Nu am putut încărca datele panoului de control.",
     "stats": {
       "activeListings": "Anunțuri active",
@@ -233,7 +244,9 @@
     },
     "quickActions": {
       "title": "Acțiuni rapide",
-      "settings": "Setări cont"
+      "settings": "Setări cont",
+      "orders": "Comenzile mele",
+      "signOut": "Deconectare"
     },
     "listings": {
       "title": "Anunțurile mele",
@@ -253,8 +266,9 @@
       },
       "empty": {
         "title": "Niciun anunț în această categorie",
-        "subtitle": "Inspiră-te și postează primul tău anunț chiar acum!"
-      }
+        "subtitle": "Postează un anunț ca să apară aici."
+      },
+      "actionError": "Nu am putut actualiza anunțul. Încearcă din nou."
     }
   },
   "comingSoon": {
@@ -287,7 +301,7 @@
     "preview": {
       "heading": "Verifică și publică",
       "subheading": "Aruncă o ultimă privire înainte ca anunțul tău să devină public.",
-      "previewBanner": "Previzualizare — exact cum vor vedea cumpărătorii anunțul tău",
+      "previewBanner": "Previzualizare, exact cum vor vedea cumpărătorii anunțul tău",
       "cardLabel": "Previzualizare anunț",
       "summaryCategory": "Categorie",
       "summaryPrice": "Preț",
@@ -478,15 +492,17 @@
       "empty": "Nu ai nicio comandă încă.",
       "browse": "Explorează active digitale",
       "listingLink": "Anunț",
-      "downloadAction": "Descarcă"
+      "downloadAction": "Descarcă",
+      "loading": "Se încarcă comenzile…",
+      "downloadActionNamed": "Descarcă „{{title}}”"
     },
     "confirmation": {
       "loading": "Se verifică plata...",
       "noOrderId": "ID comandă lipsă din URL.",
       "loadError": "Nu am putut încărca comanda. Încearcă din nou.",
       "errorTitle": "Eroare",
-      "successTitle": "Plată confirmată!",
-      "successBody": "Mulțumim! Poți descărca activul digital acum.",
+      "successTitle": "Plată confirmată",
+      "successBody": "Poți descărca activul digital.",
       "pendingTitle": "Plată în așteptare",
       "pendingBody": "Plata nu a fost încă confirmată. Verifică mai târziu.",
       "orderId": "ID comandă",
@@ -495,7 +511,8 @@
       "paidAt": "Plătit la",
       "goDownload": "Descarcă activul",
       "viewOrders": "Toate comenzile mele",
-      "backHome": "Înapoi acasă"
+      "backHome": "Înapoi acasă",
+      "goDownloadNamed": "Descarcă „{{title}}”"
     }
   },
   "bundles": {

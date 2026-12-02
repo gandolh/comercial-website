@@ -36,6 +36,7 @@ export function ImageThumbnail({
           <button
             type="button"
             onClick={() => onSetAsCover(image.id)}
+            aria-label={`Setează copertă: poza ${index + 1}`}
             className="rounded-full bg-surface-bright/90 px-2 py-1 text-xs font-semibold text-on-surface"
           >
             Setează copertă
@@ -47,9 +48,11 @@ export function ImageThumbnail({
         type="button"
         onClick={() => onDelete(image.id)}
         className="absolute top-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-error text-on-error"
-        aria-label="Șterge poza"
+        aria-label={`Șterge poza ${index + 1}`}
       >
-        <span className="material-symbols-outlined text-[18px]">delete</span>
+        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+          delete
+        </span>
       </button>
     </article>
   );

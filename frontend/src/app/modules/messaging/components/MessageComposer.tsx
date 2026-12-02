@@ -21,13 +21,14 @@ export const MessageComposer: React.FC<Props> = ({ onSend, disabled, placeholder
     try {
       await onSend(body);
       setBody("");
+      textareaRef.current?.focus();
     } finally {
       setIsSending(false);
     }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       void handleSubmit();
     }
@@ -51,16 +52,21 @@ export const MessageComposer: React.FC<Props> = ({ onSend, disabled, placeholder
         onChange={(e) => setBody(e.target.value)}
         onKeyDown={handleKeyDown}
         placeholder={placeholder || t("common:messaging.type_message")}
-        disabled={disabled || isSending}
+        aria-label={t("common:messaging.composer_label")}
+        disabled={disabled}
+        readOnly={isSending}
         className="max-h-32 flex-1 resize-none rounded-xl bg-surface-container-low p-3 text-sm text-on-surface placeholder:text-on-surface-variant focus:ring-2 focus:ring-primary focus:outline-none disabled:opacity-50"
         rows={1}
       />
       <button
         type="submit"
         disabled={!body.trim() || disabled || isSending}
+        aria-label={t("common:messaging.send")}
         className="shrink-0 rounded-full bg-action-fill p-2 text-on-action-fill transition-opacity hover:opacity-90 disabled:opacity-30"
       >
-        <span className="material-symbols-outlined text-xl">send</span>
+        <span className="material-symbols-outlined text-xl" aria-hidden="true">
+          send
+        </span>
       </button>
     </form>
   );

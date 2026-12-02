@@ -1,26 +1,20 @@
 import { PAGE_TITLE } from "@core/components/brand";
-import { Link, Navigate, useSearchParams } from "@core/lib/router";
+import { Link, useSearchParams } from "@core/lib/router";
 import { ErrorCard } from "@core/components/ui/ErrorCard";
 import { Pagination } from "@app/modules/categories/components/Pagination";
 import { ListingGrid } from "@app/modules/categories/components/ListingGrid";
-import { useAuth } from "@core/lib/auth";
 import { useFavoritesPage } from "../hooks/useFavoritesPage";
 
 export function FavoritesPage() {
-  const isAuthenticated = useAuth((state) => state.isAuthenticated);
   const [searchParams, setSearchParams] = useSearchParams();
   const page = Number(searchParams.get("pagina") ?? "1");
   const { data, isFetching, isError, refetch } = useFavoritesPage(page);
-
-  if (!isAuthenticated) {
-    return <Navigate to="/autentificare?next=%2Ffavorite" replace />;
-  }
 
   if (!isFetching && data && data.listings.length === 0) {
     return (
       <main className="mx-auto w-full max-w-310 px-4 pt-10 pb-20 md:px-6">
         <div className="mx-auto max-w-2xl space-y-5 py-20 text-center">
-          <span className="material-symbols-outlined text-gold-ink" style={{ fontSize: "56px" }}>
+          <span className="material-symbols-outlined text-gold-ink" style={{ fontSize: "56px" }} aria-hidden="true">
             favorite
           </span>
           <h1 className={`${PAGE_TITLE} text-4xl text-on-surface max-md:text-[28px] max-md:leading-9`}>

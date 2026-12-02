@@ -85,7 +85,7 @@ export function ProfileSection() {
 
   return (
     <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm">
-      <h3 className="mb-6 text-xl font-semibold">{t("settings.profile.title")}</h3>
+      <h2 className="mb-6 text-xl font-semibold">{t("settings.profile.title")}</h2>
 
       <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
         <Input
@@ -98,7 +98,7 @@ export function ProfileSection() {
         />
 
         <div className="space-y-1">
-          <label className="text-sm font-medium text-on-surface">Email</label>
+          <p className="text-sm font-medium text-on-surface">Email</p>
           <div className="flex items-center justify-between rounded-md bg-surface-container-high p-3 text-on-surface-variant">
             <span>{user?.email}</span>
             <span className="text-xs italic">Email-ul nu poate fi schimbat momentan</span>
@@ -106,7 +106,7 @@ export function ProfileSection() {
         </div>
 
         <div className="space-y-1">
-          <label className="text-sm font-medium text-on-surface">Telefon</label>
+          <p className="text-sm font-medium text-on-surface">Telefon</p>
           <div className="flex gap-2">
             <div className="flex-1 rounded-md bg-surface-container-high p-3 text-on-surface-variant">
               {user?.phone || "Niciun număr adăugat"}
@@ -118,7 +118,7 @@ export function ProfileSection() {
             )}
             {user?.phone_verified && (
               <div className="flex items-center gap-1 rounded-md bg-tertiary/10 px-4 py-2 font-medium text-tertiary">
-                ✓ Verificat
+                Verificat
               </div>
             )}
           </div>
@@ -173,8 +173,14 @@ export function ProfileSection() {
           />
         </div>
 
-        {saveSuccess && <p className="text-sm text-tertiary">{t("settings.profile.savedMessage")}</p>}
-        {saveError && <p className="text-sm text-error">{t("settings.profile.errorMessage")}</p>}
+        <p role="status" className="text-sm text-tertiary empty:hidden">
+          {saveSuccess ? t("settings.profile.savedMessage") : ""}
+        </p>
+        {saveError && (
+          <p role="alert" className="text-sm text-error">
+            {t("settings.profile.errorMessage")}
+          </p>
+        )}
 
         <div className="pt-2">
           <Button type="submit" loading={updateProfileMutation.isPending}>

@@ -9,6 +9,7 @@ import type { Review } from "../types/index";
 import { Button } from "@core/components/ui/Button/Button";
 import { Textarea } from "@core/components/ui/Textarea/Textarea";
 import { Radio, RadioGroup } from "@core/components/ui";
+import { useAuth } from "@core/lib/auth";
 
 interface StarRatingProps {
   value: number;
@@ -49,7 +50,7 @@ function StarRating({ value, interactive = false, onChange, size = "md" }: StarR
 
   return (
     <RadioGroup
-      aria-label="Rating"
+      aria-label="Notă"
       value={value === 0 ? null : String(value)}
       onValueChange={(next) => onChange?.(Number(next))}
       className="flex items-center gap-0.5"
@@ -161,7 +162,11 @@ function ReviewForm({ listingId, existingReview, onSuccess }: ReviewFormProps) {
       <div className="space-y-2">
         <p className="text-sm font-medium text-on-surface-variant">{t("reviews.form.ratingLabel")}</p>
         <StarRating value={rating} interactive onChange={setRating} />
-        {error && <p className="text-xs text-error">{error}</p>}
+        {error && (
+          <p role="alert" className="text-xs text-error">
+            {error}
+          </p>
+        )}
       </div>
 
       <Textarea
@@ -194,7 +199,8 @@ export function ReviewsSection({ listingId, canReview }: ReviewsSectionProps) {
   const deleteMutation = useDeleteReview(listingId);
   const [showForm, setShowForm] = useState(false);
 
-  const myReview = data?.reviews.find((r) => r.buyer_user_id !== undefined && canReview) ?? null;
+  const userId = useAuth((state) => state.user?.id);
+  const myReview = (canReview && data?.reviews.find((r) => r.buyer_user_id === userId)) || null;
 
   const handleDelete = async () => {
     try {

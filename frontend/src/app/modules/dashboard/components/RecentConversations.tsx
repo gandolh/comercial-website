@@ -17,7 +17,9 @@ export function RecentConversations() {
   if (recent.length === 0)
     return (
       <div className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-8 text-center">
-        <span className="material-symbols-outlined mb-2 text-4xl text-on-surface-variant">forum</span>
+        <span className="material-symbols-outlined mb-2 text-4xl text-on-surface-variant" aria-hidden="true">
+          forum
+        </span>
         <p className="text-on-surface-variant">{t("dashboard.messages.noRecent", "Nu ai conversații recente")}</p>
       </div>
     );
@@ -33,22 +35,25 @@ export function RecentConversations() {
         </Link>
       </div>
 
-      <div className="grid gap-3">
+      <div className="grid grid-cols-1 gap-3">
         {recent.map((conv: ConversationSummary) => (
           <Link
             key={conv.id}
             to={`/mesaje/${conv.id}`}
             className="group flex items-center gap-4 rounded-xl border border-outline-variant bg-surface-container-lowest p-4 transition-colors hover:bg-surface-container-low"
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-secondary-container font-bold text-on-secondary-container">
+            <div
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-secondary-container font-bold text-on-secondary-container"
+              aria-hidden="true"
+            >
               {(conv.counterparty?.display_name || "U").charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="mb-0.5 flex items-start justify-between">
+              <div className="mb-0.5 flex items-start justify-between gap-2">
                 <p className="truncate font-bold text-on-surface">
                   {conv.counterparty?.display_name || t("common:messaging.unknown_user")}
                 </p>
-                <span className="text-xs text-on-surface-variant">
+                <span className="shrink-0 text-xs text-on-surface-variant">
                   {formatDistanceToNow(new Date(conv.last_message_at), {
                     locale: ro,
                     addSuffix: true,
@@ -57,7 +62,10 @@ export function RecentConversations() {
               </div>
               <p className="truncate text-sm text-on-surface-variant">{conv.listing?.title}</p>
             </div>
-            <span className="material-symbols-outlined text-on-surface-variant opacity-0 transition-opacity group-hover:opacity-100">
+            <span
+              className="material-symbols-outlined text-on-surface-variant opacity-0 transition-opacity group-hover:opacity-100"
+              aria-hidden="true"
+            >
               chevron_right
             </span>
           </Link>

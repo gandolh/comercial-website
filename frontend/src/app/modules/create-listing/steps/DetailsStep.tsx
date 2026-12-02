@@ -45,6 +45,8 @@ export function DetailsStep({ initialData, onNext, onBack, hideFooter = false, s
               {...register("title")}
               id="title"
               type="text"
+              aria-invalid={errors.title ? true : undefined}
+              aria-describedby={errors.title ? "title-error" : undefined}
               placeholder="Ex: iPhone 13 Pro 128GB Stare Perfectă"
               className={`w-full rounded-control bg-surface-container-low px-3.5 py-3 text-body ring-1 ring-outline outline-none ring-inset ${
                 errors.title ? "ring-2 ring-error" : "focus:ring-2 focus:ring-primary"
@@ -58,7 +60,11 @@ export function DetailsStep({ initialData, onNext, onBack, hideFooter = false, s
               {title.length}/200
             </span>
           </div>
-          {errors.title && <p className="px-1 text-xs text-error">{errors.title.message}</p>}
+          {errors.title && (
+            <p id="title-error" role="alert" className="px-1 text-xs text-error">
+              {errors.title.message}
+            </p>
+          )}
         </div>
 
         <div className="space-y-2">
@@ -70,6 +76,8 @@ export function DetailsStep({ initialData, onNext, onBack, hideFooter = false, s
               {...register("description")}
               id="description"
               rows={6}
+              aria-invalid={errors.description ? true : undefined}
+              aria-describedby={errors.description ? "description-error" : undefined}
               placeholder="Descrie produsul tău în detaliu. Menționează starea, defectele (dacă există) și de ce îl vinzi."
               className={`w-full resize-none rounded-control bg-surface-container-low px-3.5 py-3 text-body ring-1 ring-outline outline-none ring-inset ${
                 errors.description ? "ring-2 ring-error" : "focus:ring-2 focus:ring-primary"
@@ -83,7 +91,11 @@ export function DetailsStep({ initialData, onNext, onBack, hideFooter = false, s
               {description.length}/5000
             </span>
           </div>
-          {errors.description && <p className="px-1 text-xs text-error">{errors.description.message}</p>}
+          {errors.description && (
+            <p id="description-error" role="alert" className="px-1 text-xs text-error">
+              {errors.description.message}
+            </p>
+          )}
         </div>
       </div>
 

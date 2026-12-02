@@ -1,7 +1,5 @@
 import { PAGE_TITLE } from "@core/components/brand";
-import { ImageUploader } from "../../listings/components/ImageUploader";
 import { ImageGalleryEditor } from "../../listings/components/ImageGalleryEditor";
-import { useListingImagesMutations } from "../../listings/hooks/useListingImages";
 import type { ListingImage } from "@app/types/listing";
 
 interface PhotosStepProps {
@@ -14,13 +12,7 @@ interface PhotosStepProps {
 }
 
 export function PhotosStep({ listingId, images, onImagesChange, onNext, onBack, hideFooter = false }: PhotosStepProps) {
-  const { uploadFiles, isUploading } = useListingImagesMutations(listingId);
   const hasImages = images.length > 0;
-
-  const handleUpload = async (files: File[]) => {
-    await uploadFiles(files);
-    onImagesChange();
-  };
 
   return (
     <div className="space-y-8 duration-500">
@@ -30,10 +22,8 @@ export function PhotosStep({ listingId, images, onImagesChange, onNext, onBack, 
       </div>
 
       <div className="space-y-6">
-        <ImageUploader existingCount={images.length} onUploadFiles={handleUpload} />
-
-        {hasImages && (
-          <div className="space-y-4">
+        <div className="space-y-4">
+          {hasImages && (
             <div className="flex items-center justify-between px-1">
               <h3 className="text-sm font-bold">Fotografiile tale ({images.length}/10)</h3>
               {images.length < 3 && (
@@ -42,13 +32,15 @@ export function PhotosStep({ listingId, images, onImagesChange, onNext, onBack, 
                 </span>
               )}
             </div>
-            <ImageGalleryEditor listingId={listingId} images={images} onImagesChange={onImagesChange} />
-          </div>
-        )}
+          )}
+          <ImageGalleryEditor listingId={listingId} images={images} onImagesChange={onImagesChange} />
+        </div>
 
-        {!hasImages && !isUploading && (
+        {!hasImages && (
           <div className="space-y-4 rounded-2xl border-2 border-dashed border-outline-variant bg-surface-container-low p-12 text-center">
-            <span className="material-symbols-outlined text-5xl text-on-surface-variant">add_a_photo</span>
+            <span className="material-symbols-outlined text-5xl text-on-surface-variant" aria-hidden="true">
+              add_a_photo
+            </span>
             <p className="mx-auto max-w-xs text-sm text-on-surface-variant">
               Adaugă imagini opționale pentru a face anunțul mai atractiv.
             </p>
@@ -67,11 +59,10 @@ export function PhotosStep({ listingId, images, onImagesChange, onNext, onBack, 
           </button>
           <button
             type="button"
-            disabled={isUploading}
             onClick={onNext}
             className="flex-[2] rounded-control bg-action-fill px-8 py-4 font-bold text-on-action-fill transition-all hover:bg-action-fill-hover disabled:opacity-50"
           >
-            {isUploading ? "Se încarcă..." : "Continuă"}
+            Continuă
           </button>
         </div>
       )}

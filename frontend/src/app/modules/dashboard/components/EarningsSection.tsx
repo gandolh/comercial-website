@@ -25,7 +25,7 @@ export function EarningsSection() {
     <section className="space-y-5 rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 tabular-nums">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h3 className="mb-1 text-lg font-bold text-on-surface">Câștiguri</h3>
+          <h2 className="mb-1 text-lg font-bold text-on-surface">Câștiguri</h2>
           <p className="text-sm text-on-surface-variant">
             Din vânzări, după comisionul Mercatus de {feePercent}%. Retragerile sunt simulate: nu se transferă bani.
           </p>
@@ -67,12 +67,14 @@ export function EarningsSection() {
       <Button onClick={() => payout.mutate()} loading={payout.isPending} disabled={e.balance_ron <= 0}>
         Retrage (simulat)
       </Button>
-      {lastPayout && (
-        <p className="text-xs text-on-surface-variant">
-          Ultima retragere simulată: {ron(lastPayout.amount_ron)},{" "}
-          {new Date(lastPayout.created_at.replace(" ", "T") + "Z").toLocaleDateString("ro-RO")}.
-        </p>
-      )}
+      <p className="text-xs text-on-surface-variant" role="status">
+        {lastPayout && (
+          <>
+            Ultima retragere simulată: {ron(lastPayout.amount_ron)},{" "}
+            {new Date(lastPayout.created_at.replace(" ", "T") + "Z").toLocaleDateString("ro-RO")}.
+          </>
+        )}
+      </p>
     </section>
   );
 }
