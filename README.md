@@ -6,7 +6,7 @@ A Romanian marketplace for digital files. Creators sell templates, graphics, fon
   <img src="docs/images/hero.webp" width="100%" alt="The Mercatus listings page, Toate anunțurile with 9 results: a dark plum top bar with the gold MERCATVS wordmark and a laurel over a Greek-key frieze, a filter band with choices for licence type, file format and publication date, a price slider and a verified-author switch, and two rows of listing cards with preview pictures and bronze prices in RON, such as an SVG icon pack for 49 RON, a GDPR kit for 99 RON and wedding invitations for 45 RON">
 </p>
 
-**Status:** Being turned into a deployed demo, decided on 2026-11-03. Payments are simulated, only the owner signs in, and visitors browse read-only. Browsing, listing pages, creating listings, and buying and reviewing through the built-in fake payment provider work locally. The UI was redesigned on 2026-11-13 and given a Roman identity, under the name Mercatus, on 2026-11-21. The deploy is written but, per the project wiki's status of 2026-11-13, has not run yet, so there is no live link. Emails only go to the server log. It takes no real money.
+**Status:** Being turned into a deployed demo, decided on 2026-11-03. Payments are simulated, only the owner signs in, and visitors browse read-only. Browsing, listing pages, creating listings, and buying and reviewing through the built-in fake payment provider work locally. The UI was redesigned on 2026-11-13 and given a Roman identity, under the name Mercatus, on 2026-11-21. On 2026-12-02 the invoice generator was removed and the public and signed-in screens were made to pass an axe accessibility check. The deploy is written but has not run, so there is no live link; the project wiki's status page lists the owner's steps. Emails only go to the server log. It takes no real money. The images show `main` on 2026-12-07.
 
 ## What it does
 
@@ -24,7 +24,7 @@ The market research in the corpus found no Romanian platform that combines Roman
 
 A paid listing. The file stays locked (Blocat) until the order is paid, and only buyers who paid can review.
 
-![Categorii Populare on the home page, in Roman capitals over a gold rule: a grid of 13 category cards, each icon in an arched niche, from Grafică & Ilustrații and Șabloane & Template-uri to Modele 3D & AR and Invitații Digitale](docs/images/categories.webp)
+![Categorii populare on the home page, in Roman capitals over a gold rule: a grid of 13 category cards, each icon in an arched niche, from Grafică & Ilustrații and Șabloane & Template-uri to Modele 3D & AR and Invitații Digitale](docs/images/categories.webp)
 
 The home page's categories.
 
