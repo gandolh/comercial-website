@@ -467,3 +467,9 @@ Promoted from a todo. The weekly limit now counts the user's listings published 
 being published, so a seller publishes 5 a week and abandoned drafts use up nothing. Nothing stored the publish time, so
 `listings.published_at` was added (set on create-as-live and on first activation, backfilled from `created_at` for
 active rows). `isSignInPath` compares case-insensitively. Ready for deploy with `node cli.ts piataro all`.
+
+## [2026-12-09] done | Task 38: the cookie banner keeps focus in the page, and the user menu lists Comenzile mele
+
+Promoted from two todos. The banner now comes right after the skip link in the Tab order and gives focus back on close
+(to where it came from, else `main`); the account menu lists Comenzile mele. Ready for deploy with
+`node cli.ts piataro deploy`.

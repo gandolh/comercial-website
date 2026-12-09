@@ -4,8 +4,8 @@
 **Builder:** Sonnet: one small shell component change, one menu item, and e2e checks.
 **Before you start:** run `brief-board guide` ([corpus/CLAUDE.md](../../CLAUDE.md)).
 
-Filed 2026-12-09 from two todos, [the cookie banner drops focus](../../todos/the-cookie-banner-drops-focus.md) and
-[the user menu has no orders](../../todos/the-user-menu-has-no-orders.md). After this brief, the banner is the second
+Filed 2026-12-09 from two todos, [the cookie banner drops focus](../../../todos/the-cookie-banner-drops-focus.md) and
+[the user menu has no orders](../../../todos/the-user-menu-has-no-orders.md). After this brief, the banner is the second
 Tab stop, closing it from the keyboard leaves focus in the page, and a signed-in buyer finds Comenzile mele in the
 account menu.
 
@@ -62,3 +62,11 @@ All settled, none open. The controller's calls (2026-12-09), quoted:
 ## Owner steps
 
 `node cli.ts piataro deploy` from vps-deploy.
+
+## Outcome (2026-12-09)
+
+Built as written. `CookieConsent` renders right after `SkipLink`; it keeps the `relatedTarget` of the focus that entered
+it and, on any close with focus inside, restores that element (if still connected and not the skip link) or focuses
+`main`. The menu item `orders` sits between Anunțurile mele and Setări. Six new checks in `a11y.spec.ts` (Tab reaches the
+banner second; Esc and each button leave focus on `main`; focus returns to its origin; the menu lists and opens the
+orders) failed on the old code and pass; the whole file passes (123). The full check exits 0.

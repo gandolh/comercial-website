@@ -2,7 +2,7 @@
 
 **Status:** promoted
 
-Promoted 2026-12-09 to [brief 38](../briefs/todo/38-the-cookie-banner-keeps-focus-in-the-page-and-the-user-menu-lists-comenzile-mele.md).
+Promoted 2026-12-09 to [brief 38](../briefs/done/38-the-cookie-banner-keeps-focus-in-the-page-and-the-user-menu-lists-comenzile-mele.md).
 
 Captured 2026-12-02, during brief 34's Buy walk.
 
