@@ -481,3 +481,7 @@ Promoted from a todo, with the owner's call to hide. A listing with any order is
 the sale and the balance; every other read and write answers as if it didn't exist, and Comenzile mele lists a hidden
 listing's files with a download button each. Activate on a never-published draft runs the publish checks. Ready for
 deploy with `node cli.ts piataro all`.
+
+## [2026-12-09] done | Task 40: public reads show only published listings, and the hidden listing's loose ends
+
+Promoted from the todo brief 39 left. A stranger now lists only active, unexpired listings of a seller; the stats' weekly count uses the publish rule; a bundle-only child hides on delete; hidden listings leave favourites, plain-text their conversation and send no download email. The listing page's download button (it saved `undefined.html`) saves the file. Ready for deploy with `node cli.ts piataro all`.

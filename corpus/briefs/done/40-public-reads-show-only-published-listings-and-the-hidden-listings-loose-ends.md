@@ -105,3 +105,16 @@ The builder's technical calls:
 ## Owner steps
 
 `node cli.ts piataro all` from vps-deploy.
+
+## Outcome (2026-12-09)
+
+Built as written, in two code commits (backend, frontend). Seven new route tests failed on the old code on behaviour
+(drafts and expired listed to a stranger, a bundle-only child deleted, favourites counting the hidden listing, no
+`listing_hidden`, the email sent, the weekly count 4 instead of 1) and pass. The listing page's download was broken:
+in the browser on the scratch stack the buyer's and the free listing's "Descarcă asset" saved `undefined.html` from
+`/anunturi/undefined`; `PricingCard` now calls `savePrimaryFile` (the file at position 0, through `saveAssetFile`), and
+`listing-download.spec.ts` failed first and passes. `conversation-hidden.spec.ts` passes. The full check exits 0.
+
+Noticed, not touched: `GET /listings?active=false` reads as true (`z.coerce.boolean()` on the string "false",
+`listings/routes.ts`); `week_resets_at` in the stats still reads `created_at`; `GET /listings/:id/download` is no
+longer called by the frontend.

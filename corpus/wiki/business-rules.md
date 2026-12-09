@@ -29,6 +29,12 @@ Enforced constraints that define how the marketplace operates. All violations ar
   - lets only a buyer with a paid order on it, or on a bundle holding it, list (`GET /listings/:id/assets`) and
     download its files; everyone else, the owner included, gets 404.
   - `getById` in `db/listings-store.ts` leaves hidden rows out; `getByIdIncludingHidden` is for the buyer's files.
+  - also hides (not deletes) a child sold only inside a bundle that has an order; leaves favourites (the stats' count
+    and `/me/favorites/ids`); marks its conversation `listing_hidden: true` (no link to its page); sends no first-download
+    email (brief 40).
+- **Public lists show published listings only** (brief 40). `GET /users/:id/listings` and `GET /listings?user_id=` give
+  anyone but that seller only active, unexpired, unhidden listings, whatever `active` asks for; the seller signed in
+  keeps the `active` filter. The stats' `weekly_post_count` is `countWeeklyListings`, the number the publish route enforces.
 
 ## Assets (downloadable files)
 
