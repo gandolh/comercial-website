@@ -310,7 +310,8 @@
       "listingLink": "Listing",
       "downloadAction": "Download",
       "loading": "Loading orders…",
-      "downloadActionNamed": "Download “{{title}}”"
+      "downloadActionNamed": "Download “{{title}}”",
+      "downloadError": "Could not download the file. Try again."
     },
     "confirmation": {
       "loading": "Verifying payment...",

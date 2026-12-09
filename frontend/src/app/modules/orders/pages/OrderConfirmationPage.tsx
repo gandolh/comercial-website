@@ -137,7 +137,7 @@ export function OrderConfirmationPage() {
       </div>
 
       <div className="flex flex-col gap-3">
-        {isPaid && (
+        {isPaid && !order.listing_hidden && (
           <Link
             to={listingHref}
             className="flex items-center justify-center gap-2 rounded-control bg-action-fill px-6 py-3 font-semibold text-on-action-fill transition-opacity hover:opacity-90"

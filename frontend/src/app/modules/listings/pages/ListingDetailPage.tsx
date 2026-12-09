@@ -16,7 +16,7 @@ import { formatBytes } from "@core/utils/formatBytes";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@core/lib/auth";
 import { useNavigate } from "@core/lib/router";
-import { getAssetDownloadUrl } from "../services/listings";
+import { saveAssetFile } from "../services/listings";
 import type { ListingAsset } from "@app/types/listing";
 import { BuyButton } from "@app/modules/orders/components/BuyButton";
 import { ordersService } from "@app/modules/orders/services/orders.service";
@@ -50,21 +50,7 @@ function AssetFileList({ listingId, assets, isPaidListing = false, canDownload =
     }
     setDownloadingId(assetId);
     try {
-      const url = getAssetDownloadUrl(listingId, assetId);
-      const token = localStorage.getItem("auth_token");
-      const response = await fetch(url, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      if (!response.ok) throw new Error("Download failed");
-      const blob = await response.blob();
-      const objectUrl = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = objectUrl;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(objectUrl);
+      await saveAssetFile(listingId, assetId, filename);
     } catch (err) {
       // eslint-disable-next-line no-console -- a developer diagnostic; the user is told through the UI
       console.error("Asset download failed:", err);

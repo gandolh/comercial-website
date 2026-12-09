@@ -494,7 +494,8 @@
       "listingLink": "Anunț",
       "downloadAction": "Descarcă",
       "loading": "Se încarcă comenzile…",
-      "downloadActionNamed": "Descarcă „{{title}}”"
+      "downloadActionNamed": "Descarcă „{{title}}”",
+      "downloadError": "Nu am putut descărca fișierul. Încearcă din nou."
     },
     "confirmation": {
       "loading": "Se verifică plata...",

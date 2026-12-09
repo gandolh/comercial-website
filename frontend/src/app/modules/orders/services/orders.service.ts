@@ -13,6 +13,7 @@ export interface Order {
   created_at: string;
   paid_at: string | null;
   listing_title: string | null;
+  listing_hidden: boolean;
 }
 
 export interface CreateOrderResponse {
