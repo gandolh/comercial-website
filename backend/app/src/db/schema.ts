@@ -41,6 +41,7 @@ export interface ListingsTable {
   reminder_expiry_sent_at: string | null;
   is_bundle: ColumnType<number, number | undefined, number>;
   is_sample: ColumnType<number, number | undefined, number>;
+  published_at: string | null;
 }
 
 export interface BundleItemsTable {

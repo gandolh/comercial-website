@@ -407,7 +407,7 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
         throw AppError.validation("cel puțin un fișier descărcabil este necesar pentru publicare");
       }
 
-      const weeklyCount = await repo.countWeeklyListings(userId);
+      const weeklyCount = await repo.countWeeklyListings(userId, id);
       if (weeklyCount >= 5) {
         throw AppError.rateLimit();
       }

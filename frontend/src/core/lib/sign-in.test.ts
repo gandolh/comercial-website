@@ -35,6 +35,8 @@ describe("the way back after sign in", () => {
       "/autentificare/",
       "/autentificare/ward",
       "/cont/../autentificare",
+      "/Autentificare",
+      "/AUTENTIFICARE/ward",
     ]) {
       expect(safeNextPath(next), next).toBe("/");
     }

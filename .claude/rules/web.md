@@ -31,7 +31,7 @@ paths:
 - A handler that returns a promise goes on an attribute as `() => void handler()`. Many pages still pass it
   bare (an ESLint warning for now); add no new ones.
 - A type-only import is `import type { X }`. `noUncheckedIndexedAccess` is on: narrow an indexed read, never `!`.
-- The frontend's tests are vitest in node (`npm test` in `frontend/`): the `cn()` merge and the stylesheet read as
-  text. Flows are checked in Playwright, and the build is `tsc -b && vite build`.
+- The frontend's tests are vitest in node (`npm test` in `frontend/`), eight files: the `cn()` merge, the axios 401
+  handler, the router's search, sign-in's way back, the theme, the roman numerals and the stylesheet read as text. Flows are checked in Playwright, and the build is `tsc -b && vite build`.
 - `npm run check:conventions` runs `check-base-ui` over this folder, strict. The icon-font sizes and the cookie
   banner are named exceptions in `scripts/conventions.json`.

@@ -3,7 +3,8 @@ const SIGN_IN = "/autentificare";
 const SOMEWHERE = "https://app.invalid";
 
 export function isSignInPath(path: string): boolean {
-  return path === SIGN_IN || path.startsWith(`${SIGN_IN}/`);
+  const lower = path.toLowerCase();
+  return lower === SIGN_IN || lower.startsWith(`${SIGN_IN}/`);
 }
 
 export function safeNextPath(next: string | null): string {

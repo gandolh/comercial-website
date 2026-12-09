@@ -23,6 +23,7 @@ export interface ListingRow {
   reminder_3day_sent_at: string | null;
   reminder_expiry_sent_at: string | null;
   is_bundle: number | boolean;
+  published_at: string | null;
 }
 
 export interface ExpiryReminderRow {
@@ -82,6 +83,7 @@ export class ListingsRepository {
         category,
         active: active ? 1 : 0,
         expires_at: expiresAt.toISOString(),
+        published_at: active ? sql<string>`datetime('now')` : null,
       })
       .returningAll()
       .executeTakeFirstOrThrow();
@@ -125,7 +127,7 @@ export class ListingsRepository {
   async setActive(id: string, active: boolean): Promise<ListingRow> {
     return await this.db
       .updateTable("listings")
-      .set({ active: active ? 1 : 0 })
+      .set(active ? { active: 1, published_at: sql<string>`COALESCE(published_at, datetime('now'))` } : { active: 0 })
       .where("id", "=", id)
       .returningAll()
       .executeTakeFirstOrThrow();
@@ -440,13 +442,15 @@ export class ListingsRepository {
     return parseInt(String(result?.total ?? "0"), 10);
   }
 
-  async countWeeklyListings(userId: string): Promise<number> {
-    const result = await this.db
+  /** Listings the user published in the last 7 days, not counting `exceptId` (the one being published now). */
+  async countWeeklyListings(userId: string, exceptId?: string): Promise<number> {
+    let query = this.db
       .selectFrom("listings")
       .select(sql<number | string>`count(*)`.as("count"))
       .where("user_id", "=", userId)
-      .where(sql<SqlBool>`created_at >= datetime('now', '-7 days')`)
-      .executeTakeFirst();
+      .where(sql<SqlBool>`published_at >= datetime('now', '-7 days')`);
+    if (exceptId !== undefined) query = query.where("id", "<>", exceptId);
+    const result = await query.executeTakeFirst();
 
     return parseInt(String(result?.count ?? "0"), 10);
   }

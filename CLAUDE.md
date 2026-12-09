@@ -73,8 +73,9 @@ The frontend calls the API at `VITE_API_URL` (default `http://localhost:8080` in
 - Three `package.json` files, three lockfiles: `backend/`, `frontend/`, and the root for the tools. None is a
   workspace of another.
 - `backend/` is a workspace of one package, `@mercatus/app` (`core/` was folded into `app/src` on 2026-11-13).
-- The frontend has two vitest files (the `cn()` merge, and the stylesheet read as text: dark-theme contrast, the
-  browser-bar colours); flows are checked in Playwright. Its gate is typecheck, lint, those tests and build.
+- The frontend has eight vitest files (the `cn()` merge, the axios 401 handler, the router's search reader and
+  writer, sign-in's way back, the theme, the roman numerals, and the stylesheet read as text: dark-theme contrast and
+  the browser-bar colours); flows are checked in Playwright. Its gate is typecheck, lint, those tests and build.
 - `vendor/house-style/` is a generated copy: never edit it, `npm run house-style:sync` refreshes it.
   `backend/app/vendor/` is Ward's generated library: never edit that either.
 - `backend/tsconfig.base.json` writes the house flags out instead of extending the vendored base, because the
