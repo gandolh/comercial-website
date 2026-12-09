@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { sql } from "kysely";
@@ -393,6 +393,145 @@ describe("deleting a listing", () => {
       listings: { active: 0, inactive: 0, expired: 0, expiring_soon: 0, weekly_post_count: 1 },
     });
   });
+
+  it("hides a listing that was sold only inside a bundle, so the bundle's buyer keeps its file", async () => {
+    await users();
+    await listing("pack", "Pachet de pensule");
+    await listing("child", "Pensula de acuarelă");
+    await t.ctx.db.updateTable("listings").set({ is_bundle: 1 }).where("id", "=", "pack").execute();
+    await t.ctx.db
+      .insertInto("bundle_items")
+      .values({ bundle_listing_id: "pack", child_listing_id: "child", position: 0 })
+      .execute();
+    const key = "listings/child/assets/brush.zip";
+    await t.ctx.db
+      .insertInto("listing_assets")
+      .values({
+        id: "c1",
+        listing_id: "child",
+        s3_key: key,
+        original_filename: "brush.zip",
+        content_type: "application/zip",
+        file_size_bytes: BYTES.length,
+        position: 0,
+      })
+      .execute();
+    mkdirSync(path.join(t.config.assetsDir, "listings", "child", "assets"), { recursive: true });
+    writeFileSync(path.join(t.config.assetsDir, key), BYTES);
+    await t.ctx.db
+      .insertInto("orders")
+      .values({
+        buyer_user_id: "buyer",
+        listing_id: "pack",
+        seller_user_id: "seller",
+        amount_ron: 50,
+        status: "paid",
+        provider: "fake",
+      })
+      .execute();
+
+    expect((await remove("child")).statusCode).toBe(200);
+
+    const row = await t.ctx.db.selectFrom("listings").selectAll().where("id", "=", "child").executeTakeFirst();
+    expect([row?.active, row?.deleted_at]).toEqual([0, expect.any(String)]);
+    const served = await t.app.inject({
+      method: "GET",
+      url: "/listings/child/assets/c1/download",
+      headers: t.bearer("buyer"),
+    });
+    expect([served.statusCode, served.body]).toEqual([200, BYTES]);
+  });
+
+  it("leaves a hidden listing out of the favourites count and the favourite ids", async () => {
+    await soldListing();
+    await listing("visible", "Un alt anunț");
+    await t.ctx.db.insertInto("favorites").values({ user_id: "buyer", listing_id: "visible" }).execute();
+    const buyer = t.bearer("buyer");
+
+    const before = await t.app.inject({ method: "GET", url: "/users/me/stats", headers: buyer });
+    expect(before.json()).toMatchObject({ favorites_count: 2 });
+
+    await remove("sold");
+
+    const stats = await t.app.inject({ method: "GET", url: "/users/me/stats", headers: buyer });
+    expect(stats.json()).toMatchObject({ favorites_count: 1 });
+    const ids = await t.app.inject({ method: "GET", url: "/me/favorites/ids", headers: buyer });
+    expect(ids.json()).toEqual({ ids: ["visible"] });
+  });
+
+  it("flags a conversation about a hidden listing", async () => {
+    await soldListing();
+    const buyer = t.bearer("buyer");
+    const started = await t.app.inject({
+      method: "POST",
+      url: "/listings/sold/conversations",
+      headers: buyer,
+      payload: { body: "Mulțumesc pentru pensule" },
+    });
+    expect(started.statusCode).toBe(200);
+    const listingOf = async () => {
+      const res = await t.app.inject({ method: "GET", url: "/conversations", headers: buyer });
+      return res.json<{ listing: { title: string; listing_hidden: boolean } }[]>().map((c) => c.listing);
+    };
+    expect(await listingOf()).toMatchObject([{ title: TITLE, listing_hidden: false }]);
+
+    await remove("sold");
+
+    expect(await listingOf()).toMatchObject([{ title: TITLE, listing_hidden: true }]);
+  });
+
+  it("sends no first-download email for a hidden listing", async () => {
+    await soldListing();
+    const sent: { subject: string }[] = [];
+    vi.spyOn(t.ctx.email, "send").mockImplementation(async (msg) => {
+      sent.push(msg);
+    });
+    await listing("visible", "Un alt anunț");
+    await t.ctx.db
+      .insertInto("listing_assets")
+      .values({
+        id: "v1",
+        listing_id: "visible",
+        s3_key: "listings/visible/assets/v.zip",
+        original_filename: "v.zip",
+        content_type: "application/zip",
+        file_size_bytes: 1,
+        position: 0,
+      })
+      .execute();
+    mkdirSync(path.join(t.config.assetsDir, "listings", "visible", "assets"), { recursive: true });
+    writeFileSync(path.join(t.config.assetsDir, "listings/visible/assets/v.zip"), "v");
+    await t.ctx.db
+      .insertInto("orders")
+      .values({
+        buyer_user_id: "other",
+        listing_id: "visible",
+        seller_user_id: "seller",
+        amount_ron: 50,
+        status: "paid",
+        provider: "fake",
+      })
+      .execute();
+    await remove("sold");
+
+    const hiddenDownload = await t.app.inject({
+      method: "GET",
+      url: "/listings/sold/download",
+      headers: t.bearer("buyer"),
+    });
+    expect(hiddenDownload.statusCode).toBe(200);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(sent).toEqual([]);
+
+    const visibleDownload = await t.app.inject({
+      method: "GET",
+      url: "/listings/visible/download",
+      headers: t.bearer("other"),
+    });
+    expect(visibleDownload.statusCode).toBe(200);
+    await vi.waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]?.subject).toContain("Un alt anunț");
+  });
 });
 
 describe("activating a listing", () => {
@@ -477,5 +616,103 @@ describe("activating a listing", () => {
     for (let i = 0; i < 5; i++) await create(headers, true);
     const res = await activate(old, headers);
     expect([res.statusCode, res.json<{ active: boolean }>().active]).toEqual([200, true]);
+  });
+});
+
+describe("public listing reads", () => {
+  let t: TestApp;
+  afterEach(async () => {
+    await t?.app.close();
+  });
+
+  async function seeded() {
+    t = await startTestApp();
+    await t.ctx.db
+      .insertInto("users")
+      .values([
+        { id: "seller", email: "seller@test.ro", password_hash: "x", email_verified: 1 },
+        { id: "other", email: "other@test.ro", password_hash: "x", email_verified: 1 },
+      ])
+      .execute();
+    const future = new Date(Date.now() + 30 * 86400_000).toISOString();
+    const past = new Date(Date.now() - 86400_000).toISOString();
+    const row = (id: string, active: number, expires_at: string) => ({
+      id,
+      user_id: "seller",
+      title: `Pensule ${id}`,
+      description: "Treizeci de pensule de acuarelă, pentru Procreate",
+      price_ron: 50,
+      category: "grafica",
+      expires_at,
+      active,
+    });
+    await t.ctx.db
+      .insertInto("listings")
+      .values([row("live", 1, future), row("draft", 0, future), row("expired", 1, past)])
+      .execute();
+  }
+
+  const ids = async (url: string, headers: Record<string, string> = {}) => {
+    const res = await t.app.inject({ method: "GET", url, headers });
+    expect([url, res.statusCode]).toEqual([url, 200]);
+    const body = res.json<{ listings: { id: string }[] } | { id: string }[]>();
+    return (Array.isArray(body) ? body : body.listings).map((l) => l.id).sort();
+  };
+
+  it("gives a stranger only the published, unexpired listings, whatever active asks for", async () => {
+    await seeded();
+    const urls = [
+      "/users/seller/listings",
+      "/users/seller/listings?active=false",
+      "/users/seller/listings?active=true",
+      "/listings?user_id=seller",
+      "/listings?user_id=seller&active=false",
+      "/listings?user_id=seller&active=true",
+    ];
+    for (const headers of [{}, t.bearer("other")]) {
+      for (const url of urls) expect([url, await ids(url, headers)]).toEqual([url, ["live"]]);
+    }
+    const total = await t.app.inject({ method: "GET", url: "/listings?user_id=seller&active=false" });
+    expect(total.json()).toMatchObject({ total_count: 1 });
+  });
+
+  it("gives the seller signed in the same lists as before, the active filter included", async () => {
+    await seeded();
+    const seller = t.bearer("seller");
+    expect(await ids("/users/seller/listings?active=false", seller)).toEqual(["draft"]);
+    expect(await ids("/users/seller/listings", seller)).toEqual(["draft", "expired", "live"]);
+    expect(await ids("/listings?user_id=seller", seller)).toEqual(["draft", "expired", "live"]);
+  });
+});
+
+describe("the stats' weekly count", () => {
+  it("counts the listings published in the last week, not the ones created", async () => {
+    const t = await startTestApp();
+    await t.ctx.db
+      .insertInto("users")
+      .values({ id: "seller", email: "seller@test.ro", password_hash: "x", email_verified: 1 })
+      .execute();
+    const row = (id: string, published_at: string | null) => ({
+      id,
+      user_id: "seller",
+      title: `Anunț ${id}`,
+      description: "O descriere destul de lungă",
+      category: "grafica",
+      expires_at: new Date(Date.now() + 86400_000).toISOString(),
+      active: published_at ? 1 : 0,
+      published_at,
+    });
+    await t.ctx.db
+      .insertInto("listings")
+      .values([
+        row("draft1", null),
+        row("draft2", null),
+        row("fresh", new Date().toISOString().slice(0, 19).replace("T", " ")),
+        row("old", "2000-01-01 00:00:00"),
+      ])
+      .execute();
+    const res = await t.app.inject({ method: "GET", url: "/users/me/stats", headers: t.bearer("seller") });
+    expect(res.json()).toMatchObject({ listings: { weekly_post_count: 1, weekly_post_limit: 5 } });
+    await t.app.close();
   });
 });

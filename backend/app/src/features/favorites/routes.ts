@@ -139,8 +139,10 @@ export const favoritesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
 
       const favorites = await ctx.db
         .selectFrom("favorites")
-        .select(["listing_id"])
-        .where("user_id", "=", userId)
+        .innerJoin("listings", "listings.id", "favorites.listing_id")
+        .select(["favorites.listing_id"])
+        .where("favorites.user_id", "=", userId)
+        .where("listings.deleted_at", "is", null)
         .execute();
 
       return reply.send({

@@ -133,7 +133,13 @@ export class ListingsRepository {
   async deleteOrHide(id: string): Promise<void> {
     await this.db.transaction().execute(async (trx) => {
       const order = await trx.selectFrom("orders").select("id").where("listing_id", "=", id).executeTakeFirst();
-      if (order) {
+      const bundleOrder = await trx
+        .selectFrom("bundle_items")
+        .innerJoin("orders", "orders.listing_id", "bundle_items.bundle_listing_id")
+        .select("orders.id")
+        .where("bundle_items.child_listing_id", "=", id)
+        .executeTakeFirst();
+      if (order || bundleOrder) {
         await trx
           .updateTable("listings")
           .set({ active: 0, deleted_at: sql<string>`datetime('now')` })
@@ -216,6 +222,7 @@ export class ListingsRepository {
     perPage: number = 12,
     userId?: string,
     active?: boolean,
+    ownerView: boolean = false,
   ): Promise<{ listings: ListingRow[]; total: number }> {
     const perPageClamped = Math.min(Math.max(perPage, 1), 50);
     const pageNumber = Math.max(page, 1);
@@ -235,16 +242,15 @@ export class ListingsRepository {
         offset,
         userId,
         active,
+        ownerView,
       );
     }
 
     let query = this.db.selectFrom("listings").selectAll().where("listings.deleted_at", "is", null);
 
-    if (userId) {
-      query = query.where("user_id", "=", userId);
-      if (active !== undefined) {
-        query = query.where(sql<SqlBool>`active = ${active ? 1 : 0}`);
-      }
+    if (userId) query = query.where("user_id", "=", userId);
+    if (userId && ownerView) {
+      if (active !== undefined) query = query.where(sql<SqlBool>`active = ${active ? 1 : 0}`);
     } else {
       query = query.where(sql<SqlBool>`active = 1`).where(sql<SqlBool>`expires_at > datetime('now')`);
     }
@@ -284,11 +290,9 @@ export class ListingsRepository {
       .select(sql<number | string>`count(*)`.as("count"))
       .where("listings.deleted_at", "is", null);
 
-    if (userId) {
-      countQuery = countQuery.where("user_id", "=", userId);
-      if (active !== undefined) {
-        countQuery = countQuery.where(sql<SqlBool>`active = ${active ? 1 : 0}`);
-      }
+    if (userId) countQuery = countQuery.where("user_id", "=", userId);
+    if (userId && ownerView) {
+      if (active !== undefined) countQuery = countQuery.where(sql<SqlBool>`active = ${active ? 1 : 0}`);
     } else {
       countQuery = countQuery.where(sql<SqlBool>`active = 1`).where(sql<SqlBool>`expires_at > datetime('now')`);
     }
@@ -331,6 +335,7 @@ export class ListingsRepository {
     offset: number,
     userId: string | undefined,
     active: boolean | undefined,
+    ownerView: boolean,
   ): Promise<{ listings: ListingRow[]; total: number }> {
     const ftsMatch = this.buildFtsQuery(q);
 
@@ -340,6 +345,8 @@ export class ListingsRepository {
     if (userId) {
       extraConditions.push("l.user_id = ?");
       extraParams.push(userId);
+    }
+    if (userId && ownerView) {
       if (active !== undefined) {
         extraConditions.push("l.active = ?");
         extraParams.push(active ? 1 : 0);
@@ -430,16 +437,6 @@ export class ListingsRepository {
       .execute();
   }
 
-  async getByUserId(userId: string, active?: boolean): Promise<ListingRow[]> {
-    let query = this.db.selectFrom("listings").selectAll().where("user_id", "=", userId);
-
-    if (active !== undefined) {
-      query = query.where("active", "=", active ? 1 : 0);
-    }
-
-    return await query.execute();
-  }
-
   async countActiveListings(userId: string): Promise<number> {
     const result = await this.db
       .selectFrom("listings")
@@ -475,25 +472,6 @@ export class ListingsRepository {
     const result = await query.executeTakeFirst();
 
     return parseInt(String(result?.count ?? "0"), 10);
-  }
-
-  async getOldestWeeklyListing(userId: string): Promise<Date | null> {
-    const result = await this.db
-      .selectFrom("listings")
-      .select("created_at")
-      .where("user_id", "=", userId)
-      .where(sql<SqlBool>`created_at >= datetime('now', '-7 days')`)
-      .orderBy("created_at", "asc")
-      .limit(1)
-      .executeTakeFirst();
-
-    if (result) {
-      const d = new Date(result.created_at);
-      d.setDate(d.getDate() + 7);
-      return d;
-    }
-
-    return new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
   }
 
   async getRelated(listingId: string, category: string): Promise<ListingRow[]> {

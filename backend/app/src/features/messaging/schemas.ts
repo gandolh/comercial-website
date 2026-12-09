@@ -10,6 +10,7 @@ const conversationListingSchema = z.object({
   posted_at: z.string(),
   active: z.boolean(),
   expires_at: z.string(),
+  listing_hidden: z.boolean(),
 });
 
 const counterpartySchema = z.object({

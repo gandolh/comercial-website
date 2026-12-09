@@ -400,6 +400,7 @@ async function buildConversationSummary(
       "listings.created_at",
       "listings.active",
       "listings.expires_at",
+      "listings.deleted_at",
       "users.phone_verified",
     ])
     .where("listings.id", "=", conversation.listing_id)
@@ -465,6 +466,7 @@ async function buildConversationSummary(
       posted_at: toISOString(listing.created_at),
       active: Boolean(listing.active),
       expires_at: toISOString(listing.expires_at),
+      listing_hidden: listing.deleted_at !== null,
     },
     counterparty: {
       id: counterparty.id,

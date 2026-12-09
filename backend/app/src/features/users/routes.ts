@@ -9,7 +9,8 @@ import type { Config } from "../../config.js";
 import { AppError } from "../../lib/api-error.js";
 import { verifyPassword, hashPassword } from "../../lib/tokens.js";
 import type { UsersTable } from "../../db/schema.js";
-import { requireUserId } from "../../plugins/auth.js";
+import { optionalUserId, requireUserId } from "../../plugins/auth.js";
+import { ListingsRepository } from "../../db/listings-store.js";
 import { listingCardSchema } from "../listings/index.js";
 import { avatarSchema, myStatsSchema, publicUserSchema, userSummarySchema } from "./schemas.js";
 function imageUrl(s3Key: string, config: Config): string | null {
@@ -259,7 +260,7 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
         const dt = toDate(l.created_at);
         return dt >= sevenDaysAgo;
       });
-      const weekly_post_count = recentListings.length;
+      const weekly_post_count = await new ListingsRepository(ctx.db).countWeeklyListings(userId);
 
       let week_resets_at = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
       if (recentListings.length > 0) {
@@ -289,8 +290,10 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
 
       const favoritesResult = await ctx.db
         .selectFrom("favorites")
-        .select(ctx.db.fn.count("listing_id").as("count"))
-        .where("user_id", "=", userId)
+        .innerJoin("listings", "listings.id", "favorites.listing_id")
+        .select(ctx.db.fn.count("favorites.listing_id").as("count"))
+        .where("favorites.user_id", "=", userId)
+        .where("listings.deleted_at", "is", null)
         .executeTakeFirst();
 
       const favorites_count = favoritesResult ? parseInt(String(favoritesResult.count)) : 0;
@@ -462,6 +465,7 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
     async (request, reply) => {
       const { id } = request.params;
       const { active } = request.query;
+      const ownerView = optionalUserId(request, ctx.config.jwtSecret) === id;
 
       let query = ctx.db
         .selectFrom("listings")
@@ -469,7 +473,9 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
         .where("user_id", "=", id)
         .where("deleted_at", "is", null);
 
-      if (active !== undefined) {
+      if (!ownerView) {
+        query = query.where(sql<SqlBool>`active = 1`).where(sql<SqlBool>`expires_at > datetime('now')`);
+      } else if (active !== undefined) {
         const activeFlag = active === "true" ? 1 : 0;
         query = query.where(sql<SqlBool>`active = ${activeFlag}`);
       }

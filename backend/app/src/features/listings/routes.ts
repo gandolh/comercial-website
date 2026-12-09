@@ -138,6 +138,8 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
     },
     async (request, reply) => {
       const query = request.query;
+      const viewerId = optionalUserId(request, ctx.config.jwtSecret);
+      const ownerView = query.user_id !== undefined && query.user_id === viewerId;
 
       const { listings, total } = await repo.search(
         query.q,
@@ -151,6 +153,7 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
         query.per_page,
         query.user_id,
         query.active,
+        ownerView,
       );
 
       const cards: ListingCardResponse[] = [];

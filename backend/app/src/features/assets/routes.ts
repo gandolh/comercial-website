@@ -26,6 +26,7 @@ async function sendFirstDownloadNotification(ctx: AppContext, listingId: string,
       .selectFrom("listings")
       .select(["title", "user_id"])
       .where("id", "=", listingId)
+      .where("deleted_at", "is", null)
       .executeTakeFirst();
 
     if (!listing) return;
