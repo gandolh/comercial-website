@@ -78,3 +78,11 @@ The builder's technical calls:
 ## Owner steps
 
 `node cli.ts piataro all` from vps-deploy (the backend migrates at start).
+
+## Outcome (2026-12-09)
+
+Built as written. The migration adds `listings.published_at` (no publish time was stored before) and backfills the
+rows with `active = 1` from `created_at`; the migration's SQL was run on a scratch table to check that. Three route
+tests (fifth publishes and sixth is refused, five drafts leave the week free, an old publish frees a slot): two failed
+on the old code with 429 where 200 was expected, the third needs the new column. The sign-in test failed on the old
+`isSignInPath` first. The full check exits 0; no e2e run (nothing in a flow changed).

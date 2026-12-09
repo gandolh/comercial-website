@@ -2,7 +2,7 @@
 
 **Status:** promoted
 
-Promoted 2026-12-09 to [brief 37](../briefs/todo/37-only-published-listings-count-toward-the-weekly-limit.md).
+Promoted 2026-12-09 to [brief 37](../briefs/done/37-only-published-listings-count-toward-the-weekly-limit.md).
 
 Captured 2026-12-02, during brief 34's Sell walk, where the demo account ran out of its 5 listings a week after a few
 unfinished drafts.

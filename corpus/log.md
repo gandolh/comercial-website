@@ -460,3 +460,10 @@ app (`safeNextPath` in `frontend/src/core/lib/sign-in.ts`). The router has its o
 `?pagina=2`, values come back as text so the seed's 32-digit order id stays whole, and old quoted addresses still open.
 10 of the 17 new unit tests failed on the old code first; the e2e ran on a scratch stack without docker (16 passed, plus
 the two sign-in tests). Ready for deploy with `node cli.ts piataro deploy`.
+
+## [2026-12-09] done | Task 37: only published listings count toward the weekly limit, and the sign-in check ignores case
+
+Promoted from a todo. The weekly limit now counts the user's listings published in the last 7 days, without the one
+being published, so a seller publishes 5 a week and abandoned drafts use up nothing. Nothing stored the publish time, so
+`listings.published_at` was added (set on create-as-live and on first activation, backfilled from `created_at` for
+active rows). `isSignInPath` compares case-insensitively. Ready for deploy with `node cli.ts piataro all`.
