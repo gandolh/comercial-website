@@ -1,6 +1,11 @@
 import { describe, it, expect, afterEach } from "vitest";
+import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { sql } from "kysely";
 import { CreateListingRequestSchema } from "./routes.js";
 import { startTestApp } from "../../testing/test-app.js";
+
+type TestApp = Awaited<ReturnType<typeof startTestApp>>;
 
 describe("CreateListingRequestSchema", () => {
   it("accepts the wizard's empty, inactive draft", () => {
@@ -130,5 +135,347 @@ describe("the weekly limit on published listings", () => {
       .where("user_id", "=", "seller")
       .execute();
     expect((await publishDraft(headers)).statusCode).toBe(200);
+  });
+});
+
+function multipart(filename: string, mime: string, content: string) {
+  const boundary = "----mercatus-test";
+  const payload = `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${filename}"\r\nContent-Type: ${mime}\r\n\r\n${content}\r\n--${boundary}--\r\n`;
+  return { payload, contentType: `multipart/form-data; boundary=${boundary}` };
+}
+
+describe("deleting a listing", () => {
+  let t: TestApp;
+  afterEach(async () => {
+    await t?.app.close();
+  });
+
+  const TITLE = "Pensule acuarelă pentru Procreate";
+  const BYTES = "the brushes, zipped";
+
+  async function users() {
+    t = await startTestApp();
+    await t.ctx.db
+      .insertInto("users")
+      .values([
+        { id: "seller", email: "seller@test.ro", password_hash: "x", email_verified: 1, phone: "0712345678" },
+        { id: "buyer", email: "buyer@test.ro", password_hash: "x", email_verified: 1 },
+        { id: "other", email: "other@test.ro", password_hash: "x", email_verified: 1 },
+      ])
+      .execute();
+  }
+
+  async function listing(id: string, title = TITLE) {
+    await t.ctx.db
+      .insertInto("listings")
+      .values({
+        id,
+        user_id: "seller",
+        title,
+        description: "Treizeci de pensule de acuarelă, pentru Procreate",
+        price_ron: 50,
+        category: "grafica",
+        expires_at: new Date(Date.now() + 30 * 86400_000).toISOString(),
+        active: 1,
+        published_at: sql<string>`datetime('now')`,
+      })
+      .execute();
+  }
+
+  async function soldListing() {
+    await users();
+    await listing("sold");
+    const key = "listings/sold/assets/brushes.zip";
+    await t.ctx.db
+      .insertInto("listing_assets")
+      .values({
+        id: "a1",
+        listing_id: "sold",
+        s3_key: key,
+        original_filename: "brushes.zip",
+        content_type: "application/zip",
+        file_size_bytes: BYTES.length,
+        position: 0,
+      })
+      .execute();
+    mkdirSync(path.join(t.config.assetsDir, "listings", "sold", "assets"), { recursive: true });
+    writeFileSync(path.join(t.config.assetsDir, key), BYTES);
+    await t.ctx.db
+      .insertInto("listing_images")
+      .values({ id: "img1", listing_id: "sold", s3_key: "listings/sold/cover.png", position: 0 })
+      .execute();
+    await t.ctx.db.insertInto("favorites").values({ user_id: "buyer", listing_id: "sold" }).execute();
+
+    const buyer = t.bearer("buyer");
+    const order = await t.app.inject({
+      method: "POST",
+      url: "/orders",
+      headers: buyer,
+      payload: { listing_id: "sold" },
+    });
+    expect(order.statusCode).toBe(201);
+    const orderId = order.json<{ order: { id: string } }>().order.id;
+    const paid = await t.app.inject({ method: "POST", url: `/orders/${orderId}/mark-paid`, headers: buyer });
+    expect(paid.statusCode).toBe(200);
+    const review = await t.app.inject({
+      method: "POST",
+      url: "/listings/sold/reviews",
+      headers: buyer,
+      payload: { rating: 5, body: "Exact ce căutam" },
+    });
+    expect(review.statusCode).toBe(201);
+    const payout = await t.app.inject({
+      method: "POST",
+      url: "/me/payouts",
+      headers: t.bearer("seller"),
+      payload: { request_id: "payout-0001" },
+    });
+    expect(payout.statusCode).toBe(201);
+  }
+
+  const remove = (id: string) =>
+    t.app.inject({ method: "DELETE", url: `/listings/${id}`, headers: t.bearer("seller") });
+
+  it("hides a listing that has an order, and keeps the order, the review and the sale", async () => {
+    await soldListing();
+    const res = await remove("sold");
+    expect([res.statusCode, res.json()]).toEqual([200, {}]);
+
+    const orders = await t.app.inject({ method: "GET", url: "/orders", headers: t.bearer("buyer") });
+    expect(orders.json()).toMatchObject([
+      { listing_id: "sold", listing_title: TITLE, status: "paid", listing_hidden: true },
+    ]);
+
+    const reviews = await t.ctx.db.selectFrom("reviews").select("rating").where("listing_id", "=", "sold").execute();
+    expect(reviews).toEqual([{ rating: 5 }]);
+
+    const earnings = await t.app.inject({ method: "GET", url: "/me/earnings", headers: t.bearer("seller") });
+    expect(earnings.json()).toMatchObject({
+      sales_count: 1,
+      gross_ron: 50,
+      net_ron: 48.75,
+      paid_out_ron: 48.75,
+      balance_ron: 0,
+      sales: [{ listing_id: "sold", title: TITLE, net_ron: 48.75 }],
+    });
+
+    const row = await t.ctx.db.selectFrom("listings").selectAll().where("id", "=", "sold").executeTakeFirst();
+    expect([row?.active, row?.deleted_at]).toEqual([0, expect.any(String)]);
+  });
+
+  it("hides a listing whose only order failed", async () => {
+    await users();
+    await listing("tried");
+    await t.ctx.db
+      .insertInto("orders")
+      .values({
+        buyer_user_id: "buyer",
+        listing_id: "tried",
+        seller_user_id: "seller",
+        amount_ron: 50,
+        status: "failed",
+        provider: "fake",
+      })
+      .execute();
+    expect((await remove("tried")).statusCode).toBe(200);
+    const row = await t.ctx.db.selectFrom("listings").selectAll().where("id", "=", "tried").executeTakeFirst();
+    expect([row?.active, row?.deleted_at]).toEqual([0, expect.any(String)]);
+  });
+
+  it("deletes a listing nobody ordered", async () => {
+    await users();
+    await listing("unsold");
+    const res = await remove("unsold");
+    expect([res.statusCode, res.json()]).toEqual([200, {}]);
+    const row = await t.ctx.db.selectFrom("listings").select("id").where("id", "=", "unsold").executeTakeFirst();
+    expect(row).toBeUndefined();
+  });
+
+  it("lets the buyer who paid download a hidden listing's files, and nobody else", async () => {
+    await soldListing();
+    await remove("sold");
+
+    for (const url of ["/listings/sold/download", "/listings/sold/assets/a1/download"]) {
+      const served = await t.app.inject({ method: "GET", url, headers: t.bearer("buyer") });
+      expect([url, served.statusCode, served.body]).toEqual([url, 200, BYTES]);
+      for (const who of ["other", "seller"]) {
+        const refused = await t.app.inject({ method: "GET", url, headers: t.bearer(who) });
+        expect([url, who, refused.statusCode]).toEqual([url, who, 404]);
+      }
+    }
+
+    const files = await t.app.inject({ method: "GET", url: "/listings/sold/assets", headers: t.bearer("buyer") });
+    expect([files.statusCode, files.json()]).toEqual([
+      200,
+      [
+        {
+          id: "a1",
+          original_filename: "brushes.zip",
+          file_size_bytes: BYTES.length,
+          content_type: "application/zip",
+          position: 0,
+        },
+      ],
+    ]);
+    for (const headers of [{}, t.bearer("other"), t.bearer("seller")]) {
+      expect((await t.app.inject({ method: "GET", url: "/listings/sold/assets", headers })).statusCode).toBe(404);
+    }
+  });
+
+  it("answers every read and write of a hidden listing as if it did not exist", async () => {
+    await soldListing();
+    await remove("sold");
+    const seller = t.bearer("seller");
+    const buyer = t.bearer("buyer");
+    const other = t.bearer("other");
+
+    const notFound: [string, string, Record<string, string>, unknown?][] = [
+      ["GET", "/listings/sold", {}],
+      ["GET", "/listings/sold", buyer],
+      ["GET", "/listings/sold", seller],
+      ["GET", "/listings/sold/related", {}],
+      ["GET", "/listings/sold/seller-phone", buyer],
+      ["GET", "/listings/sold/reviews", {}],
+      ["GET", "/listings/sold/bundle-items", {}],
+      ["PATCH", "/listings/sold", seller, { title: "Un titlu nou și bun" }],
+      ["DELETE", "/listings/sold", seller],
+      ["POST", "/listings/sold/publish", seller],
+      ["POST", "/listings/sold/activate", seller],
+      ["POST", "/listings/sold/deactivate", seller],
+      ["POST", "/listings/sold/renew", seller],
+      ["PATCH", "/listings/sold/images/reorder", seller, { order: ["img1"] }],
+      ["DELETE", "/listings/sold/images/img1", seller],
+      ["DELETE", "/listings/sold/assets/a1", seller],
+      ["POST", "/listings/sold/bundle-items", seller, { child_listing_ids: ["elsewhere"] }],
+      ["POST", "/listings/sold/reviews", buyer, { rating: 4 }],
+      ["POST", "/listings/sold/conversations", other, { body: "Mai este disponibil?" }],
+      ["POST", "/orders", other, { listing_id: "sold" }],
+    ];
+    for (const [method, url, headers, payload] of notFound) {
+      const res = await t.app.inject({ method: method as "GET", url, headers, ...(payload ? { payload } : {}) });
+      expect([method, url, res.statusCode]).toEqual([method, url, 404]);
+    }
+    for (const [url, file] of [
+      ["/listings/sold/images", multipart("cover.png", "image/png", "png")],
+      ["/listings/sold/assets", multipart("more.zip", "application/zip", "zip")],
+    ] as const) {
+      const res = await t.app.inject({
+        method: "POST",
+        url,
+        headers: { ...seller, "content-type": file.contentType },
+        payload: file.payload,
+      });
+      expect([url, res.statusCode]).toEqual([url, 404]);
+    }
+
+    const ids = (body: { listings: { id: string }[] } | { id: string }[]) =>
+      (Array.isArray(body) ? body : body.listings).map((l) => l.id);
+    for (const [url, headers] of [
+      ["/listings", {}],
+      ["/listings?q=Pensule", {}],
+      ["/listings?user_id=seller", {}],
+      ["/listings?user_id=seller&active=false", {}],
+      ["/listings?q=Pensule&user_id=seller", {}],
+      ["/me/listings", seller],
+      ["/me/listings?active=false", seller],
+      ["/users/seller/listings", {}],
+      ["/users/seller/listings?active=false", {}],
+      ["/me/favorites", buyer],
+    ] as const) {
+      const res = await t.app.inject({ method: "GET", url, headers });
+      expect([url, res.statusCode, ids(res.json())]).toEqual([url, 200, []]);
+    }
+    const suggest = await t.app.inject({ method: "GET", url: "/listings/suggest?q=Pensule" });
+    expect(suggest.json()).toEqual([]);
+
+    const stats = await t.app.inject({ method: "GET", url: "/users/me/stats", headers: seller });
+    expect(stats.json()).toMatchObject({
+      listings: { active: 0, inactive: 0, expired: 0, expiring_soon: 0, weekly_post_count: 1 },
+    });
+  });
+});
+
+describe("activating a listing", () => {
+  let t: TestApp;
+  afterEach(async () => {
+    await t?.app.close();
+  });
+
+  async function seller() {
+    t = await startTestApp();
+    await t.ctx.db
+      .insertInto("users")
+      .values({ id: "seller", email: "seller@test.ro", password_hash: "x", email_verified: 1 })
+      .execute();
+    return t.bearer("seller");
+  }
+
+  async function create(headers: Record<string, string>, active: boolean, title = "Un anunț de test") {
+    const res = await t.app.inject({
+      method: "POST",
+      url: "/listings",
+      headers,
+      payload: { title, description: "O descriere destul de lungă", category: "grafica", active },
+    });
+    expect(res.statusCode).toBe(200);
+    return res.json<{ id: string }>().id;
+  }
+
+  async function addFile(listingId: string) {
+    await t.ctx.db
+      .insertInto("listing_assets")
+      .values({
+        listing_id: listingId,
+        s3_key: `listings/${listingId}/assets/a.zip`,
+        original_filename: "a.zip",
+        content_type: "application/zip",
+        file_size_bytes: 4,
+        position: 0,
+      })
+      .execute();
+  }
+
+  const activate = (id: string, headers: Record<string, string>) =>
+    t.app.inject({ method: "POST", url: `/listings/${id}/activate`, headers });
+
+  it("refuses a draft with no file", async () => {
+    const headers = await seller();
+    const draft = await create(headers, false);
+    const res = await activate(draft, headers);
+    expect([res.statusCode, res.json()]).toEqual([
+      422,
+      { error: "cel puțin un fișier descărcabil este necesar pentru publicare" },
+    ]);
+  });
+
+  it("refuses a draft whose details publishing would refuse", async () => {
+    const headers = await seller();
+    const draft = await create(headers, false, "Abc");
+    await addFile(draft);
+    const res = await activate(draft, headers);
+    expect([res.statusCode, res.json()]).toEqual([422, { error: "Invalid listing data" }]);
+  });
+
+  it("refuses a draft with a file when five listings went live this week", async () => {
+    const headers = await seller();
+    for (let i = 0; i < 5; i++) await create(headers, true);
+    const draft = await create(headers, false);
+    await addFile(draft);
+    expect((await activate(draft, headers)).statusCode).toBe(429);
+  });
+
+  it("re-activates a listing published before, with no weekly check", async () => {
+    const headers = await seller();
+    const old = await create(headers, true);
+    await addFile(old);
+    await t.ctx.db
+      .updateTable("listings")
+      .set({ published_at: sql<string>`datetime('now', '-10 days')` })
+      .where("id", "=", old)
+      .execute();
+    expect((await t.app.inject({ method: "POST", url: `/listings/${old}/deactivate`, headers })).statusCode).toBe(200);
+    for (let i = 0; i < 5; i++) await create(headers, true);
+    const res = await activate(old, headers);
+    expect([res.statusCode, res.json<{ active: boolean }>().active]).toEqual([200, true]);
   });
 });

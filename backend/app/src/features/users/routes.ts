@@ -233,22 +233,23 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
 
       const listings = await ctx.db
         .selectFrom("listings")
-        .select(["id", "active", "expires_at", "created_at"])
+        .select(["id", "active", "expires_at", "created_at", "deleted_at"])
         .where("user_id", "=", userId)
         .execute();
+      const shown = listings.filter((l) => l.deleted_at === null);
 
-      const active = listings.filter((l) => {
+      const active = shown.filter((l) => {
         const expiresAt = toDate(l.expires_at);
         return l.active && expiresAt > now;
       }).length;
-      const inactive = listings.filter((l) => !l.active).length;
-      const expired = listings.filter((l) => {
+      const inactive = shown.filter((l) => !l.active).length;
+      const expired = shown.filter((l) => {
         const expiresAt = toDate(l.expires_at);
         return expiresAt <= now;
       }).length;
 
       const threeDaysFromNow = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
-      const expiring_soon = listings.filter((l) => {
+      const expiring_soon = shown.filter((l) => {
         const expiresAt = toDate(l.expires_at);
         return l.active && expiresAt > now && expiresAt <= threeDaysFromNow;
       }).length;
@@ -465,7 +466,8 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
       let query = ctx.db
         .selectFrom("listings")
         .select(["id", "title", "price_ron", "category", "active", "expires_at", "created_at", "user_id"])
-        .where("user_id", "=", id);
+        .where("user_id", "=", id)
+        .where("deleted_at", "is", null);
 
       if (active !== undefined) {
         const activeFlag = active === "true" ? 1 : 0;

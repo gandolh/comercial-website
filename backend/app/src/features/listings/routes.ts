@@ -1,9 +1,8 @@
 import type { FastifyPluginAsyncZod } from "@fastify/type-provider-zod";
 import { z } from "zod";
 import { fixedValidationMessage } from "../../lib/api-error.js";
-import { verifyToken } from "../../lib/tokens.js";
 import type { AppContext } from "../../context.js";
-import { ListingsRepository } from "../../db/listings-store.js";
+import { ListingsRepository, type ListingRow } from "../../db/listings-store.js";
 import { AssetsRepository } from "../../db/assets-store.js";
 import { ReviewsRepository } from "../../db/reviews-store.js";
 import {
@@ -16,7 +15,7 @@ import {
   type AssetResponse,
 } from "./helpers.js";
 import { AppError } from "../../lib/api-error.js";
-import { requireUserId } from "../../plugins/auth.js";
+import { optionalUserId, requireUserId } from "../../plugins/auth.js";
 import {
   listingCardSchema,
   listingDetailSchema,
@@ -24,19 +23,6 @@ import {
   listingsPageSchema,
   sellerPhoneSchema,
 } from "./schemas.js";
-
-function extractOptionalUserId(authHeader: string | undefined, jwtSecret: string): string | undefined {
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return undefined;
-  }
-
-  const token = authHeader.slice(7);
-  try {
-    return verifyToken(token, jwtSecret);
-  } catch {
-    return undefined;
-  }
-}
 
 export const CreateListingRequestSchema = z
   .object({
@@ -116,6 +102,33 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
   const repo = new ListingsRepository(ctx.db);
   const assetsRepo = new AssetsRepository(ctx.db);
   const reviewsRepo = new ReviewsRepository(ctx.db);
+
+  async function assertPublishable(listing: ListingRow, userId: string): Promise<void> {
+    const user = await ctx.db.selectFrom("users").selectAll().where("id", "=", userId).executeTakeFirst();
+
+    if (!user || !user.email_verified) {
+      throw AppError.forbidden();
+    }
+
+    if (
+      listing.title.length < 5 ||
+      listing.title.length > 200 ||
+      listing.description.length < 10 ||
+      !listing.category
+    ) {
+      throw AppError.validation("Invalid listing data");
+    }
+
+    const assets = await ctx.db.selectFrom("listing_assets").selectAll().where("listing_id", "=", listing.id).execute();
+    if (assets.length === 0) {
+      throw AppError.validation("cel puțin un fișier descărcabil este necesar pentru publicare");
+    }
+
+    const weeklyCount = await repo.countWeeklyListings(userId, listing.id);
+    if (weeklyCount >= 5) {
+      throw AppError.rateLimit();
+    }
+  }
 
   app.get(
     "/listings",
@@ -275,14 +288,14 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
     { schema: { params: idParamsSchema, response: { 200: listingDetailSchema } } },
     async (request, reply) => {
       const { id } = request.params;
-      const optionalUserId = extractOptionalUserId(request.headers.authorization, ctx.config.jwtSecret);
+      const viewerId = optionalUserId(request, ctx.config.jwtSecret);
 
       const listing = await repo.getById(id);
       if (!listing) {
         throw AppError.notFound();
       }
 
-      if (optionalUserId !== listing.user_id) {
+      if (viewerId !== listing.user_id) {
         const expiresAt = typeof listing.expires_at === "string" ? new Date(listing.expires_at) : listing.expires_at;
         if (!listing.active || expiresAt <= new Date()) {
           throw AppError.notFound();
@@ -367,7 +380,7 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
         throw AppError.forbidden();
       }
 
-      await repo.delete(id);
+      await repo.deleteOrHide(id);
 
       return reply.send({});
     },
@@ -387,30 +400,7 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
         throw AppError.forbidden();
       }
 
-      const user = await ctx.db.selectFrom("users").selectAll().where("id", "=", userId).executeTakeFirst();
-
-      if (!user || !user.email_verified) {
-        throw AppError.forbidden();
-      }
-
-      if (
-        listing.title.length < 5 ||
-        listing.title.length > 200 ||
-        listing.description.length < 10 ||
-        !listing.category
-      ) {
-        throw AppError.validation("Invalid listing data");
-      }
-
-      const assets = await ctx.db.selectFrom("listing_assets").selectAll().where("listing_id", "=", id).execute();
-      if (assets.length === 0) {
-        throw AppError.validation("cel puțin un fișier descărcabil este necesar pentru publicare");
-      }
-
-      const weeklyCount = await repo.countWeeklyListings(userId, id);
-      if (weeklyCount >= 5) {
-        throw AppError.rateLimit();
-      }
+      await assertPublishable(listing, userId);
 
       const updated = await repo.setActive(id, true);
 
@@ -488,6 +478,10 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
         typeof listing.expires_at === "string" ? new Date(listing.expires_at) : listing.expires_at;
       if (expiresAtForActivate <= new Date()) {
         throw AppError.conflict("listing has expired");
+      }
+
+      if (listing.published_at === null) {
+        await assertPublishable(listing, userId);
       }
 
       const updated = await repo.setActive(id, true);

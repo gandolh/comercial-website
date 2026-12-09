@@ -39,6 +39,7 @@ export class BundlesRepository {
       .innerJoin("listings", "listings.id", "bundle_items.child_listing_id")
       .selectAll("listings")
       .where("bundle_items.bundle_listing_id", "=", bundleListingId)
+      .where("listings.deleted_at", "is", null)
       .orderBy("bundle_items.position", "asc")
       .execute();
   }

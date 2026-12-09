@@ -95,6 +95,7 @@ export const favoritesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
         .selectFrom("listings")
         .select(["id", "title", "price_ron", "category", "active", "expires_at", "created_at", "user_id"])
         .where("id", "in", favoriteListingIds)
+        .where("deleted_at", "is", null)
         .execute();
 
       const coverImages = await ctx.db

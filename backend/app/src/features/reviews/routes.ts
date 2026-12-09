@@ -65,7 +65,12 @@ export const reviewsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx)
       const userId = requireUserId(request);
       const { id: listingId } = request.params;
 
-      const listing = await ctx.db.selectFrom("listings").select("id").where("id", "=", listingId).executeTakeFirst();
+      const listing = await ctx.db
+        .selectFrom("listings")
+        .select("id")
+        .where("id", "=", listingId)
+        .where("deleted_at", "is", null)
+        .executeTakeFirst();
       if (!listing) throw AppError.notFound();
 
       const purchased = await hasPaidOrder(ctx, userId, listingId);
@@ -87,7 +92,12 @@ export const reviewsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx)
     async (request, reply) => {
       const { id: listingId } = request.params;
 
-      const listing = await ctx.db.selectFrom("listings").select("id").where("id", "=", listingId).executeTakeFirst();
+      const listing = await ctx.db
+        .selectFrom("listings")
+        .select("id")
+        .where("id", "=", listingId)
+        .where("deleted_at", "is", null)
+        .executeTakeFirst();
       if (!listing) throw AppError.notFound();
 
       const [reviews, aggregate] = await Promise.all([repo.listByListing(listingId), repo.getAggregate(listingId)]);

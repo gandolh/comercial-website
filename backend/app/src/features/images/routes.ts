@@ -53,6 +53,7 @@ export const imagesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
         .selectFrom("listings")
         .select(["id", "user_id"])
         .where("id", "=", listingId)
+        .where("deleted_at", "is", null)
         .executeTakeFirst();
 
       if (!listing) throw AppError.notFound();
@@ -123,6 +124,7 @@ export const imagesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
         .selectFrom("listings")
         .select(["id", "user_id"])
         .where("id", "=", listingId)
+        .where("deleted_at", "is", null)
         .executeTakeFirst();
 
       if (!listing) throw AppError.notFound();
@@ -177,6 +179,7 @@ export const imagesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
         .selectFrom("listings")
         .select(["id", "user_id"])
         .where("id", "=", listingId)
+        .where("deleted_at", "is", null)
         .executeTakeFirst();
 
       if (!listing) throw AppError.notFound();

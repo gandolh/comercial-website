@@ -96,6 +96,7 @@ export const messagingRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
         .selectFrom("listings")
         .select(["id", "user_id"])
         .where("id", "=", listingId)
+        .where("deleted_at", "is", null)
         .executeTakeFirst();
 
       if (!listing) {

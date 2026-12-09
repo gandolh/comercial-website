@@ -24,6 +24,7 @@ export interface ListingRow {
   reminder_expiry_sent_at: string | null;
   is_bundle: number | boolean;
   published_at: string | null;
+  deleted_at: string | null;
 }
 
 export interface ExpiryReminderRow {
@@ -92,6 +93,15 @@ export class ListingsRepository {
   }
 
   async getById(id: string): Promise<ListingRow | undefined> {
+    return await this.db
+      .selectFrom("listings")
+      .selectAll()
+      .where("id", "=", id)
+      .where("deleted_at", "is", null)
+      .executeTakeFirst();
+  }
+
+  async getByIdIncludingHidden(id: string): Promise<ListingRow | undefined> {
     return await this.db.selectFrom("listings").selectAll().where("id", "=", id).executeTakeFirst();
   }
 
@@ -120,8 +130,19 @@ export class ListingsRepository {
       .executeTakeFirstOrThrow();
   }
 
-  async delete(id: string): Promise<void> {
-    await this.db.deleteFrom("listings").where("id", "=", id).execute();
+  async deleteOrHide(id: string): Promise<void> {
+    await this.db.transaction().execute(async (trx) => {
+      const order = await trx.selectFrom("orders").select("id").where("listing_id", "=", id).executeTakeFirst();
+      if (order) {
+        await trx
+          .updateTable("listings")
+          .set({ active: 0, deleted_at: sql<string>`datetime('now')` })
+          .where("id", "=", id)
+          .execute();
+      } else {
+        await trx.deleteFrom("listings").where("id", "=", id).execute();
+      }
+    });
   }
 
   async setActive(id: string, active: boolean): Promise<ListingRow> {
@@ -165,7 +186,7 @@ export class ListingsRepository {
   ): Promise<{ listings: ListingRow[]; total: number }> {
     const perPageClamped = Math.min(Math.max(perPage, 1), 50);
     const pageNumber = Math.max(page, 1);
-    let query = this.db.selectFrom("listings").where("user_id", "=", userId);
+    let query = this.db.selectFrom("listings").where("user_id", "=", userId).where("deleted_at", "is", null);
     if (filter.expired === true) {
       query = query.where(sql<SqlBool>`expires_at <= datetime('now')`);
     } else if (filter.active === true) {
@@ -217,7 +238,7 @@ export class ListingsRepository {
       );
     }
 
-    let query = this.db.selectFrom("listings").selectAll();
+    let query = this.db.selectFrom("listings").selectAll().where("listings.deleted_at", "is", null);
 
     if (userId) {
       query = query.where("user_id", "=", userId);
@@ -260,7 +281,8 @@ export class ListingsRepository {
 
     let countQuery: SelectQueryBuilder<Database, "listings", { count: number | string }> = this.db
       .selectFrom("listings")
-      .select(sql<number | string>`count(*)`.as("count"));
+      .select(sql<number | string>`count(*)`.as("count"))
+      .where("listings.deleted_at", "is", null);
 
     if (userId) {
       countQuery = countQuery.where("user_id", "=", userId);
@@ -312,7 +334,7 @@ export class ListingsRepository {
   ): Promise<{ listings: ListingRow[]; total: number }> {
     const ftsMatch = this.buildFtsQuery(q);
 
-    const extraConditions: string[] = [];
+    const extraConditions: string[] = ["l.deleted_at IS NULL"];
     const extraParams: unknown[] = [];
 
     if (userId) {
@@ -492,6 +514,7 @@ export class ListingsRepository {
       .selectFrom("listings")
       .select("title")
       .where("title", "like", `${q}%`)
+      .where("deleted_at", "is", null)
       .distinct()
       .limit(limit)
       .execute()) as Array<{ title: string }>;

@@ -39,7 +39,8 @@ function createInMemoryDb(): Kysely<DbSchema> {
       file_format   TEXT,
       file_size_bytes INTEGER,
       license_type  TEXT NOT NULL DEFAULT 'personal',
-      download_count INTEGER NOT NULL DEFAULT 0
+      download_count INTEGER NOT NULL DEFAULT 0,
+      deleted_at    TEXT
     );
   `);
 

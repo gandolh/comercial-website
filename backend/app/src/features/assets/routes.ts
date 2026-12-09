@@ -16,7 +16,7 @@ import { pipeline } from "node:stream/promises";
 import { createWriteStream, createReadStream } from "node:fs";
 import { mkdir, stat } from "node:fs/promises";
 import path from "node:path";
-import { requireUserId } from "../../plugins/auth.js";
+import { optionalUserId, requireUserId } from "../../plugins/auth.js";
 
 async function sendFirstDownloadNotification(ctx: AppContext, listingId: string, downloadCount: number): Promise<void> {
   if (downloadCount !== 1) return;
@@ -113,13 +113,22 @@ export const assetsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
 
   async function canDownloadListing(
     userId: string,
-    listing: { id: string; price_ron: number | null; user_id: string },
+    listing: { id: string; price_ron: number | null; user_id: string; deleted_at: string | null },
   ): Promise<boolean> {
-    if (isFree(listing.price_ron)) return true;
-    if (listing.user_id === userId) return true;
+    if (listing.deleted_at === null) {
+      if (isFree(listing.price_ron)) return true;
+      if (listing.user_id === userId) return true;
+    }
     const directOrder = await hasPaidOrder(ctx, userId, listing.id);
     if (directOrder) return true;
     return bundlesRepo.hasBundlePurchaseForChild(userId, listing.id);
+  }
+
+  async function assertCanDownload(userId: string, listingId: string): Promise<void> {
+    const listing = await listingsRepo.getByIdIncludingHidden(listingId);
+    if (!listing) throw AppError.notFound();
+    if (await canDownloadListing(userId, listing)) return;
+    throw listing.deleted_at === null ? AppError.forbidden() : AppError.notFound();
   }
 
   app.post(
@@ -198,8 +207,12 @@ export const assetsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
     async (request, reply) => {
       const { id: listingId } = request.params;
 
-      const listing = await listingsRepo.getById(listingId);
+      const listing = await listingsRepo.getByIdIncludingHidden(listingId);
       if (!listing) throw AppError.notFound();
+      if (listing.deleted_at !== null) {
+        const viewerId = optionalUserId(request, ctx.config.jwtSecret);
+        if (viewerId === undefined || !(await canDownloadListing(viewerId, listing))) throw AppError.notFound();
+      }
 
       const assets = await assetsRepo.getAssetsByListingId(listingId);
 
@@ -222,11 +235,7 @@ export const assetsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
       const userId = requireUserId(request);
       const { id: listingId } = request.params;
 
-      const listing = await listingsRepo.getById(listingId);
-      if (!listing) throw AppError.notFound();
-
-      const allowed = await canDownloadListing(userId, listing);
-      if (!allowed) throw AppError.forbidden();
+      await assertCanDownload(userId, listingId);
 
       const asset = await assetsRepo.getPrimaryAsset(listingId);
       if (!asset) throw AppError.notFound();
@@ -261,11 +270,7 @@ export const assetsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
       const userId = requireUserId(request);
       const { id: listingId, asset_id: assetId } = request.params;
 
-      const listing = await listingsRepo.getById(listingId);
-      if (!listing) throw AppError.notFound();
-
-      const allowed = await canDownloadListing(userId, listing);
-      if (!allowed) throw AppError.forbidden();
+      await assertCanDownload(userId, listingId);
 
       const asset = await assetsRepo.getAssetByIdForListing(assetId, listingId);
       if (!asset) throw AppError.notFound();

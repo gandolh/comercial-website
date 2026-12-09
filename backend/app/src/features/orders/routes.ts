@@ -32,6 +32,7 @@ const orderSchema = z.object({
   created_at: z.string(),
   paid_at: z.string().nullable(),
   listing_title: z.string().nullable(),
+  listing_hidden: z.boolean(),
 });
 const checkoutReplySchema = z.object({
   order: orderSchema,
@@ -40,7 +41,12 @@ const checkoutReplySchema = z.object({
 });
 const markPaidReplySchema = z.object({ message: z.string(), order: orderSchema });
 
-function toOrderResponse(row: Selectable<OrdersTable>, listingTitle: string | null) {
+interface OrderedListing {
+  title: string;
+  hidden: boolean;
+}
+
+function toOrderResponse(row: Selectable<OrdersTable>, listing: OrderedListing | undefined) {
   return {
     id: row.id,
     buyer_user_id: row.buyer_user_id,
@@ -53,19 +59,24 @@ function toOrderResponse(row: Selectable<OrdersTable>, listingTitle: string | nu
     provider_ref: row.provider_ref ?? null,
     created_at: row.created_at,
     paid_at: row.paid_at ?? null,
-    listing_title: listingTitle,
+    listing_title: listing?.title ?? null,
+    listing_hidden: listing?.hidden ?? false,
   };
 }
 
-async function listingTitles(ctx: AppContext, listingIds: string[]): Promise<Map<string, string>> {
+async function orderedListings(ctx: AppContext, listingIds: string[]): Promise<Map<string, OrderedListing>> {
   if (listingIds.length === 0) return new Map();
-  const rows = await ctx.db.selectFrom("listings").select(["id", "title"]).where("id", "in", listingIds).execute();
-  return new Map(rows.map((row) => [row.id, row.title]));
+  const rows = await ctx.db
+    .selectFrom("listings")
+    .select(["id", "title", "deleted_at"])
+    .where("id", "in", listingIds)
+    .execute();
+  return new Map(rows.map((row) => [row.id, { title: row.title, hidden: row.deleted_at !== null }]));
 }
 
 async function withTitle(ctx: AppContext, row: Selectable<OrdersTable>) {
-  const titles = await listingTitles(ctx, [row.listing_id]);
-  return toOrderResponse(row, titles.get(row.listing_id) ?? null);
+  const listings = await orderedListings(ctx, [row.listing_id]);
+  return toOrderResponse(row, listings.get(row.listing_id));
 }
 
 export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) => {
@@ -83,6 +94,7 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
         .selectFrom("listings")
         .select(["id", "user_id", "title", "price_ron", "active"])
         .where("id", "=", listingId)
+        .where("deleted_at", "is", null)
         .executeTakeFirst();
       if (!listing) throw AppError.notFound();
       if (!listing.active) throw AppError.validation("Anunțul nu este activ");
@@ -104,7 +116,7 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
 
       if (existingOrder?.status === "paid") {
         return reply.status(200).send({
-          order: toOrderResponse(existingOrder, listing.title),
+          order: toOrderResponse(existingOrder, { title: listing.title, hidden: false }),
           checkout_url: null,
           already_paid: true,
         });
@@ -159,7 +171,7 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
       const order = await ctx.db.selectFrom("orders").selectAll().where("id", "=", orderId).executeTakeFirstOrThrow();
 
       return reply.status(201).send({
-        order: toOrderResponse(order, listing.title),
+        order: toOrderResponse(order, { title: listing.title, hidden: false }),
         checkout_url: checkoutResult.checkoutUrl,
         already_paid: false,
       });
@@ -177,8 +189,8 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
         .where("buyer_user_id", "=", userId)
         .orderBy("created_at", "desc")
         .execute();
-      const titles = await listingTitles(ctx, [...new Set(rows.map((row) => row.listing_id))]);
-      return reply.send(rows.map((row) => toOrderResponse(row, titles.get(row.listing_id) ?? null)));
+      const listings = await orderedListings(ctx, [...new Set(rows.map((row) => row.listing_id))]);
+      return reply.send(rows.map((row) => toOrderResponse(row, listings.get(row.listing_id))));
     },
   );
 

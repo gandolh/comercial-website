@@ -50,3 +50,13 @@ export function requireUserId(request: FastifyRequest): string {
   if (request.userId === undefined) throw AppError.unauthorized();
   return request.userId;
 }
+
+export function optionalUserId(request: FastifyRequest, secret: string): string | undefined {
+  const authHeader = request.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) return undefined;
+  try {
+    return verifyToken(authHeader.slice(7), secret);
+  } catch {
+    return undefined;
+  }
+}
