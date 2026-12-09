@@ -4,8 +4,8 @@
 **Builder:** Sonnet: one small shell component change, one menu item, and e2e checks.
 **Before you start:** run `brief-board guide` ([corpus/CLAUDE.md](../../CLAUDE.md)).
 
-Filed 2026-12-09 from two todos, [the cookie banner drops focus](../../../todos/the-cookie-banner-drops-focus.md) and
-[the user menu has no orders](../../../todos/the-user-menu-has-no-orders.md). After this brief, the banner is the second
+Filed 2026-12-09 from two todos, [the cookie banner drops focus](../../todos/the-cookie-banner-drops-focus.md) and
+[the user menu has no orders](../../todos/the-user-menu-has-no-orders.md). After this brief, the banner is the second
 Tab stop, closing it from the keyboard leaves focus in the page, and a signed-in buyer finds Comenzile mele in the
 account menu.
 
