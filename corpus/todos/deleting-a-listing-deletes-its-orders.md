@@ -1,6 +1,8 @@
 # Deleting a listing deletes its orders
 
-**Status:** open
+**Status:** promoted (brief 39)
+
+> Promoted to [brief 39](../briefs/todo/39-deleting-a-sold-listing-hides-it-and-activating-a-draft-checks-what-publishing-checks.md) on 2026-12-09: the owner chose to hide a listing once it has an order.
 
 Captured 2026-12-02, during brief 34's Sell walk.
 
