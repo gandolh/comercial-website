@@ -1,5 +1,6 @@
 import { API_BASE } from "./api-url";
 import axios from "axios";
+import { isSignInPath } from "./sign-in";
 
 export const axiosInstance = axios.create({
   baseURL: API_BASE,
@@ -17,8 +18,10 @@ axiosInstance.interceptors.response.use(
     if (error.response?.status === 401 && !error.config?.url?.endsWith("/auth/login")) {
       localStorage.removeItem("auth_token");
       const base = import.meta.env.BASE_URL;
-      const here = `/${window.location.pathname.slice(base.length)}${window.location.search}`;
-      window.location.href = `${base}autentificare?next=${encodeURIComponent(here)}`;
+      const path = `/${window.location.pathname.slice(base.length)}`;
+      if (!isSignInPath(path)) {
+        window.location.href = `${base}autentificare?next=${encodeURIComponent(path + window.location.search)}`;
+      }
     }
     return Promise.reject(error);
   },

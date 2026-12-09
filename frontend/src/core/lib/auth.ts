@@ -22,6 +22,21 @@ interface AuthState {
   setUser: (user: User) => void;
 }
 
+const STALE = 401;
+
+function okOrStale(status: number): boolean {
+  return (status >= 200 && status < 300) || status === STALE;
+}
+
+async function signedInUser(): Promise<User | null> {
+  try {
+    const response = await axiosInstance.get<User>("/users/me", { validateStatus: okOrStale });
+    return response.status === STALE ? null : response.data;
+  } catch {
+    return null;
+  }
+}
+
 export const useAuth = create<AuthState>((set) => ({
   user: null,
   isAuthenticated: false,
@@ -42,13 +57,13 @@ export const useAuth = create<AuthState>((set) => ({
     }
 
     set({ isHydrating: true });
-    try {
-      const response = await axiosInstance.get<User>("/users/me");
-      set({ user: response.data, isAuthenticated: true, isHydrating: false });
-    } catch {
-      localStorage.removeItem("auth_token");
-      set({ user: null, isAuthenticated: false, isHydrating: false });
+    const user = await signedInUser();
+    if (user) {
+      set({ user, isAuthenticated: true, isHydrating: false });
+      return;
     }
+    localStorage.removeItem("auth_token");
+    set({ user: null, isAuthenticated: false, isHydrating: false });
   },
   setUser: (user) => {
     set({ user });
