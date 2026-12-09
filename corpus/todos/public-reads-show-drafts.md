@@ -26,3 +26,12 @@ Captured 2026-12-09 by brief 39's builder; the first item was confirmed in the c
   (`frontend/src/app/modules/listings/services/listings.ts`). Check whether the listing page's download works today. Promoted: [brief 40](../briefs/done/40-public-reads-show-only-published-listings-and-the-hidden-listings-loose-ends.md).
 - **Unused store methods:** `getOldestWeeklyListing` and `getByUserId` in `backend/app/src/db/listings-store.ts` have
   no caller; knip doesn't check class members here. Promoted: [brief 40](../briefs/done/40-public-reads-show-only-published-listings-and-the-hidden-listings-loose-ends.md).
+
+Found by brief 40's builder, 2026-12-09, not yet promoted:
+
+- **`GET /listings?active=false` is read as true.** `z.coerce.boolean()` turns the string "false" into true
+  (`features/listings/routes.ts`, `ListingFiltersSchema`), so the seller's own "inactive" filter on that route can't
+  work. A string enum ("true" | "false") parsed by hand fixes it.
+- **The stats' `week_resets_at` still reads `created_at`**, not `published_at` (`features/users/routes.ts`), so the
+  reset date can disagree with brief 37's limit.
+- **`GET /listings/:id/download` has no caller** in the frontend since brief 40.
