@@ -485,3 +485,7 @@ deploy with `node cli.ts piataro all`.
 ## [2026-12-09] done | Task 40: public reads show only published listings, and the hidden listing's loose ends
 
 Promoted from the todo brief 39 left. A stranger now lists only active, unexpired listings of a seller; the stats' weekly count uses the publish rule; a bundle-only child hides on delete; hidden listings leave favourites, plain-text their conversation and send no download email. The listing page's download button (it saved `undefined.html`) saves the file. Ready for deploy with `node cli.ts piataro all`.
+
+## [2026-12-09] done | Task 41: the help page answers only what the demo does
+
+Promoted from the todo about Ajutor's promises. Four questions about features the demo lacks (sign-up, password reset, payment methods, malware refund) are gone; the download answer points at Comenzile mele in the account menu. `e2e/help.spec.ts` covers it. Ready for deploy with `node cli.ts piataro deploy`.

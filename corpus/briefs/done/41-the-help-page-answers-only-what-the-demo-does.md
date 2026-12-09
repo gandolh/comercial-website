@@ -64,3 +64,9 @@ The controller's calls (2026-12-09), quoted:
 ## Owner steps
 
 Frontend only: `node cli.ts piataro deploy` from vps-deploy.
+
+## Outcome
+
+Done 2026-12-09. Ajutor lists 12 questions in five sections; the four removed questions are gone and the download
+answer reads as decided. `frontend/e2e/help.spec.ts` failed on the old page and passes now. Frontend only; ready for
+deploy with `node cli.ts piataro deploy`.

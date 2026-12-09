@@ -2,7 +2,7 @@
 
 **Status:** promoted
 
-Promoted 2026-12-09 to [brief 41](../briefs/todo/41-the-help-page-answers-only-what-the-demo-does.md).
+Promoted 2026-12-09 to [brief 41](../briefs/done/41-the-help-page-answers-only-what-the-demo-does.md).
 
 Captured 2026-12-02, during brief 33. Brief 33 made two answers on Ajutor
 (`frontend/src/app/modules/legal/pages/AjutorPage.tsx`) true: "Cum primesc factura?" (no invoices in a fake-payments
