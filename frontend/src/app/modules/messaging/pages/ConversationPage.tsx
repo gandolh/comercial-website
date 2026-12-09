@@ -102,16 +102,18 @@ export const ConversationPage: React.FC = () => {
           </div>
         </div>
 
-        <Link
-          to={`/anunturi/${currentConversation.listing.id}`}
-          className="rounded-full p-2 text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary"
-          title={t("common:messaging.view_listing")}
-          aria-label={t("common:messaging.view_listing")}
-        >
-          <span className="material-symbols-outlined text-xl" aria-hidden="true">
-            info
-          </span>
-        </Link>
+        {!currentConversation.listing.listing_hidden && (
+          <Link
+            to={`/anunturi/${currentConversation.listing.id}`}
+            className="rounded-full p-2 text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary"
+            title={t("common:messaging.view_listing")}
+            aria-label={t("common:messaging.view_listing")}
+          >
+            <span className="material-symbols-outlined text-xl" aria-hidden="true">
+              info
+            </span>
+          </Link>
+        )}
       </div>
 
       <div

@@ -143,16 +143,6 @@ export async function fetchSellerPhone(listingId: string): Promise<string> {
   return response.data.phone;
 }
 
-export interface DownloadAssetResponse {
-  download_url: string;
-  filename: string;
-}
-
-export async function downloadAsset(listingId: string): Promise<DownloadAssetResponse> {
-  const response = await axiosInstance.get<DownloadAssetResponse>(`/listings/${listingId}/download`);
-  return response.data;
-}
-
 export interface ListingAssetMeta {
   id: string;
   original_filename: string;
@@ -185,4 +175,11 @@ export async function saveAssetFile(listingId: string, assetId: string, filename
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(objectUrl);
+}
+
+export async function savePrimaryFile(listingId: string): Promise<void> {
+  const assets = await fetchListingAssets(listingId);
+  const primary = [...assets].sort((a, b) => a.position - b.position)[0];
+  if (!primary) throw new Error("The listing has no file");
+  await saveAssetFile(listingId, primary.id, primary.original_filename);
 }

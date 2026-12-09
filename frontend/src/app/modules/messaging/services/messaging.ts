@@ -16,6 +16,7 @@ export interface ListingCardResponse {
   posted_at: string;
   active: boolean;
   expires_at: string;
+  listing_hidden: boolean;
 }
 
 export interface MessagePreview {

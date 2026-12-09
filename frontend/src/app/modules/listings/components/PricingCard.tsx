@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "@core/lib/auth";
 import { useNavigate } from "@core/lib/router";
 import { useState } from "react";
-import { downloadAsset } from "@app/modules/listings/services/listings";
+import { savePrimaryFile } from "@app/modules/listings/services/listings";
 import { Button } from "@core/components/ui";
 import { Panel } from "./Panel";
 import { ContactSellerModal } from "@app/modules/messaging/components/ContactSellerModal";
@@ -44,13 +44,7 @@ export function PricingCard({
     }
     setIsDownloading(true);
     try {
-      const result = await downloadAsset(listingId);
-      const link = document.createElement("a");
-      link.href = result.download_url;
-      link.download = result.filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      await savePrimaryFile(listingId);
     } catch (error) {
       // eslint-disable-next-line no-console -- a developer diagnostic; the user is told through the UI
       console.error("Download failed:", error);
