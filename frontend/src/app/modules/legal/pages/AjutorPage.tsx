@@ -9,14 +9,6 @@ const FAQ_ITEMS = [
     category: "Cont și autentificare",
     questions: [
       {
-        q: "Cum îmi creez un cont?",
-        a: 'Apasă butonul „Înregistrare" din bara de navigare, completează adresa de email și parola, apoi confirmă adresa din emailul primit.',
-      },
-      {
-        q: "Am uitat parola. Ce fac?",
-        a: 'Pe pagina de autentificare, apasă „Am uitat parola" și introdu adresa de email. Vei primi un link de resetare în câteva minute. Verifică și folderul Spam.',
-      },
-      {
         q: "Pot avea mai multe conturi?",
         a: "Nu. Fiecare utilizator poate deține un singur cont activ. Conturile duplicate pot fi suspendate.",
       },
@@ -50,7 +42,7 @@ const FAQ_ITEMS = [
     questions: [
       {
         q: "Cum descarc un activ achiziționat?",
-        a: "După achiziție, butonul de descărcare apare pe pagina anunțului. Fișierul este disponibil și în istoricul de achiziții din contul tău.",
+        a: "După achiziție, butonul de descărcare apare pe pagina anunțului. Toate comenzile tale, cu fișierele lor, sunt și în Comenzile mele, din meniul contului.",
       },
       {
         q: "Pot descărca de mai multe ori?",
@@ -67,10 +59,6 @@ const FAQ_ITEMS = [
     category: "Plăți și facturare",
     questions: [
       {
-        q: "Ce metode de plată acceptați?",
-        a: "Acceptăm card bancar (Visa, Mastercard) și transfer bancar. Mai multe metode vor fi adăugate în curând.",
-      },
-      {
         q: "Cum primesc factura?",
         a: "Mercatus nu emite facturi: este o demonstrație, iar plățile sunt simulate. Comenzile tale apar în „Comenzile mele”.",
       },
@@ -83,10 +71,6 @@ const FAQ_ITEMS = [
       {
         q: "Cum raportez un anunț suspect?",
         a: "Pe pagina anunțului, apasă „Raportează anunțul”. Se deschide un email către suport cu adresa anunțului: scrie motivul și trimite-l.",
-      },
-      {
-        q: "Ce fac dacă un fișier descărcat conține malware?",
-        a: "Contactează-ne imediat la suport@mercatus.example cu dovezile necesare. Vom suspenda anunțul și vom procesa rambursarea.",
       },
     ],
   },
