@@ -1,8 +1,8 @@
 # Numbers in list addresses are quoted
 
-**Status:** promoted (brief 36)
+**Status:** promoted (brief 36, built and closed 2026-12-09)
 
-> Promoted to [brief 36](../briefs/todo/36-a-stale-token-stays-quiet-and-addresses-carry-plain-numbers.md) on 2026-12-09.
+> Promoted to [brief 36](../briefs/done/36-a-stale-token-stays-quiet-and-addresses-carry-plain-numbers.md) on 2026-12-09.
 
 Captured 2026-12-02, during brief 33's function walk.
 

@@ -1,6 +1,6 @@
 ---
 summary: Dated snapshot (2026-11-23) — Mercatus (PiațăRo until 2026-11-21) as a deployed demo; briefs 01-30 are done (one line each), 10-27 wait for a deploy (21-27: the Roman identity and the rename), and the owner's steps.
-updated: 2026-12-02
+updated: 2026-12-09
 ---
 
 # Status — 2026-11-13
@@ -45,6 +45,7 @@ updates 2026-10-23. On 2026-11-03 the owner decided it becomes a deployed demo
 - 32 (done, dev-only): `seed:dev` also adds a TypeScript step with six accounts, 41 more listings across the thirteen categories, generated pictures, orders, reviews, messages and favorites; `PIATARO_E2E_PASSWORD` sets the dev accounts' password. Nothing ships to the server. [Brief 32](../briefs/done/32-a-richer-dev-seed-for-every-screen.md).
 - 33 (done, ready for deploy): the public screens pass axe (serious and critical, tags `wcag2a`, `wcag2aa`, `wcag21aa`) at 1280 and 390 in both themes, in `e2e/a11y.spec.ts` with `@axe-core/playwright` 4.14.1; a skip link lands on `main`; the dead controls are wired (how it works, share, email, report) or gone (notifications); the home search no longer leaves on the first key, a seller's profile lists their listings, and a wrong password is said on the sign-in page instead of reloading it. Four todos filed (the listing page's reading order, the cookie banner's lost focus, the help page's untrue answers, quoted numbers in list addresses); the dashboard's overflow at 390, older than 33, is left to 34. [Brief 33](../briefs/done/33-accessibility-and-function-the-public-screens.md).
 - 34 (done, ready for deploy): the signed-in screens pass the same axe check (12 screens, 1280 and 390, light and dark, in `e2e/a11y.spec.ts`), and the eight things the owner does behind the sign-in (sell, buy, talk, review, earn, keep, settings, sign out and back) were walked at both widths on the scratch seed and work. Fixed on the way: Favorites listed nothing, Orders showed ids (the API names each order's listing), an edit, pause or activate said it failed, contacting a seller opened nothing, another buyer's review showed as yours, the unread mark stayed, the wizard jumped steps, signed-in pages lost the way back after sign in, and the dashboard overflowed at 390. Six todos filed (orders deleted with their listing, drafts using the weekly limit, drag-only picture order, the edit page's files, orders missing from the user menu, a stale token on public pages). [Brief 34](../briefs/done/34-accessibility-and-function-the-signed-in-screens.md).
+- 36 (done, ready for deploy): a stale token no longer sends a public page to sign in (the load-time `/users/me` call answers its own 401), the sign-in page never redirects to itself, and the way back after sign in stays inside the app; list addresses carry plain numbers (`?pagina=2`), and an all-digit id reads back whole. Frontend only. [Brief 36](../briefs/done/36-a-stale-token-stays-quiet-and-addresses-carry-plain-numbers.md).
 
 ## Owed by the owner
 

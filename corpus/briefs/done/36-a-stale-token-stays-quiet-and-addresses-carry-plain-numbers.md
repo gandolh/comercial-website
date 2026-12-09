@@ -138,3 +138,49 @@ The builder's technical calls, made while writing this brief:
 
 - None asked. The owner said on 2026-12-09 that todos may be promoted from the backlog; the calls above are the
   controller's and the builder's.
+
+## Outcome (2026-12-09)
+
+Built in one session. Commits `025bb52` (this brief and the two todos), `7a5762f` (the stale token), `beefd62` (the
+plain numbers), then this closeout. Ready for deploy with `node cli.ts piataro deploy`; no file under `backend/` changed.
+
+**The stale token.** `hydrate` asks `/users/me` with a `validateStatus` that takes a 401 as an answer, so the 401
+handler never sees it. A 401, or any other failure, clears the token and the store, and the page stays. The handler in
+`axios.ts` skips the redirect on `/autentificare` and the pages under it, under `/` and under `/piataro/`.
+`useLoginMutation` follows `next` through `safeNextPath` (`frontend/src/core/lib/sign-in.ts`). It keeps a path that
+starts with a single `/`, resolves to the same origin and is not a sign-in page, and returns `/` for anything else.
+
+**The plain numbers.** `parseSearch` and `stringifySearch` live in `frontend/src/core/lib/router.ts`, and
+`routes/index.tsx` passes them to the router. The writer reuses `entriesToSearchParams`, so page 2 reads `?pagina=2`
+and the price bounds `?pret_min=100`. The reader returns text only. It unwraps an old quoted value only when the old
+writer made it, so `?pagina=%222%22` opens page 2 and `q="logo"` keeps its quotes.
+
+**Tests, failing first.** The unit tests came before the fix, with today's behaviour wired in under the new names (the
+router's default reader and writer, `next || "/"`). 10 of the 17 failed, each on the real fault: `?pagina=%222%22`,
+`?pret_min=%22100%22&pret_max=%225000%22`, `{ order_id: 3e+31 }`, numbers for `pagina` and `pret_min`, the typed quotes
+stripped from `q`, `?pagina=null` for an unset value, `//evil.example/cont` and `/autentificare` kept as the way back,
+Home's `hydrate` sending the page to `/autentificare?next=%2Fanunturi%2F…`, and the sign-in page sending itself to
+`/autentificare?next=%2Fautentificare%3Fnext%3D%252Fcont`. The other 7 cover what already held and must keep holding:
+a good token signs in, the way back from a signed-in page under `/` and `/piataro/`, the round trip. The six new e2e
+tests were not run on the old code.
+
+- `frontend/src/core/lib/axios.test.ts` drives the real axios instance and the real `hydrate` against a local HTTP
+  server that answers 401 (200 for a good token).
+- `sign-in.test.ts` holds `next`'s cases; `router.test.ts` the writer, the reader and the round trip, with the
+  32-digit id.
+- `frontend/e2e/stale-token.spec.ts` (new): a stale token on Home, a listing and the sign-in page is cleared and the
+  page stays; on `/cont` it lands on `/autentificare?next=%2Fcont`; signing in follows `next=/cont`, and goes Home for
+  `//example.com/cont` and for `/autentificare`. `category.spec.ts`: page 2's address reads `?pagina=2`, and
+  `?pagina=%222%22` opens page 2.
+
+**Checks.** `npm run check` exits 0 after the last code change (167 frontend unit tests). On a scratch stack
+(`seed:dev` into a scratch database, the API under `tsx`, Vite against it, a scratch password, no docker),
+`category`, `filters` and `stale-token` gave 16 passed, and `a11y.spec.ts`'s two sign-in tests 2 passed. Playwright
+1.63 wants Chromium headless shell build 1243, which this machine's browser cache no longer holds, so the run used a
+scratch config that extends the repo's and points at the cached build 1254. `bash corpus/lint.sh` exits 0.
+
+**Deviation.** `frontend/tsconfig.node.json`, outside this brief's files, gained `vite/client` in its types: the test
+program now reaches `axios.ts`, which reads `import.meta.env`.
+
+**Left alone.** The router matches paths without regard to case, so `next=/Autentificare` still returns to the form
+(a crafted link only). The root `CLAUDE.md` and `.claude/rules/web.md` still say the frontend has two vitest files.

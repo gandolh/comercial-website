@@ -450,3 +450,13 @@ failed, the contact dialog opening nothing, another buyer's review shown as your
 step jumps and the lost way back after sign in; the dashboard no longer overflows at 390. Keyboard and screen-reader
 checks were scripted. Six todos filed. Ready for deploy with `node cli.ts piataro server`, then
 `node cli.ts piataro deploy` (after the database rename, status.md step 8).
+
+## [2026-12-09] done | Task 36: a stale token stays quiet, and addresses carry plain numbers
+
+Promoted from two todos. A stale token in storage no longer sends Home or a listing to sign in: the load-time
+`/users/me` call answers its own 401 and clears the token, and `RequireSignIn` still sends the signed-in routes to sign
+in. The 401 handler stays put on the sign-in pages, and the way back after sign in is kept only for a path inside the
+app (`safeNextPath` in `frontend/src/core/lib/sign-in.ts`). The router has its own search reader and writer: page 2 reads
+`?pagina=2`, values come back as text so the seed's 32-digit order id stays whole, and old quoted addresses still open.
+10 of the 17 new unit tests failed on the old code first; the e2e ran on a scratch stack without docker (16 passed, plus
+the two sign-in tests). Ready for deploy with `node cli.ts piataro deploy`.
