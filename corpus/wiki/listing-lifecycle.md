@@ -1,6 +1,6 @@
 ---
 summary: The listing preview before publishing, and expiry and renewal in the dashboard.
-updated: 2026-11-03
+updated: 2026-12-09
 ---
 
 # Listing Lifecycle UI (Create, Preview, Renew, Expiry)
@@ -42,6 +42,8 @@ Listings expire 30 days after creation (see [business-rules](business-rules.md))
 ## Drafts (2026-11-03)
 
 The create wizard (`/adauga-anunt`) starts with an empty, inactive draft (`POST /listings` with
-`active: false`) and fills it step by step; only publishing (`POST /listings/:id/publish`) checks the
-title (5-200 characters), the description (10+) and at least one asset. A listing created live must be
+`active: false`) and fills it step by step; publishing (`POST /listings/:id/publish`) checks the
+title (5-200 characters), the description (10+), at least one asset and the weekly limit. Since brief 39,
+"Activează" on a draft that was never published (`published_at` null) runs the same checks; re-activating a
+listing published before checks only its expiry. A listing created live must be
 complete at once. "Anunțurile mele" lists the owner's listings with `GET /me/listings`.

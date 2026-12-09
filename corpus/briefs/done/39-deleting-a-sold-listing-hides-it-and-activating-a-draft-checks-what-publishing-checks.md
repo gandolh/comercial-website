@@ -170,3 +170,33 @@ The builder's technical calls:
 - A child listing bought only inside a bundle has no order row of its own, so deleting it still deletes it, and the
   bundle's buyer loses that file.
 - Deleting an unsold listing leaves its files on disk, today and after this brief.
+
+## Outcome (2026-12-09)
+
+Built as written, in two code commits (backend, frontend). The migration adds `listings.deleted_at`; a migrated scratch
+database has it null on all 46 rows. Seven new route tests failed on the old code on behaviour: the buyer's order list
+came back empty after the delete, the row was gone, the download answered 404, the stats dropped the listing from its
+week, and activate let three bad drafts go live. The 404 sweep also failed after the hide and before the filters. The
+two guards (deleting an unsold listing, re-activating a published one) pass on the old code; each failed with its
+condition removed by hand (the hide forced, the `published_at` check dropped: 429). `orders.spec.ts` failed on the old
+frontend (two links on the hidden order) and passes. The full check exits 0. The balance below zero on the old code was
+not observed: the test stops at the empty order list first. Nothing tests the weekly limit counting a hidden listing; it
+holds because `countWeeklyListings` has no `deleted_at` filter.
+
+Differences from the text above:
+
+- `listingTitles` became `orderedListings` (it returns the title and the hidden flag).
+- One new string, `orders.list.downloadError`, for a file that fails to save; the listing page logs such a failure only.
+- `listings-store.test.ts` builds its own `listings` table; it got the `deleted_at` column (no assertion changed).
+- `getAssetDownloadUrl` is no longer exported (its one caller is `saveAssetFile`, beside it).
+- `getOldestWeeklyListing` stays: knip checks no class members, so it never reports it (nor `getByUserId`; both have no
+  caller).
+- The seeded draft with no file ("Șablon în lucru — ciornă") is also expired, so activate stops it at the expiry check.
+- The public profile shows no reviews today, so "reviews stay on the seller's profile" is met by the rows staying.
+
+Noticed, not touched: the favorites count and `/me/favorites/ids` still count a hidden listing; a conversation about a
+hidden listing links to its 404 page; the first-download email can tell a seller about a listing they deleted; a hidden
+bundle's buyer sees only the bundle's own files in Comenzile mele; `PricingCard`'s `downloadAsset` expects JSON from a
+route that streams the file; `GET /users/:id/listings` and `GET /listings?user_id=` list a seller's drafts publicly;
+the stats' `weekly_post_count` counts `created_at`, not brief 37's published rule; the edit-page todo still says a delete
+costs the listing's orders.

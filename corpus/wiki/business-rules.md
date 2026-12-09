@@ -1,6 +1,6 @@
 ---
-summary: The enforced marketplace rules (listing rate limit, expiry, the publish requirement, pricing, the platform fee) and where each is checked.
-updated: 2026-11-12
+summary: The enforced marketplace rules (listing rate limit, expiry, the publish requirement, activating a draft, deleting a sold listing, pricing, the platform fee) and where each is checked.
+updated: 2026-12-09
 ---
 
 # Business Rules
@@ -12,6 +12,23 @@ Enforced constraints that define how the marketplace operates. All violations ar
 - **Rate limit:** Max **5 listings per 7-day rolling window** per user (free tier). Enforced in `services/listings.ts`.
 - **Expiry:** Every listing expires **30 days** after creation. Auto-set at creation time. Expired listings are invisible to buyers.
 - **Publish requirement:** A listing cannot be published until ≥1 downloadable asset file is attached. Preview images alone do not satisfy this.
+- **Activating a draft** (`POST /listings/:id/activate` on a listing whose `published_at` is null) runs the publish
+  route's checks through one helper, `assertPublishable` in `features/listings/routes.ts`: a verified email, the
+  details (title 5-200, description 10+, a category), a file, and the weekly limit without the listing itself (429).
+  Re-activating a listing published before checks nothing but its expiry (brief 39).
+- **Deleting a sold listing hides it** (owner, 2026-12-09; brief 39). `DELETE /listings/:id` on a listing with any
+  order, whatever its status, sets `listings.deleted_at` and `active = 0` in one transaction; a listing with no order
+  is deleted as before. The seller gets `{}` either way. A hidden listing:
+  - answers as if it didn't exist: `GET /listings/:id` is 404 (to its owner too), and it is gone from search, the
+    category and home lists, related listings, suggestions, bundle contents, the seller's public profile, Anunțurile
+    mele and its tab counts, and favorites; every write route on it (edit, delete, publish, activate, deactivate,
+    renew, pictures, files, bundle items, a review, a new conversation, checkout) answers 404;
+  - keeps its orders (`listing_hidden: true` on each, so Comenzile mele shows the title as plain text and lists the
+    files with a download button each), its reviews, its files on disk, the seller's sales and balance, and its
+    `published_at`, so it still counts toward that week's limit;
+  - lets only a buyer with a paid order on it, or on a bundle holding it, list (`GET /listings/:id/assets`) and
+    download its files; everyone else, the owner included, gets 404.
+  - `getById` in `db/listings-store.ts` leaves hidden rows out; `getByIdIncludingHidden` is for the buyer's files.
 
 ## Assets (downloadable files)
 

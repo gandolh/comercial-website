@@ -473,3 +473,11 @@ active rows). `isSignInPath` compares case-insensitively. Ready for deploy with 
 Promoted from two todos. The banner now comes right after the skip link in the Tab order and gives focus back on close
 (to where it came from, else `main`); the account menu lists Comenzile mele. Ready for deploy with
 `node cli.ts piataro deploy`.
+
+## [2026-12-09] done | Task 39: deleting a sold listing hides it, and activating a draft checks what publishing checks
+
+Promoted from a todo, with the owner's call to hide. A listing with any order is now hidden on delete
+(`listings.deleted_at`, inactive) instead of removed, so the buyer keeps the order and the files and the seller keeps
+the sale and the balance; every other read and write answers as if it didn't exist, and Comenzile mele lists a hidden
+listing's files with a download button each. Activate on a never-published draft runs the publish checks. Ready for
+deploy with `node cli.ts piataro all`.
