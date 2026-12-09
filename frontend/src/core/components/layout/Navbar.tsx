@@ -41,6 +41,12 @@ export function Navbar() {
       onClick: () => navigate("/cont/anunturi"),
     },
     {
+      key: "orders",
+      label: "Comenzile mele",
+      icon: "receipt_long",
+      onClick: () => navigate("/comenzi"),
+    },
+    {
       key: "settings",
       label: "Setări",
       icon: "settings",

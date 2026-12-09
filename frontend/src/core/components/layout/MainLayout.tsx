@@ -24,6 +24,7 @@ export function MainLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       <SkipLink />
+      <CookieConsent />
       <GlobalLoadingIndicator />
       <Navbar />
       <Suspense fallback={<PageLoader />}>
@@ -31,7 +32,6 @@ export function MainLayout() {
       </Suspense>
       <Footer />
       <BottomBar />
-      <CookieConsent />
     </div>
   );
 }

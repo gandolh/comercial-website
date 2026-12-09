@@ -149,3 +149,58 @@ test("signed in, the bar has no notifications button", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Adaugă anunț" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Notificări" })).toHaveCount(0);
 });
+
+test("Tab from the skip link reaches the cookie banner next", async ({ page }) => {
+  await page.goto("/");
+  const banner = page.getByRole("dialog", { name: "Notificare cookie-uri" });
+  await expect(banner).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Sari la conținut" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(true);
+});
+
+const closers = [
+  { name: "Esc", close: (page: Page) => page.keyboard.press("Escape") },
+  { name: "Respinge toate", close: (page: Page) => page.keyboard.press("Enter") },
+  { name: "Acceptă toate", close: (page: Page) => page.keyboard.press("Enter") },
+];
+
+for (const closer of closers) {
+  test(`closing the cookie banner with ${closer.name} leaves focus on main`, async ({ page }) => {
+    await page.goto("/");
+    const banner = page.getByRole("dialog", { name: "Notificare cookie-uri" });
+    await expect(banner).toBeVisible();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    if (closer.name !== "Esc") await banner.getByRole("button", { name: closer.name }).focus();
+    await closer.close(page);
+    await expect(banner).toBeHidden();
+    expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("MAIN");
+  });
+}
+
+test("closing the cookie banner returns focus to the element it came from", async ({ page }) => {
+  await page.goto("/");
+  const banner = page.getByRole("dialog", { name: "Notificare cookie-uri" });
+  await expect(banner).toBeVisible();
+  const link = page.locator("header").getByRole("link").first();
+  await link.focus();
+  await banner.getByRole("button", { name: "Respinge toate" }).focus();
+  await page.keyboard.press("Escape");
+  await expect(banner).toBeHidden();
+  await expect(link).toBeFocused();
+});
+
+test("the account menu lists Comenzile mele between Anunțurile mele and Setări, and it opens the orders", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openScreen(page, { ...home, signedIn: true });
+  await page.getByRole("button", { name: "Profil" }).click();
+  const names = await page.getByRole("menuitem").allTextContents();
+  const labels = names.map((n) => n.replace(/^[a-z_0-9]+/, "").trim());
+  expect(labels.slice(0, 4)).toEqual(["Contul meu", "Anunțurile mele", "Comenzile mele", "Setări"]);
+  await page.getByRole("menuitem", { name: /Comenzile mele/ }).click();
+  await expect(page).toHaveURL(/\/comenzi$/);
+});

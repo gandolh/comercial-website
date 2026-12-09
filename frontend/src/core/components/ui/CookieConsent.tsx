@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from "react";
+import { useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@core/components/ui/Button";
 import { Link } from "@core/lib/router";
@@ -9,28 +9,59 @@ export function CookieConsent() {
   const { t } = useTranslation();
   const [visible, setVisible] = useState(() => !localStorage.getItem(STORAGE_KEY));
 
+  const bannerRef = useRef<HTMLDivElement>(null);
+  const cameFrom = useRef<Element | null>(null);
+  const restoreFocus = useRef(false);
+
+  useLayoutEffect(() => {
+    if (visible || !restoreFocus.current) return;
+    restoreFocus.current = false;
+    const back = cameFrom.current;
+    const usable = back instanceof HTMLElement && back.isConnected && !back.closest("a[href='#main']");
+    if (usable) {
+      back.focus();
+      return;
+    }
+    const main = document.querySelector("main");
+    if (!main) return;
+    main.setAttribute("tabindex", "-1");
+    main.focus();
+  }, [visible]);
+
+  function close() {
+    restoreFocus.current = !!bannerRef.current?.contains(document.activeElement);
+    setVisible(false);
+  }
+
+  function handleFocus(event: FocusEvent<HTMLDivElement>) {
+    const from = event.relatedTarget;
+    if (from instanceof Element && !event.currentTarget.contains(from)) cameFrom.current = from;
+  }
+
   function handleAccept() {
     localStorage.setItem(STORAGE_KEY, "accepted");
-    setVisible(false);
+    close();
   }
 
   function handleReject() {
     localStorage.setItem(STORAGE_KEY, "rejected");
-    setVisible(false);
+    close();
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === "Escape") setVisible(false);
+    if (event.key === "Escape") close();
   }
 
   if (!visible) return null;
 
   return (
     <div
+      ref={bannerRef}
       role="dialog"
       aria-modal="false"
       aria-label={t("cookies.bannerLabel")}
       onKeyDown={handleKeyDown}
+      onFocus={handleFocus}
       className="fixed right-0 bottom-0 left-0 z-overlay border-t border-outline-variant bg-surface shadow-popup max-md:bottom-[calc(4rem+env(safe-area-inset-bottom))]"
     >
       <div className="mx-auto flex max-w-310 flex-col items-start gap-4 px-4 py-4 sm:flex-row sm:items-center sm:px-8 sm:py-5">
