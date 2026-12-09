@@ -83,3 +83,13 @@ test("the search results' title is user text when it repeats the query, and Cinz
   expect(await page.locator("h1").evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Cinzel");
   await expect(page.getByText(/^\d+ anunțuri găsite$|^1 anunț găsit$|^\d+ de anunțuri găsite$/)).toBeVisible();
 });
+
+test("page 2's address carries a plain number, and the old quoted address still opens page 2", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openScreen(page, allListings);
+  await page.getByRole("navigation", { name: "Paginare" }).getByRole("button", { name: "Pagina 2" }).click();
+  await expect(page).toHaveURL(/\/anunturi\?pagina=2$/);
+  await expect(page.getByRole("button", { name: "Pagina 2" })).toHaveAttribute("aria-current", "page");
+  await openScreen(page, { name: "all-quoted", path: "/anunturi?pagina=%222%22" });
+  await expect(page.getByRole("button", { name: "Pagina 2" })).toHaveAttribute("aria-current", "page");
+});

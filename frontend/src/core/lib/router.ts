@@ -64,6 +64,34 @@ function entriesToSearchParams(search: Record<string, unknown> | undefined) {
   return urlSearchParams;
 }
 
+export function stringifySearch(search: Record<string, unknown>): string {
+  const text = entriesToSearchParams(search).toString();
+  return text ? `?${text}` : "";
+}
+
+function unquoteOldValue(value: string): string {
+  if (!value.startsWith('"')) return value;
+  try {
+    const inner: unknown = JSON.parse(value);
+    if (typeof inner !== "string") return value;
+    JSON.parse(inner);
+    return inner;
+  } catch {
+    return value;
+  }
+}
+
+export function parseSearch(searchStr: string): Record<string, unknown> {
+  const search = Object.create(null) as Record<string, unknown>;
+  for (const [key, raw] of new URLSearchParams(searchStr)) {
+    const value = unquoteOldValue(raw);
+    const previous = search[key];
+    if (previous === undefined) search[key] = value;
+    else search[key] = Array.isArray(previous) ? [...(previous as unknown[]), value] : [previous, value];
+  }
+  return search;
+}
+
 export function useSearchParams(): [
   URLSearchParams,
   (args: URLSearchParams | Record<string, unknown> | ((prev: URLSearchParams) => URLSearchParams)) => void,

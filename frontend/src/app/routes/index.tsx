@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { Outlet, Router, createRoute, createRootRoute, type AnyRoute } from "@tanstack/react-router";
 import type { ModuleRoute } from "@app/routes/types";
+import { parseSearch, stringifySearch } from "@core/lib/router";
 import { MainLayout } from "@core/components/layout/MainLayout";
 import { AuthLayout } from "@core/components/layout/AuthLayout";
 import { ComingSoon } from "@core/components/ui/ComingSoon";
@@ -98,6 +99,8 @@ const routeTree = rootRoute.addChildren([
 export const router = new Router({
   routeTree,
   basepath: import.meta.env.BASE_URL.replace(/\/$/, "") || "/",
+  parseSearch,
+  stringifySearch,
 });
 
 export type AppRouter = typeof router;
