@@ -62,4 +62,5 @@ export interface ListingDetail {
   ratingAvg?: number | null;
   ratingCount?: number;
   isBundle?: boolean;
+  canDownload?: boolean;
 }

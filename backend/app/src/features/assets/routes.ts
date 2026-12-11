@@ -10,8 +10,7 @@ import type { ListingAssetsTable } from "../../db/schema.js";
 import type { AppContext } from "../../context.js";
 import { AssetsRepository } from "../../db/assets-store.js";
 import { ListingsRepository } from "../../db/listings-store.js";
-import { hasPaidOrder, isFree } from "../orders/index.js";
-import { BundlesRepository } from "../../db/bundles-store.js";
+import { canDownloadListing as canDownload } from "../orders/index.js";
 import { pipeline } from "node:stream/promises";
 import { createWriteStream, createReadStream } from "node:fs";
 import { mkdir, stat } from "node:fs/promises";
@@ -110,19 +109,12 @@ function getFileExtension(filename: string): string {
 export const assetsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) => {
   const assetsRepo = new AssetsRepository(ctx.db);
   const listingsRepo = new ListingsRepository(ctx.db);
-  const bundlesRepo = new BundlesRepository(ctx.db);
 
-  async function canDownloadListing(
+  function canDownloadListing(
     userId: string,
     listing: { id: string; price_ron: number | null; user_id: string; deleted_at: string | null },
   ): Promise<boolean> {
-    if (listing.deleted_at === null) {
-      if (isFree(listing.price_ron)) return true;
-      if (listing.user_id === userId) return true;
-    }
-    const directOrder = await hasPaidOrder(ctx, userId, listing.id);
-    if (directOrder) return true;
-    return bundlesRepo.hasBundlePurchaseForChild(userId, listing.id);
+    return canDownload(ctx, userId, listing);
   }
 
   async function assertCanDownload(userId: string, listingId: string): Promise<void> {

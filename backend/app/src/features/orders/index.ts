@@ -1,2 +1,2 @@
 export { ordersRoutes } from "./routes.js";
-export { hasPaidOrder, isFree } from "./service.js";
+export { canDownloadListing, hasPaidOrder, isFree } from "./service.js";

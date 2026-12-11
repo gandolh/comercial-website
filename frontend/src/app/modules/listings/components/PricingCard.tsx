@@ -18,6 +18,7 @@ interface PricingCardProps {
   viewCount: number;
   downloadCount?: number;
   isDigitalAsset?: boolean;
+  canDownload?: boolean;
 }
 
 export function PricingCard({
@@ -29,6 +30,7 @@ export function PricingCard({
   viewCount,
   downloadCount = 0,
   isDigitalAsset = false,
+  canDownload = false,
 }: PricingCardProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -93,14 +95,16 @@ export function PricingCard({
           </Link>
         ) : isDigitalAsset ? (
           <>
-            <Button
-              onClick={() => void handleDownload()}
-              disabled={isDownloading}
-              iconLeft="download"
-              className="w-full"
-            >
-              {isDownloading ? "Se descarcă..." : t("listing.download.button")}
-            </Button>
+            {canDownload && (
+              <Button
+                onClick={() => void handleDownload()}
+                disabled={isDownloading}
+                iconLeft="download"
+                className="w-full"
+              >
+                {isDownloading ? "Se descarcă..." : t("listing.download.button")}
+              </Button>
+            )}
             <Button variant="secondary" onClick={contact} iconLeft="mail" className="w-full">
               {t("listing.download.contactAuthor")}
             </Button>

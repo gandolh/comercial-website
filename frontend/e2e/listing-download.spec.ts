@@ -35,3 +35,10 @@ test("the listing page's download button saves the file of a free listing", asyn
   expect(free, "the dev seed has a free listing").toBeDefined();
   await saves(page, request, free?.id ?? "");
 });
+
+test("the listing page offers no download of a paid listing the viewer has not bought", async ({ page }) => {
+  const unbought = "20000000000000000000000000000005";
+  await openScreen(page, { name: "detail", path: `/anunturi/${unbought}`, signedIn: true });
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Descarcă asset" })).toHaveCount(0);
+});

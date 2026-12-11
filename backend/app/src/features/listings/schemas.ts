@@ -70,6 +70,7 @@ export const listingDetailSchema = z.object({
   rating_avg: z.number().nullable(),
   rating_count: z.number(),
   is_bundle: z.boolean(),
+  can_download: z.boolean(),
 });
 
 export const sellerPhoneSchema = z.object({ phone: z.string() });

@@ -187,11 +187,7 @@ export function ListingDetailPage() {
     return data?.priceRon != null && data.priceRon > 0;
   }, [data?.priceRon]);
 
-  const canDownload = useMemo(() => {
-    if (!isPaidListing) return true;
-    if (user?.id === data?.seller?.id) return true;
-    return hasPaidOrder;
-  }, [isPaidListing, user?.id, data?.seller?.id, hasPaidOrder]);
+  const canDownload = (data?.canDownload ?? false) || hasPaidOrder;
 
   const digitalSpecs = useMemo(() => {
     if (!isDigitalAsset || !data) return [];
@@ -299,6 +295,7 @@ export function ListingDetailPage() {
               viewCount={data.viewCount}
               downloadCount={data.downloadCount}
               isDigitalAsset={isDigitalAsset}
+              canDownload={canDownload}
             />
           </div>
 

@@ -143,6 +143,7 @@ export interface ListingDetailResponse {
   rating_avg: number | null;
   rating_count: number;
   is_bundle: boolean;
+  can_download: boolean;
 }
 
 export function toListingDetailResponse(
@@ -153,6 +154,7 @@ export function toListingDetailResponse(
   assets: AssetResponse[] = [],
   ratingAvg: number | null = null,
   ratingCount: number = 0,
+  canDownload: boolean = false,
 ): ListingDetailResponse {
   return {
     id: listing.id,
@@ -179,6 +181,7 @@ export function toListingDetailResponse(
     rating_avg: ratingAvg,
     rating_count: ratingCount,
     is_bundle: Boolean(listing.is_bundle),
+    can_download: canDownload,
   };
 }
 

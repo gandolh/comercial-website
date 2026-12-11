@@ -15,6 +15,7 @@ import {
   type AssetResponse,
 } from "./helpers.js";
 import { AppError } from "../../lib/api-error.js";
+import { canDownloadListing } from "../orders/index.js";
 import { optionalUserId, requireUserId } from "../../plugins/auth.js";
 import {
   listingCardSchema,
@@ -337,6 +338,7 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
         assetResponses,
         reviewAggregate.rating_avg,
         reviewAggregate.rating_count,
+        await canDownloadListing(ctx, viewerId ?? "", listing),
       );
 
       return reply.send(detail);

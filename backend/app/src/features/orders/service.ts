@@ -1,4 +1,5 @@
 import type { AppContext } from "../../context.js";
+import { BundlesRepository } from "../../db/bundles-store.js";
 
 export interface CheckoutResult {
   checkoutUrl: string;
@@ -47,4 +48,17 @@ export async function hasPaidOrder(ctx: AppContext, userId: string, listingId: s
     .where("status", "=", "paid")
     .executeTakeFirst();
   return !!order;
+}
+
+export async function canDownloadListing(
+  ctx: AppContext,
+  userId: string,
+  listing: { id: string; price_ron: number | null; user_id: string; deleted_at: string | null },
+): Promise<boolean> {
+  if (listing.deleted_at === null) {
+    if (isFree(listing.price_ron)) return true;
+    if (listing.user_id === userId) return true;
+  }
+  if (await hasPaidOrder(ctx, userId, listing.id)) return true;
+  return new BundlesRepository(ctx.db).hasBundlePurchaseForChild(userId, listing.id);
 }

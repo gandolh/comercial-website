@@ -88,6 +88,38 @@ describe("paid files", () => {
   });
 });
 
+describe("the listing detail's can_download", () => {
+  let t: TestApp;
+  afterEach(async () => {
+    await t?.app.close();
+  });
+
+  it("is true only where the download route would serve the file", async () => {
+    t = await startTestApp();
+    await paidListingWithAsset(t);
+    const flag = async (headers: Record<string, string>) =>
+      (await t.app.inject({ method: "GET", url: "/listings/paid", headers })).json<{ can_download: boolean }>()
+        .can_download;
+
+    expect(await flag({})).toBe(false);
+    expect(await flag(t.bearer("buyer"))).toBe(false);
+    expect(await flag(t.bearer("seller"))).toBe(true);
+
+    await t.ctx.db
+      .insertInto("orders")
+      .values({
+        buyer_user_id: "buyer",
+        listing_id: "paid",
+        seller_user_id: "seller",
+        amount_ron: 49,
+        status: "paid",
+        provider: "fake",
+      })
+      .execute();
+    expect(await flag(t.bearer("buyer"))).toBe(true);
+  });
+});
+
 describe("the asset upload's reply", () => {
   it("has no storage key", async () => {
     const t = await startTestApp();
