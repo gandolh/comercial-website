@@ -13,6 +13,9 @@ const STATUS_STYLES: Record<string, string> = {
   cancelled: "bg-surface-container-highest text-on-surface-variant",
 };
 
+const longDate = (value: string) =>
+  new Date(value).toLocaleDateString("ro-RO", { year: "numeric", month: "long", day: "numeric" });
+
 export function MyOrdersPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -94,13 +97,12 @@ export function MyOrdersPage() {
                       </Link>
                     )}
                   </h2>
-                  <p className="text-xs text-on-surface-variant">
-                    {new Date(order.created_at).toLocaleDateString("ro-RO", {
-                      year: "numeric",
-                      month: "long",
-                      day: "numeric",
-                    })}
-                  </p>
+                  <p className="text-xs text-on-surface-variant">{longDate(order.created_at)}</p>
+                  {order.files_updated_at && (
+                    <p className="text-xs text-on-surface-variant">
+                      {t("orders.list.filesUpdated", { date: longDate(order.files_updated_at) })}
+                    </p>
+                  )}
                 </div>
                 <span
                   className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap ${STATUS_STYLES[order.status] ?? STATUS_STYLES.cancelled}`}

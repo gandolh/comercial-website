@@ -64,6 +64,7 @@
     "sections": {
       "details": "Detalii",
       "photos": "Fotografii",
+      "files": "Fișiere",
       "locationPrice": "Locație și preț",
       "status": "Status"
     }
@@ -495,6 +496,7 @@
       "downloadAction": "Descarcă",
       "loading": "Se încarcă comenzile…",
       "downloadActionNamed": "Descarcă „{{title}}”",
+      "filesUpdated": "Fișiere actualizate pe {{date}}",
       "downloadError": "Nu am putut descărca fișierul. Încearcă din nou."
     },
     "confirmation": {

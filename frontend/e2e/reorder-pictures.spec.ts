@@ -19,7 +19,7 @@ async function openEditor(page: import("@playwright/test").Page, theme: Theme = 
       mimeType: "image/png",
       buffer: PNG,
     }));
-    await page.locator('input[type="file"]').setInputFiles(files);
+    await page.locator('input[type="file"][accept^="image/"]').setInputFiles(files);
   }
   await expect.poll(() => cards.count()).toBeGreaterThanOrEqual(3);
   return cards;

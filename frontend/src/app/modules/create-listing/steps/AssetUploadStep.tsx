@@ -1,4 +1,5 @@
 import { PAGE_TITLE } from "@core/components/brand";
+import { isAxiosError } from "axios";
 import { useRef, useState } from "react";
 import { uploadAsset, deleteAsset } from "../services/assets";
 import type { ListingAsset } from "../services/assets";
@@ -10,6 +11,7 @@ interface AssetUploadStepProps {
   onNext?: () => void;
   onBack?: () => void;
   hideFooter?: boolean;
+  showHeading?: boolean;
 }
 
 export function AssetUploadStep({
@@ -19,6 +21,7 @@ export function AssetUploadStep({
   onNext,
   onBack,
   hideFooter = false,
+  showHeading = true,
 }: AssetUploadStepProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -57,12 +60,18 @@ export function AssetUploadStep({
   const handleDeleteAsset = async (assetId: string, filename: string) => {
     try {
       setIsUploading(true);
+      setUploadError(null);
       await deleteAsset(listingId, assetId);
       onAssetsChange();
       setAnnouncement(`Am șters: ${filename}.`);
       fileInputRef.current?.focus();
-    } catch {
-      setUploadError("Nu am putut șterge fișierul. Încearcă din nou.");
+    } catch (error) {
+      const lastFile = isAxiosError(error) && error.response?.status === 422;
+      setUploadError(
+        lastFile
+          ? "Un anunț publicat are nevoie de cel puțin un fișier."
+          : "Nu am putut șterge fișierul. Încearcă din nou.",
+      );
     } finally {
       setIsUploading(false);
     }
@@ -90,12 +99,14 @@ export function AssetUploadStep({
 
   return (
     <div className="space-y-8 duration-500">
-      <div className="space-y-2 text-center">
-        <h2 className={`${PAGE_TITLE} text-2xl`}>Adaugă fișierele de descărcare</h2>
-        <p className="text-on-surface-variant">
-          Aceasta este cea mai importantă parte, iar anunțurile cu fișiere clare primesc mai multe descărcări.
-        </p>
-      </div>
+      {showHeading && (
+        <div className="space-y-2 text-center">
+          <h2 className={`${PAGE_TITLE} text-2xl`}>Adaugă fișierele de descărcare</h2>
+          <p className="text-on-surface-variant">
+            Aceasta este cea mai importantă parte, iar anunțurile cu fișiere clare primesc mai multe descărcări.
+          </p>
+        </div>
+      )}
 
       {uploadError && (
         <div role="alert" className="rounded-2xl border border-error/20 bg-error/10 p-4 text-sm text-error">

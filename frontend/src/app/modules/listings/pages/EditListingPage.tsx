@@ -8,6 +8,7 @@ import { fetchListingDetail } from "@app/modules/listings/services/listings";
 import { useListingMutations } from "@app/modules/listings/hooks/useListingMutations";
 import { DetailsStep } from "@app/modules/create-listing/steps/DetailsStep";
 import { LocationPriceStep } from "@app/modules/create-listing/steps/LocationPriceStep";
+import { AssetUploadStep } from "@app/modules/create-listing/steps/AssetUploadStep";
 import { PhotosStep } from "@app/modules/create-listing/steps/PhotosStep";
 import { RenewButton } from "@app/modules/listings/components/RenewButton";
 import { BundleManagerSection } from "@app/modules/bundles/components/BundleManagerSection";
@@ -146,6 +147,17 @@ function EditListing() {
               images={listing.images}
               onImagesChange={() => void refetch()}
               hideFooter
+            />
+          </section>
+
+          <section className="space-y-6 rounded-2xl border border-outline-variant bg-surface p-6">
+            <h2 className={`${SECTION_TITLE} ${SECTION_RULE}`}>{t("edit.sections.files")}</h2>
+            <AssetUploadStep
+              listingId={listing.id}
+              assets={listing.assets}
+              onAssetsChange={() => void refetch()}
+              hideFooter
+              showHeading={false}
             />
           </section>
 
