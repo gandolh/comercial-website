@@ -5,8 +5,5 @@ export default {
   ignoreBinaries: ["eslint", "knip"],
   workspaces: {
     ".": { entry: ["eslint.config.js"] },
-    app: {
-      ignoreDependencies: ["pino"],
-    },
   },
 };

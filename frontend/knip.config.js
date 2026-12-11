@@ -4,5 +4,4 @@ export default {
   ...preset,
   entry: ["eslint.config.js"],
   ignoreBinaries: ["eslint", "knip"],
-  ignoreDependencies: ["@tanstack/router-devtools"],
 };
