@@ -533,3 +533,7 @@ c5afc86. The buy button and the review form show their locale text whatever the 
 ## [2026-12-11] done | Task 51: the Home claims and the reset-filters wording
 
 8be64a6. Home and the category page lose the "mii", "oportunități" and "cea mai activă" claims; `Resetează filtrele` everywhere. See [the brief](briefs/done/51-the-home-claims-and-the-reset-filters-wording.md).
+
+## [2026-12-11] done | Task 49: the edit page changes the files
+
+7543b71, cb4152c. A fourth section on the edit page, `listings.files_updated_at`, the order's line, and an active listing keeps its last file. See [the brief](briefs/done/49-the-edit-page-changes-the-files.md).

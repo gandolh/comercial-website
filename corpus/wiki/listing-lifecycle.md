@@ -1,6 +1,6 @@
 ---
 summary: The listing preview before publishing, and expiry and renewal in the dashboard.
-updated: 2026-12-09
+updated: 2026-12-11
 ---
 
 # Listing Lifecycle UI (Create, Preview, Renew, Expiry)
@@ -47,3 +47,10 @@ title (5-200 characters), the description (10+), at least one asset and the week
 "Activează" on a draft that was never published (`published_at` null) runs the same checks; re-activating a
 listing published before checks only its expiry. A listing created live must be
 complete at once. "Anunțurile mele" lists the owner's listings with `GET /me/listings`.
+
+## Replacing the files (2026-12-11)
+
+The edit page's "Fișiere" section adds and deletes files on a live listing. Both stamp `listings.files_updated_at`, and a
+buyer who paid before that sees the date on their order and downloads the new files. An active listing keeps at least one
+file (422), so a replacement is added before the old one is deleted; an inactive one may be emptied. Re-activating a
+listing that was published before checks only its expiry, so an emptied one can go live again with no file.

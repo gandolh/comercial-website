@@ -112,3 +112,18 @@ The controller's calls, from the code above:
 
 `node cli.ts piataro all` from vps-deploy: the API (a migration runs on start) and the page both change. The migration adds one nullable column, so a rollback to the previous
 image still starts.
+
+## Outcome (2026-12-11)
+
+Built in 7543b71 (the API) and cb4152c (the page), Ready for deploy, as decided. Notes:
+
+- **One addition.** The listing page shows the format and size kept on the listing row, which only the first upload wrote.
+  After a replacement they would have described the deleted file, so deleting the first file now takes them from the
+  file that is first after it. A test covers it.
+- **Dates.** `paid_at` text with no zone is read as UTC; a paid order with no `paid_at` shows no line.
+- **`reorder-pictures.spec.ts`** looked for the page's only file input; there are two now, so it asks for the picture one.
+- `edit-files.spec.ts` needs a freshly seeded database: the seller's change stays in it.
+- The Help page says nothing false about files; it was left alone.
+- **Found, not changed:** re-activating a listing that was published before checks only its expiry, so a seller can pause
+  it, delete every file and activate it again with none. It is noted in
+  [listing-lifecycle](../../wiki/listing-lifecycle.md).
