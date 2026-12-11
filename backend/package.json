@@ -25,5 +25,10 @@
     "tsx": "4.23.15",
     "vitest": "4.1.12",
     "@types/node": "22.10.5"
+  },
+  "allowScripts": {
+    "better-sqlite3@11.7.0": true,
+    "argon2": false,
+    "esbuild": false
   }
 }
