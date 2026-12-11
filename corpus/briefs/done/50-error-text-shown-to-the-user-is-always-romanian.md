@@ -5,7 +5,7 @@
 **Before you start:** run `brief-board guide` ([corpus/CLAUDE.md](../../CLAUDE.md)).
 
 Filed 2026-12-11 from Owner call 6 in [the AI-tells page](../../wiki/ai-tells.md), left for its own brief by
-[brief 45](../done/45-unslop-the-rest-of-the-ui-text-and-look.md).
+[brief 45](45-unslop-the-rest-of-the-ui-text-and-look.md).
 
 ## Context
 
@@ -72,3 +72,9 @@ the right one for the cases left.
 ## Owner steps
 
 `node cli.ts piataro deploy` from vps-deploy (the page only).
+
+## Outcome (2026-12-11)
+
+Built in c5afc86, Ready for deploy. Both `catch` blocks set the locale's line and read nothing from the error. The seeded
+buyer can reach the review form, so both cases are in `e2e/error-text.spec.ts`; both failed on the old code and pass now.
+`npm run check` exits 0.

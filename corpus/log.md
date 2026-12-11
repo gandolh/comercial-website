@@ -525,3 +525,11 @@ Promoted from the out-of-order todo. The listing page's source is now gallery, p
 ## [2026-12-11] done | Task 48: dependency install scripts run only when approved
 
 2e19017. house-style 1.7.0: `npm ci` fails on an install script `package.json` has not reviewed. `backend`: approved `better-sqlite3@11.7.0`; denied `argon2`, `esbuild`. `frontend`: no dependency has an install script, so no `allowScripts` list. root: no dependency has an install script, so no `allowScripts` list. See [the brief](briefs/done/48-house-style-1-7-0-install-scripts-run-only-when-approved.md).
+
+## [2026-12-11] done | Task 50: error text is always Romanian
+
+c5afc86. The buy button and the review form show their locale text whatever the server answers. See [the brief](briefs/done/50-error-text-shown-to-the-user-is-always-romanian.md).
+
+## [2026-12-11] done | Task 51: the Home claims and the reset-filters wording
+
+8be64a6. Home and the category page lose the "mii", "oportunități" and "cea mai activă" claims; `Resetează filtrele` everywhere. See [the brief](briefs/done/51-the-home-claims-and-the-reset-filters-wording.md).

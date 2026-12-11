@@ -55,6 +55,8 @@ updates 2026-10-23. On 2026-11-03 the owner decided it becomes a deployed demo
 - 44 (done, ready for deploy): the listing page's source follows the phone's visual order (title before description and paywall; Tab reaches the pricing card first); desktop columns are floats. Frontend only. [Brief 44](../briefs/done/44-the-listing-page-reads-in-the-order-it-looks.md).
 - 46 (done, ready for deploy): the pricing card hides Download unless the server would serve the file (`can_download` on the listing detail, one shared check). Needs `piataro all`. [Brief 46](../briefs/done/46-hide-download-on-a-listing-the-viewer-cannot-download.md).
 - 47 (done, ready for deploy): public-reads leftovers closed: bundle order children in Comenzile mele, no `active` on `GET /listings`, `week_resets_at` from published_at, legacy download route removed. Needs `piataro all`. [Brief 47](../briefs/done/47-close-the-public-reads-leftovers.md).
+- 50 (done, ready for deploy): a failed order or review shows the Romanian text, never the server's English. Needs `piataro deploy`. [Brief 50](../briefs/done/50-error-text-shown-to-the-user-is-always-romanian.md).
+- 51 (done, ready for deploy): Home and the category page drop the claims a demo cannot back, and `Resetează filtrele` is the one wording. Needs `piataro deploy`. [Brief 51](../briefs/done/51-the-home-claims-and-the-reset-filters-wording.md).
 - 42 (done, dependency-only): `pino` and the router devtools leave the package files and their knip ignores go. No deploy. [Brief 42](../briefs/done/42-drop-the-two-unused-dependencies-and-their-knip-ignores.md).
 
 ## Owed by the owner

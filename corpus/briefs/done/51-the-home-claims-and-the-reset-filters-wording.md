@@ -5,7 +5,7 @@
 **Before you start:** run `brief-board guide` ([corpus/CLAUDE.md](../../CLAUDE.md)).
 
 Filed 2026-12-11 from Owner calls 1 and 9 in [the AI-tells page](../../wiki/ai-tells.md), which
-[brief 45](../done/45-unslop-the-rest-of-the-ui-text-and-look.md) left for the owner.
+[brief 45](45-unslop-the-rest-of-the-ui-text-and-look.md) left for the owner.
 
 ## Context
 
@@ -75,3 +75,9 @@ promise stays (the About page's "3 minute" is Owner call 2, not this brief).
 ## Owner steps
 
 `node cli.ts piataro deploy` from vps-deploy (the page only).
+
+## Outcome (2026-12-11)
+
+Built in 8be64a6, Ready for deploy, with the wording of the table. One class added outside the listed files: at 1280 the
+shorter hero line wrapped with `muzică.` alone on its second line, so its paragraph in `HomePage.tsx` takes `text-balance`,
+as the title above it has. The hero keeps its height. `npm run check` exits 0 and the four specs pass.

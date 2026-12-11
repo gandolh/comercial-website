@@ -141,7 +141,7 @@ body text (`uppercase` 0 times), side stripes (0 `border-l/r`), raw hex colours 
    - If it is reworded, drop the `!` that ends `ro:21` too (`... în mai puțin de 2 minute!`; en:21 likewise).
    - Keep the board's words. Or say what is there: `Anunțuri cu active digitale, de la software și grafică la ebook
      și muzică.`, `Cele mai noi anunțuri`, and cut the community sentence.
-   - Recommendation: reword. The board approved the layout and the kind of copy; these claims are false on a demo. Answered by the owner, 2026-12-11: reword, "go with recommended" covers the words the board drew (the approval was of the look): [brief 51](../briefs/todo/51-the-home-claims-and-the-reset-filters-wording.md).
+   - Recommendation: reword. The board approved the layout and the kind of copy; these claims are false on a demo. Answered by the owner, 2026-12-11: reword, "go with recommended" covers the words the board drew (the approval was of the look). Built 2026-12-11: [brief 51](../briefs/done/51-the-home-claims-and-the-reset-filters-wording.md).
 2. **The About page's voice.** `DesprePage.tsx:12` `Piața digitală a creatorilor români.`, `:19` `Credim că activele`
    (line 19, continued on 20: `digitale de calitate merită o piață locală`), and the four-row "De ce Mercatus?". It promises `mai puțin de 3
    minute` (`:52`) where Home promises 2 (`ro:21`): one number, two values.
@@ -164,7 +164,7 @@ body text (`uppercase` 0 times), side stripes (0 `border-l/r`), raw hex colours 
    English (`not found`, `rate limit exceeded`, from `lib/api-error.ts`); `AssetUploadStep.tsx:47` and `:60` show
    `error.message`, an English axios message.
    - Keep: the demo's only buyer is the owner. Or always show the Romanian `orders.buyButton.error`.
-   - Recommendation: show the Romanian text. It is a code change, so it needs its own brief, not this pass. Answered by the owner, 2026-12-09 ("Go with recommended for all of them"): show the Romanian text, [brief 50](../briefs/todo/50-error-text-shown-to-the-user-is-always-romanian.md); `AssetUploadStep` already does.
+   - Recommendation: show the Romanian text. It is a code change, so it needs its own brief, not this pass. Answered by the owner, 2026-12-09 ("Go with recommended for all of them"): show the Romanian text. Built 2026-12-11: [brief 50](../briefs/done/50-error-text-shown-to-the-user-is-always-romanian.md); `AssetUploadStep` already does.
 7. **Thin border and soft shadow on cards** (look). `shadow-card` and a 1 px `outline-variant` edge are the detector's
    family; the board measured them (cards 1.12 light, 1.20 dark).
    - Keep as approved. Or drop the shadow and rely on the edge.
@@ -176,7 +176,7 @@ body text (`uppercase` 0 times), side stripes (0 `border-l/r`), raw hex colours 
 9. **`Resetează Filtre` or `Resetează Filtrele`.** Both are drawn: the band (`ResultsBand.tsx:214,305`) and the empty
    state (`ListingGrid.tsx:58`) are one action worded two ways.
    - Keep both as drawn. Or one form, `Resetează filtrele`.
-   - Recommendation: one form; it rewords a drawn string, so it is not in the Change rows. Answered by the owner, 2026-12-11: one form, `Resetează filtrele`, [brief 51](../briefs/todo/51-the-home-claims-and-the-reset-filters-wording.md).
+   - Recommendation: one form; it rewords a drawn string, so it is not in the Change rows. Answered by the owner, 2026-12-11: one form, `Resetează filtrele`. Built 2026-12-11: [brief 51](../briefs/done/51-the-home-claims-and-the-reset-filters-wording.md).
 
 ## Found while reading (outside the counts; no pattern number)
 - **English locale is dead.** It shows only for keys the Romanian file lacks, is stale (en:11 `electronics to dream
