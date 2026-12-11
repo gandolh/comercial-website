@@ -45,3 +45,16 @@ The root, `backend/` and `frontend/` each have their own `package-lock.json`, so
 - [ ] `npm run typecheck`, `npm run lint`, `npm run test` and `npm run build` in `backend`; `npm run typecheck`, `npm run lint`, `npm run test` and `npm run build` in `frontend`; `npm run check` at the root: each passes.
 - [ ] `vendor/house-style/` at 1.7.0.
 - [ ] The outcome names each image's npm version; the controller's image build passes.
+
+## Outcome (2026-12-11)
+
+Built in 2e19017. `vendor/house-style/` is at 1.7.0. Each folder with a lockfile has
+`strict-allow-scripts=true`:
+
+- `backend`: approved `better-sqlite3@11.7.0`; denied `argon2`, `esbuild`
+- `frontend`: no dependency has an install script, so no `allowScripts` list
+- root: no dependency has an install script, so no `allowScripts` list
+
+The image's npm stages (`deps`, `proddeps`) build with the change; its npm is 11.19.1, so the setting holds there. No lockfile moved.
+
+**Checks run:** `npm ci` in each folder and `npm run check` (exit 0). **Owner steps:** none; the next image build or install picks it up.

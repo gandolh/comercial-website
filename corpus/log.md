@@ -521,3 +521,7 @@ Promoted from the out-of-order todo. The listing page's source is now gallery, p
 ## [2026-12-11] brief | 51 the Home claims and the reset-filters wording
 
 - Summary: Home's three subtitles and the category page's lose the "mii", "oportunități" and "cea mai activă comunitate" claims; `Resetează filtrele` is the one wording (Owner calls 1 and 9).
+
+## [2026-12-11] done | Task 48: dependency install scripts run only when approved
+
+2e19017. house-style 1.7.0: `npm ci` fails on an install script `package.json` has not reviewed. `backend`: approved `better-sqlite3@11.7.0`; denied `argon2`, `esbuild`. `frontend`: no dependency has an install script, so no `allowScripts` list. root: no dependency has an install script, so no `allowScripts` list. See [the brief](briefs/done/48-house-style-1-7-0-install-scripts-run-only-when-approved.md).
