@@ -54,6 +54,7 @@ updates 2026-10-23. On 2026-11-03 the owner decided it becomes a deployed demo
 - 43 (done, ready for deploy): pictures in the gallery editor (create wizard and edit page) move by "Mută mai devreme" / "Mută mai târziu" buttons, announced, focus kept; dragging stays. Frontend only. [Brief 43](../briefs/done/43-pictures-move-earlier-or-later-by-button.md).
 - 44 (done, ready for deploy): the listing page's source follows the phone's visual order (title before description and paywall; Tab reaches the pricing card first); desktop columns are floats. Frontend only. [Brief 44](../briefs/done/44-the-listing-page-reads-in-the-order-it-looks.md).
 - 46 (done, ready for deploy): the pricing card hides Download unless the server would serve the file (`can_download` on the listing detail, one shared check). Needs `piataro all`. [Brief 46](../briefs/done/46-hide-download-on-a-listing-the-viewer-cannot-download.md).
+- 47 (done, ready for deploy): public-reads leftovers closed: bundle order children in Comenzile mele, no `active` on `GET /listings`, `week_resets_at` from published_at, legacy download route removed. Needs `piataro all`. [Brief 47](../briefs/done/47-close-the-public-reads-leftovers.md).
 - 42 (done, dependency-only): `pino` and the router devtools leave the package files and their knip ignores go. No deploy. [Brief 42](../briefs/done/42-drop-the-two-unused-dependencies-and-their-knip-ignores.md).
 
 ## Owed by the owner

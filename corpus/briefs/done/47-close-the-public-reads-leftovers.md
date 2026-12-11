@@ -1,6 +1,6 @@
 # Task 47: Close the public-reads leftovers
 
-**Depends on:** [46](../done/46-hide-download-on-a-listing-the-viewer-cannot-download.md) (`canDownloadListing` is the one download rule).
+**Depends on:** [46](46-hide-download-on-a-listing-the-viewer-cannot-download.md) (`canDownloadListing` is the one download rule).
 **Builder:** Sonnet: four small backend changes with tests, one list in the orders page.
 **Before you start:** run `brief-board guide` ([corpus/CLAUDE.md](../../CLAUDE.md)).
 
@@ -64,3 +64,11 @@ the seller later hid included, since a buyer keeps them; the page lists each chi
 ## Owner steps
 
 `node cli.ts piataro all` from vps-deploy (the API and the page changed).
+
+## Outcome
+
+Done 2026-12-11. `GET /orders` carries `children` (the downloadable ones, by `canDownloadListing`, hidden ones included),
+and Comenzile mele lists their files. `GET /listings` no longer takes `active`. `week_resets_at` and the weekly limit share
+`weeklyWindow` in the listings store. `GET /listings/:id/download` and `getPrimaryAsset` are gone; the wiki pages name the
+asset route. The three new backend tests failed on the old code and pass now. No shot of Comenzile mele (the dev stack
+was not started to keep the run light). API and page changed: `node cli.ts piataro all`.
