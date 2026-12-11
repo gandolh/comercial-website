@@ -509,3 +509,15 @@ Promoted from the out-of-order todo. The listing page's source is now gallery, p
 ## [2026-12-11] brief | 47 close the public-reads leftovers
 
 - Summary: bundle orders list their children's files, GET /listings drops `active`, stats reset date uses published_at via `weeklyWindow`, GET /listings/:id/download removed. Needs `piataro all`.
+
+## [2026-12-11] brief | 49 the edit page changes the files
+
+- Summary: the edit page gets a files section (the wizard's step); a replaced file reaches past buyers, whose order shows "Fișiere actualizate pe <date>" from a new `listings.files_updated_at` column (migration); the last file of an active listing cannot be deleted. Decision recorded. Needs `piataro all`.
+
+## [2026-12-11] brief | 50 error text shown to the user is always Romanian
+
+- Summary: the buy button and the review form show their Romanian locale line instead of the server's English error body (Owner call 6); `AssetUploadStep` already did.
+
+## [2026-12-11] brief | 51 the Home claims and the reset-filters wording
+
+- Summary: Home's three subtitles and the category page's lose the "mii", "oportunități" and "cea mai activă comunitate" claims; `Resetează filtrele` is the one wording (Owner calls 1 and 9).

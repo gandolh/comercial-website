@@ -1,6 +1,6 @@
 # The edit page cannot change the files
 
-**Status:** open
+**Status:** promoted (brief 49: [the edit page changes the files](../briefs/todo/49-the-edit-page-changes-the-files.md), 2026-12-11)
 
 Captured 2026-12-02, during brief 34's Sell walk.
 

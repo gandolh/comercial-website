@@ -152,3 +152,10 @@ they are examples (owner's pick). Rejected: `@mercatus.ro`, a live domain with m
 keeping `@my-olx.ro`, which would leave the old name on screen. `/piataro/`, `/piataro-api`, the `piataro` stack and
 container, and the repo name are not my-olx and stay.
 
+## A seller's new files replace the old ones for every buyer
+_2026-12-11 (brief 49); the owner: "New files for all"_ — The edit page can add and delete a listing's files. A file
+replaced after a sale is gone for past buyers too: the download route reads the listing's current `listing_assets`
+rows, and a paid order shows "Fișiere actualizate pe <date>" (from `listings.files_updated_at`) so the buyer knows the
+files changed. No email to buyers (mail is retired). An active listing keeps at least one file. Rejected: per-order
+file versions (buyers keep what they paid for, at the cost of storing every old file and a version on every order),
+and locking the files after the first sale (a wrong file would force deleting the listing again).
