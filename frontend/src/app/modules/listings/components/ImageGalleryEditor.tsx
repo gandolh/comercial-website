@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { toast } from "@core/components/ui";
 import type { ListingImage } from "@app/types/listing";
 
 import { useListingImagesMutations } from "../hooks/useListingImages";
 import { ImageThumbnail } from "./ImageThumbnail";
+import { moveImage } from "../lib/move-image";
 import { ImageUploader } from "./ImageUploader";
 
 interface ImageGalleryEditorProps {
@@ -15,6 +16,9 @@ interface ImageGalleryEditorProps {
 export function ImageGalleryEditor({ listingId, images, onImagesChange }: ImageGalleryEditorProps) {
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [localImages, setLocalImages] = useState<ListingImage[]>(images);
+  const [announcement, setAnnouncement] = useState("");
+  const gallery = useRef<HTMLDivElement>(null);
+  const focusAfterMove = useRef<{ id: string; move: "earlier" | "later" } | null>(null);
   const mutations = useListingImagesMutations(listingId);
 
   const sortedImages = useMemo(() => [...localImages].sort((a, b) => a.position - b.position), [localImages]);
@@ -74,6 +78,35 @@ export function ImageGalleryEditor({ listingId, images, onImagesChange }: ImageG
     }
   }
 
+  async function handleMove(imageId: string, step: -1 | 1) {
+    const normalized = moveImage(sortedImages, imageId, step);
+    if (!normalized) {
+      return;
+    }
+
+    const place = normalized.findIndex((image) => image.id === imageId);
+    focusAfterMove.current = { id: imageId, move: step === 1 ? "later" : "earlier" };
+    setAnnouncement(`Poza a fost mutată pe locul ${place + 1} din ${normalized.length}.`);
+    setLocalImages(normalized);
+
+    try {
+      await mutations.reorderImages(normalized.map((image) => image.id));
+      onImagesChange?.(normalized);
+    } catch {
+      toast.error("Nu am putut salva ordinea pozelor.");
+    }
+  }
+
+  useLayoutEffect(() => {
+    const target = focusAfterMove.current;
+    focusAfterMove.current = null;
+    const card = target ? gallery.current?.querySelector(`[data-image-id="${target.id}"]`) : null;
+    const button =
+      card?.querySelector<HTMLElement>(`[data-move="${target?.move}"]`) ??
+      card?.querySelector<HTMLElement>("[data-move]");
+    button?.focus();
+  }, [sortedImages]);
+
   async function setAsCover(imageId: string) {
     const without = sortedImages.filter((image) => image.id !== imageId);
     const cover = sortedImages.find((image) => image.id === imageId);
@@ -96,20 +129,26 @@ export function ImageGalleryEditor({ listingId, images, onImagesChange }: ImageG
     <section className="space-y-6">
       <ImageUploader existingCount={sortedImages.length} onUploadFiles={handleUpload} />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div ref={gallery} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {sortedImages.map((image, index) => (
           <ImageThumbnail
             key={image.id}
             image={image}
             index={index}
+            count={sortedImages.length}
             isCover={index === 0}
             onDelete={(id) => void handleDelete(id)}
             onSetAsCover={(id) => void setAsCover(id)}
+            onMove={(id, step) => void handleMove(id, step)}
             onDragStart={setDraggingId}
             onDropOn={(id) => void handleReorder(id)}
           />
         ))}
       </div>
+
+      <p role="status" className="sr-only">
+        {announcement}
+      </p>
     </section>
   );
 }
