@@ -29,7 +29,7 @@ export function CategoryIndexPage() {
             {t("categories.browseTitle", "Răsfoiește toate categoriile")}
           </h1>
           <p className="mt-3 max-w-[60ch] text-body text-on-surface-variant">
-            {t("categories.browseSubtitle", "Găsește exact ceea ce cauți printre mii de anunțuri verificate.")}
+            {t("categories.browseSubtitle", "Alege o categorie și răsfoiește anunțurile.")}
           </p>
         </div>
       </section>

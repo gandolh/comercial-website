@@ -56,7 +56,7 @@ export function HomePage() {
               <h1 className="font-cap text-[36px] leading-[42px] font-semibold tracking-[0.04em] text-balance text-on-surface max-md:text-[22px] max-md:leading-7 max-md:tracking-[0.01em]">
                 {t("home.heroTitle")} {t("home.heroTitleHighlight")}
               </h1>
-              <p className="max-w-[54ch] text-[17px] leading-[26px] text-on-surface-variant max-md:text-body">
+              <p className="max-w-[54ch] text-[17px] leading-[26px] text-balance text-on-surface-variant max-md:text-body">
                 {t("home.heroSubtitle")}
               </p>
 

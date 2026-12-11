@@ -211,7 +211,7 @@ export function ResultsBand({
               onClick={onReset}
               className="ml-auto inline-flex h-10 items-center gap-2 rounded-control px-3.5 text-control font-semibold whitespace-nowrap text-primary underline underline-offset-3"
             >
-              Resetează filtre
+              Resetează filtrele
               <CountBadge count={active.length} />
             </button>
           </div>
@@ -302,7 +302,7 @@ export function ResultsBand({
         footer={
           <>
             <Button variant="secondary" className="flex-1" onClick={() => setDraft(EMPTY_VALUES)}>
-              Resetează filtre
+              Resetează filtrele
             </Button>
             <Button
               className="flex-1"
