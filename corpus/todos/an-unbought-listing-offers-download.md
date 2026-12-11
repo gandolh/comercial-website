@@ -1,6 +1,8 @@
 # An unbought paid listing still offers Download
 
-**Status:** open
+**Status:** promoted
+
+Promoted 2026-12-11 to [brief 46](../briefs/todo/46-hide-download-on-a-listing-the-viewer-cannot-download.md).
 
 Captured 2026-12-11, by brief 44's builder (seen on mock listing `2000…0005` with the demo account, which has not
 bought it). The pricing card on `ListingDetailPage.tsx` shows an active "Descarcă asset" button next to the paywall
