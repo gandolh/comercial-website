@@ -284,100 +284,94 @@ export function ListingDetailPage() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 items-start gap-4 min-[1001px]:grid-cols-[minmax(0,1fr)_380px] min-[1001px]:gap-6">
-          <div className="flex min-w-0 flex-col gap-4 max-[1000px]:contents min-[1001px]:gap-6">
-            <ListingGallery
-              images={data.images}
-              title={data.title}
-              category={data.category}
-              className="max-[1000px]:order-1"
-            />
-
-            <div className="flex min-w-0 flex-col gap-4 max-[1000px]:order-4 min-[1001px]:gap-6">
-              <ListingDescription
-                id={data.id}
-                description={data.description}
-                postedAt={data.postedAt}
-                features={[]}
-                digitalSpecs={digitalSpecs}
-              />
-
-              {data.isBundle && (
-                <Panel>
-                  <BundleContents listingId={data.id} />
-                </Panel>
-              )}
-
-              {isDigitalAsset && isPaidListing && !canDownload && (
-                <Panel aria-labelledby="paywall-title" className="bg-surface-container-low">
-                  <h2 id="paywall-title" className={`${SECTION_TITLE} ${SECTION_RULE} text-on-surface`}>
-                    {t("orders.download.paywall.title")}
-                  </h2>
-                  <p className="text-control text-on-surface-variant">{t("orders.download.paywall.body")}</p>
-                  <BuyButton
-                    listingId={data.id}
-                    priceRon={data.priceRon ?? 0}
-                    hasPaidOrder={hasPaidOrder}
-                    onAlreadyPaid={() => setHasPaidOrder(true)}
-                  />
-                </Panel>
-              )}
-
-              {isDigitalAsset && data.assets && data.assets.length > 0 && (
-                <AssetFileList
-                  listingId={data.id}
-                  assets={data.assets}
-                  isPaidListing={isPaidListing}
-                  canDownload={canDownload}
-                />
-              )}
-            </div>
+        <div className="flex flex-col gap-4 min-[1001px]:flow-root">
+          <div className="min-w-0 min-[1001px]:float-left min-[1001px]:clear-left min-[1001px]:w-[calc(100%-404px)]">
+            <ListingGallery images={data.images} title={data.title} category={data.category} />
           </div>
 
-          <div className="flex min-w-0 flex-col gap-4 max-[1000px]:contents min-[1001px]:gap-6">
-            <div className="min-w-0 max-[1000px]:order-2">
-              <PricingCard
-                listingId={data.id}
-                sellerId={data.seller.id}
-                sellerName={data.seller.displayName ?? ""}
-                title={data.title}
-                priceRon={data.priceRon}
-                viewCount={data.viewCount}
-                downloadCount={data.downloadCount}
-                isDigitalAsset={isDigitalAsset}
-              />
-            </div>
-            <div className="min-w-0 max-[1000px]:order-3">
-              <SellerCard seller={data.seller} listingId={data.id} isDigitalAsset={isDigitalAsset} />
-            </div>
+          <div className="min-w-0 min-[1001px]:float-right min-[1001px]:clear-right min-[1001px]:w-[380px]">
+            <PricingCard
+              listingId={data.id}
+              sellerId={data.seller.id}
+              sellerName={data.seller.displayName ?? ""}
+              title={data.title}
+              priceRon={data.priceRon}
+              viewCount={data.viewCount}
+              downloadCount={data.downloadCount}
+              isDigitalAsset={isDigitalAsset}
+            />
+          </div>
 
-            <div className="flex min-w-0 flex-col gap-4 max-[1000px]:order-5 min-[1001px]:gap-6">
-              <Panel aria-label="Recenzii">
-                <ReviewsSection listingId={data.id} canReview={hasPaidOrder && user?.id !== data.seller.id} />
+          <div className="min-w-0 min-[1001px]:float-right min-[1001px]:clear-right min-[1001px]:mt-6 min-[1001px]:w-[380px]">
+            <SellerCard seller={data.seller} listingId={data.id} isDigitalAsset={isDigitalAsset} />
+          </div>
+
+          <div className="flex min-w-0 flex-col gap-4 min-[1001px]:float-left min-[1001px]:clear-left min-[1001px]:mt-6 min-[1001px]:w-[calc(100%-404px)] min-[1001px]:gap-6">
+            <ListingDescription
+              id={data.id}
+              description={data.description}
+              postedAt={data.postedAt}
+              features={[]}
+              digitalSpecs={digitalSpecs}
+            />
+
+            {data.isBundle && (
+              <Panel>
+                <BundleContents listingId={data.id} />
               </Panel>
+            )}
 
-              <div className="flex items-start gap-4 px-2">
-                <span className="material-symbols-outlined mt-0.5 text-error" aria-hidden="true">
-                  shield
+            {isDigitalAsset && isPaidListing && !canDownload && (
+              <Panel aria-labelledby="paywall-title" className="bg-surface-container-low">
+                <h2 id="paywall-title" className={`${SECTION_TITLE} ${SECTION_RULE} text-on-surface`}>
+                  {t("orders.download.paywall.title")}
+                </h2>
+                <p className="text-control text-on-surface-variant">{t("orders.download.paywall.body")}</p>
+                <BuyButton
+                  listingId={data.id}
+                  priceRon={data.priceRon ?? 0}
+                  hasPaidOrder={hasPaidOrder}
+                  onAlreadyPaid={() => setHasPaidOrder(true)}
+                />
+              </Panel>
+            )}
+
+            {isDigitalAsset && data.assets && data.assets.length > 0 && (
+              <AssetFileList
+                listingId={data.id}
+                assets={data.assets}
+                isPaidListing={isPaidListing}
+                canDownload={canDownload}
+              />
+            )}
+          </div>
+
+          <div className="flex min-w-0 flex-col gap-4 min-[1001px]:float-right min-[1001px]:clear-right min-[1001px]:mt-6 min-[1001px]:w-[380px] min-[1001px]:gap-6">
+            <Panel aria-label="Recenzii">
+              <ReviewsSection listingId={data.id} canReview={hasPaidOrder && user?.id !== data.seller.id} />
+            </Panel>
+
+            <div className="flex items-start gap-4 px-2">
+              <span className="material-symbols-outlined mt-0.5 text-error" aria-hidden="true">
+                shield
+              </span>
+              <p className="text-control text-on-surface-variant">
+                <strong>Sfaturi de siguranță:</strong> Plătește doar prin platformă, nu prin transfer direct către
+                vânzător. Verifică licența și formatul fișierelor înainte de cumpărare și scanează arhivele descărcate
+                cu un antivirus înainte să le deschizi.
+              </p>
+            </div>
+
+            <div className="flex justify-center">
+              <a
+                href={reportHref(data.title)}
+                className="inline-flex h-11 items-center gap-2 text-control text-on-surface-variant no-underline transition-colors hover:text-error"
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: "18px" }} aria-hidden="true">
+                  report
                 </span>
-                <p className="text-control text-on-surface-variant">
-                  <strong>Sfaturi de siguranță:</strong> Plătește doar prin platformă, nu prin transfer direct către
-                  vânzător. Verifică licența și formatul fișierelor înainte de cumpărare și scanează arhivele descărcate
-                  cu un antivirus înainte să le deschizi.
-                </p>
-              </div>
-
-              <div className="flex justify-center">
-                <a
-                  href={reportHref(data.title)}
-                  className="inline-flex h-11 items-center gap-2 text-control text-on-surface-variant no-underline transition-colors hover:text-error"
-                >
-                  <span className="material-symbols-outlined" style={{ fontSize: "18px" }} aria-hidden="true">
-                    report
-                  </span>
-                  Raportează anunțul
-                </a>
-              </div>
+                Raportează anunțul
+              </a>
             </div>
           </div>
         </div>
