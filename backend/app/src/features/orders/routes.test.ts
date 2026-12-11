@@ -206,3 +206,89 @@ describe("a bundle order's files", () => {
     expect(pending.json()).toMatchObject([{ children: [] }]);
   });
 });
+
+describe("an order's files_updated_at", () => {
+  let t: TestApp;
+  afterEach(async () => {
+    await t?.app.close();
+  });
+
+  const ISO_EARLY = "2026-12-10T09:00:00.000Z";
+  const ISO_LATE = "2026-12-14T09:00:00.000Z";
+
+  async function dateFor(
+    order: { status: string; paid_at: string | null },
+    files: { own?: string | null; children?: (string | null)[] },
+  ) {
+    t = await startTestApp();
+    await t.ctx.db
+      .insertInto("users")
+      .values([
+        { id: "seller", email: "seller@test.ro", password_hash: "x", email_verified: 1 },
+        { id: "buyer", email: "buyer@test.ro", password_hash: "x", email_verified: 1 },
+      ])
+      .execute();
+    const listing = (id: string, filesUpdatedAt: string | null) => ({
+      id,
+      user_id: "seller",
+      title: `Anunț ${id}`,
+      description: "O descriere destul de lungă",
+      price_ron: 49,
+      category: "grafica",
+      expires_at: new Date(Date.now() + 86400_000).toISOString(),
+      active: 1,
+      files_updated_at: filesUpdatedAt,
+    });
+    const children = files.children ?? [];
+    await t.ctx.db
+      .insertInto("listings")
+      .values([listing("bought", files.own ?? null), ...children.map((date, i) => listing(`child${i}`, date))])
+      .execute();
+    if (children.length > 0) {
+      await t.ctx.db
+        .insertInto("bundle_items")
+        .values(children.map((_, i) => ({ bundle_listing_id: "bought", child_listing_id: `child${i}`, position: i })))
+        .execute();
+    }
+    await t.ctx.db
+      .insertInto("orders")
+      .values({
+        buyer_user_id: "buyer",
+        listing_id: "bought",
+        seller_user_id: "seller",
+        amount_ron: 49,
+        provider: "fake",
+        ...order,
+      })
+      .execute();
+    const res = await t.app.inject({ method: "GET", url: "/orders", headers: t.bearer("buyer") });
+    expect(res.statusCode).toBe(200);
+    return res.json<{ files_updated_at: string | null }[]>()[0]?.files_updated_at;
+  }
+
+  it("is null on an unpaid order", async () => {
+    expect(await dateFor({ status: "pending", paid_at: null }, { own: ISO_LATE })).toBeNull();
+  });
+
+  it("is null when the files changed before the payment, and on a listing nobody touched", async () => {
+    expect(await dateFor({ status: "paid", paid_at: ISO_LATE }, { own: ISO_EARLY })).toBeNull();
+    await t.app.close();
+    expect(await dateFor({ status: "paid", paid_at: ISO_LATE }, { own: null })).toBeNull();
+  });
+
+  it("is the date when the files changed after the payment", async () => {
+    expect(await dateFor({ status: "paid", paid_at: ISO_EARLY }, { own: ISO_LATE })).toBe(ISO_LATE);
+  });
+
+  it("reads a paid_at written by SQLite as UTC", async () => {
+    const sameDay = "2026-12-10T10:30:00.000Z";
+    expect(await dateFor({ status: "paid", paid_at: "2026-12-10 10:00:00" }, { own: sameDay })).toBe(sameDay);
+    await t.app.close();
+    expect(await dateFor({ status: "paid", paid_at: "2026-12-10 11:00:00" }, { own: sameDay })).toBeNull();
+  });
+
+  it("is the latest date among a bundle and its children", async () => {
+    const paid = { status: "paid", paid_at: ISO_EARLY };
+    expect(await dateFor(paid, { own: null, children: ["2026-12-12T09:00:00.000Z", ISO_LATE, null] })).toBe(ISO_LATE);
+  });
+});

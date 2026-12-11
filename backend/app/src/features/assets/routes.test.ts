@@ -145,3 +145,114 @@ describe("the asset upload's reply", () => {
     await t.app.close();
   });
 });
+
+describe("a seller replacing the files", () => {
+  let t: TestApp;
+  afterEach(async () => {
+    await t?.app.close();
+  });
+
+  const upload = (filename: string, content: string, listingId = "paid") => {
+    const { payload, contentType } = multipart(filename, "application/octet-stream", content);
+    return t.app.inject({
+      method: "POST",
+      url: `/listings/${listingId}/assets`,
+      headers: { ...t.bearer("seller"), "content-type": contentType },
+      payload,
+    });
+  };
+  const remove = (assetId: string) =>
+    t.app.inject({ method: "DELETE", url: `/listings/paid/assets/${assetId}`, headers: t.bearer("seller") });
+  const listingRow = () =>
+    t.ctx.db
+      .selectFrom("listings")
+      .select(["files_updated_at", "file_format", "file_size_bytes"])
+      .where("id", "=", "paid")
+      .executeTakeFirstOrThrow();
+
+  it("reaches a buyer who paid before the change, and the order says when", async () => {
+    t = await startTestApp();
+    await paidListingWithAsset(t);
+    await t.ctx.db
+      .insertInto("orders")
+      .values({
+        buyer_user_id: "buyer",
+        listing_id: "paid",
+        seller_user_id: "seller",
+        amount_ron: 49,
+        status: "paid",
+        paid_at: new Date(Date.now() - 86400_000).toISOString(),
+        provider: "fake",
+      })
+      .execute();
+    const orderDate = async () =>
+      (await t.app.inject({ method: "GET", url: "/orders", headers: t.bearer("buyer") })).json<
+        { files_updated_at: string | null }[]
+      >()[0]?.files_updated_at;
+    expect(await orderDate()).toBeNull();
+
+    const added = await upload("pack-v2.psd", "new bytes");
+    expect(added.statusCode).toBe(200);
+    expect((await remove("a1")).statusCode).toBe(200);
+
+    const files = (
+      await t.app.inject({ method: "GET", url: "/listings/paid/assets", headers: t.bearer("buyer") })
+    ).json<{ id: string; original_filename: string }[]>();
+    expect(files.map((file) => file.original_filename)).toEqual(["pack-v2.psd"]);
+    const served = await t.app.inject({
+      method: "GET",
+      url: `/listings/paid/assets/${files[0]?.id}/download`,
+      headers: t.bearer("buyer"),
+    });
+    expect([served.statusCode, served.body]).toEqual([200, "new bytes"]);
+    expect(await orderDate()).toBe((await listingRow()).files_updated_at);
+  });
+
+  it("stamps the listing on an upload and on a delete, and never before", async () => {
+    t = await startTestApp();
+    await paidListingWithAsset(t);
+    expect((await listingRow()).files_updated_at).toBeNull();
+
+    await upload("second.zip", "more");
+    const afterUpload = (await listingRow()).files_updated_at;
+    expect(afterUpload).toMatch(/^\d{4}-\d\d-\d\dT.+Z$/);
+
+    await t.ctx.db.updateTable("listings").set({ files_updated_at: null }).where("id", "=", "paid").execute();
+    await remove("a1");
+    expect((await listingRow()).files_updated_at).toMatch(/^\d{4}-\d\d-\d\dT.+Z$/);
+  });
+
+  it("describes the file that is first now, not the one deleted", async () => {
+    t = await startTestApp();
+    await paidListingWithAsset(t);
+    await t.ctx.db
+      .updateTable("listings")
+      .set({ file_format: "zip", file_size_bytes: 4 })
+      .where("id", "=", "paid")
+      .execute();
+    await upload("pack-v2.psd", "new bytes");
+    expect(await listingRow()).toMatchObject({ file_format: "zip", file_size_bytes: 4 });
+    await remove("a1");
+    expect(await listingRow()).toMatchObject({ file_format: "psd", file_size_bytes: 9 });
+  });
+
+  it("keeps the last file of an active listing, and lets an inactive one be emptied", async () => {
+    t = await startTestApp();
+    await paidListingWithAsset(t);
+    const refused = await remove("a1");
+    expect([refused.statusCode, refused.json()]).toEqual([
+      422,
+      { error: "Un anunț publicat are nevoie de cel puțin un fișier" },
+    ]);
+    const download = await t.app.inject({
+      method: "GET",
+      url: "/listings/paid/assets/a1/download",
+      headers: t.bearer("seller"),
+    });
+    expect([download.statusCode, download.body]).toEqual([200, "paid"]);
+    expect((await listingRow()).files_updated_at).toBeNull();
+
+    await t.ctx.db.updateTable("listings").set({ active: 0 }).where("id", "=", "paid").execute();
+    expect((await remove("a1")).statusCode).toBe(200);
+  });
+});

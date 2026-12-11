@@ -25,6 +25,7 @@ export interface ListingRow {
   is_bundle: number | boolean;
   published_at: string | null;
   deleted_at: string | null;
+  files_updated_at: string | null;
 }
 
 export interface ExpiryReminderRow {

@@ -43,6 +43,7 @@ export interface ListingsTable {
   is_sample: ColumnType<number, number | undefined, number>;
   published_at: string | null;
   deleted_at: string | null;
+  files_updated_at: string | null;
 }
 
 export interface BundleItemsTable {

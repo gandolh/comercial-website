@@ -168,6 +168,7 @@ export const assetsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
         const ext = getFileExtension(originalFilename);
         await listingsRepo.update(listingId, undefined, undefined, undefined, undefined, ext, fileSizeBytes);
       }
+      await assetsRepo.touchFilesUpdatedAt(listingId);
 
       return reply.send(toAssetResponse(asset));
     },
@@ -186,9 +187,20 @@ export const assetsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
 
       const asset = await assetsRepo.getAssetById(assetId);
       if (!asset || asset.listing_id !== listingId) throw AppError.notFound();
+      if (listing.active && (await assetsRepo.countAssetsByListingId(listingId)) === 1) {
+        throw AppError.validation("Un anunț publicat are nevoie de cel puțin un fișier");
+      }
 
       await ctx.assetStorage.deleteObject(asset.s3_key);
       await assetsRepo.deleteAsset(assetId);
+
+      // The listing page shows the first file's format and size, so they follow when the first file goes.
+      const [first] = await assetsRepo.getAssetsByListingId(listingId);
+      if (first && first.position > asset.position) {
+        const ext = getFileExtension(first.original_filename);
+        await listingsRepo.update(listingId, undefined, undefined, undefined, undefined, ext, first.file_size_bytes);
+      }
+      await assetsRepo.touchFilesUpdatedAt(listingId);
 
       return reply.send({});
     },

@@ -69,6 +69,14 @@ export class AssetsRepository {
     await this.db.deleteFrom("listing_assets").where("id", "=", assetId).execute();
   }
 
+  async touchFilesUpdatedAt(listingId: string): Promise<void> {
+    await this.db
+      .updateTable("listings")
+      .set({ files_updated_at: new Date().toISOString() })
+      .where("id", "=", listingId)
+      .execute();
+  }
+
   async getMaxPositionForListing(listingId: string): Promise<number> {
     const result = await this.db
       .selectFrom("listing_assets")

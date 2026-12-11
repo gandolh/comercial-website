@@ -34,6 +34,7 @@ const orderSchema = z.object({
   paid_at: z.string().nullable(),
   listing_title: z.string().nullable(),
   listing_hidden: z.boolean(),
+  files_updated_at: z.string().nullable(),
   children: z.array(z.object({ listing_id: z.string(), title: z.string() })),
 });
 const checkoutReplySchema = z.object({
@@ -46,11 +47,32 @@ const markPaidReplySchema = z.object({ message: z.string(), order: orderSchema }
 interface OrderedListing {
   title: string;
   hidden: boolean;
+  filesUpdatedAt: string | null;
 }
 
 interface OrderedChild {
   listing_id: string;
   title: string;
+  filesUpdatedAt: string | null;
+}
+
+/** An ISO string, or the text of SQLite's `datetime('now')`, which is UTC with no zone. */
+function toTime(value: string): number {
+  return Date.parse(value.includes("T") ? value : `${value.replace(" ", "T")}Z`);
+}
+
+/** When the files behind a paid order last changed, or null when the buyer paid after that. */
+function filesUpdatedAfterPaying(
+  row: Selectable<OrdersTable>,
+  listing: OrderedListing | undefined,
+  children: OrderedChild[],
+): string | null {
+  if (row.status !== "paid" || !row.paid_at) return null;
+  let latest: string | null = null;
+  for (const date of [listing?.filesUpdatedAt ?? null, ...children.map((child) => child.filesUpdatedAt)]) {
+    if (date !== null && (latest === null || toTime(date) > toTime(latest))) latest = date;
+  }
+  return latest !== null && toTime(latest) > toTime(row.paid_at) ? latest : null;
 }
 
 function toOrderResponse(
@@ -72,7 +94,8 @@ function toOrderResponse(
     paid_at: row.paid_at ?? null,
     listing_title: listing?.title ?? null,
     listing_hidden: listing?.hidden ?? false,
-    children,
+    files_updated_at: filesUpdatedAfterPaying(row, listing, children),
+    children: children.map(({ listing_id, title }) => ({ listing_id, title })),
   };
 }
 
@@ -80,10 +103,15 @@ async function orderedListings(ctx: AppContext, listingIds: string[]): Promise<M
   if (listingIds.length === 0) return new Map();
   const rows = await ctx.db
     .selectFrom("listings")
-    .select(["id", "title", "deleted_at"])
+    .select(["id", "title", "deleted_at", "files_updated_at"])
     .where("id", "in", listingIds)
     .execute();
-  return new Map(rows.map((row) => [row.id, { title: row.title, hidden: row.deleted_at !== null }]));
+  return new Map(
+    rows.map((row) => [
+      row.id,
+      { title: row.title, hidden: row.deleted_at !== null, filesUpdatedAt: row.files_updated_at },
+    ]),
+  );
 }
 
 /** The children of a paid bundle order that its buyer may download, hidden bundle or not. */
@@ -93,7 +121,7 @@ async function downloadableChildren(ctx: AppContext, row: Selectable<OrdersTable
   const allowed: OrderedChild[] = [];
   for (const child of children) {
     if (await canDownloadListing(ctx, row.buyer_user_id, child))
-      allowed.push({ listing_id: child.id, title: child.title });
+      allowed.push({ listing_id: child.id, title: child.title, filesUpdatedAt: child.files_updated_at });
   }
   return allowed;
 }
@@ -116,7 +144,7 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
 
       const listing = await ctx.db
         .selectFrom("listings")
-        .select(["id", "user_id", "title", "price_ron", "active"])
+        .select(["id", "user_id", "title", "price_ron", "active", "files_updated_at"])
         .where("id", "=", listingId)
         .where("deleted_at", "is", null)
         .executeTakeFirst();
@@ -129,6 +157,8 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
         throw AppError.validation("Nu poți cumpăra propriul anunț");
       }
 
+      const ordered = { title: listing.title, hidden: false, filesUpdatedAt: listing.files_updated_at };
+
       const existingOrder = await ctx.db
         .selectFrom("orders")
         .selectAll()
@@ -140,7 +170,7 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
 
       if (existingOrder?.status === "paid") {
         return reply.status(200).send({
-          order: toOrderResponse(existingOrder, { title: listing.title, hidden: false }),
+          order: toOrderResponse(existingOrder, ordered),
           checkout_url: null,
           already_paid: true,
         });
@@ -195,7 +225,7 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
       const order = await ctx.db.selectFrom("orders").selectAll().where("id", "=", orderId).executeTakeFirstOrThrow();
 
       return reply.status(201).send({
-        order: toOrderResponse(order, { title: listing.title, hidden: false }),
+        order: toOrderResponse(order, ordered),
         checkout_url: checkoutResult.checkoutUrl,
         already_paid: false,
       });
