@@ -11,8 +11,8 @@ export const DATE_OPTIONS = [
 
 export const SORT_OPTIONS = [
   { value: "noi", label: "Cele mai noi" },
-  { value: "pret_asc", label: "Preț: Mic la Mare" },
-  { value: "pret_desc", label: "Preț: Mare la Mic" },
+  { value: "pret_asc", label: "Preț: mic la mare" },
+  { value: "pret_desc", label: "Preț: mare la mic" },
   { value: "relevanta", label: "Relevanță" },
 ];
 
@@ -56,7 +56,7 @@ export function activeFilters(f: FilterValues): ActiveFilter[] {
   if (f.licenta) {
     list.push({
       key: "licenta",
-      group: "Tip Licență",
+      group: "Tip licență",
       value: labelOf(LICENSE_OPTIONS, f.licenta),
       clear: { licenta: null },
     });
@@ -64,7 +64,7 @@ export function activeFilters(f: FilterValues): ActiveFilter[] {
   if (f.format) {
     list.push({
       key: "format",
-      group: "Format Fișier",
+      group: "Format fișier",
       value: labelOf(FORMAT_OPTIONS, f.format),
       clear: { format: null },
     });
@@ -72,7 +72,7 @@ export function activeFilters(f: FilterValues): ActiveFilter[] {
   if (f.data !== "oricand") {
     list.push({
       key: "data",
-      group: "Data Publicării",
+      group: "Data publicării",
       value: labelOf(DATE_OPTIONS, f.data),
       clear: { data: "oricand" },
     });
@@ -86,7 +86,7 @@ export function activeFilters(f: FilterValues): ActiveFilter[] {
     });
   }
   if (f.verificat) {
-    list.push({ key: "verificat", group: "Autor Verificat", value: "Autor Verificat", clear: { verificat: false } });
+    list.push({ key: "verificat", group: "Autor verificat", value: "Autor verificat", clear: { verificat: false } });
   }
   return list;
 }

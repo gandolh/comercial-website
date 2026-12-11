@@ -169,9 +169,9 @@ export const authRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =>
           const verificationLink = `${ctx.config.frontendBaseUrl}/verifica-email?token=${token}`;
           await ctx.email.send({
             to: user.email,
-            subject: "Verify your email",
-            html: `Click <a href="${verificationLink}">here</a> to verify your email.`,
-            text: `Verify your email: ${verificationLink}`,
+            subject: "Confirmă adresa de email",
+            html: `<a href="${verificationLink}">Confirmă adresa de email</a>.`,
+            text: `Confirmă adresa de email: ${verificationLink}`,
           });
         }
 

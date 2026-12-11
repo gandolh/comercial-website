@@ -45,7 +45,7 @@ test("signing in follows next inside the app, and goes Home for anything else", 
     await page.goto(`/autentificare?next=${next}`);
     await page.getByLabel("Email").fill("demo@example.com");
     await page.getByLabel("Parolă").fill(password);
-    await page.getByRole("button", { name: "Autentifică-te" }).click();
+    await page.getByRole("button", { name: "Conectează-te" }).click();
     await expect.poll(() => where(page), { message: next }).toBe(landing);
     await page.evaluate(() => localStorage.removeItem("auth_token"));
   }

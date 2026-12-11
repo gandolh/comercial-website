@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import type { EmailMessage, EmailService } from "./email.js";
-import { SmtpEmailService, LogEmailService, createEmailService } from "./email.js";
+import { SmtpEmailService, LogEmailService, createEmailService, expiryReminderEmail } from "./email.js";
 
 describe("EmailService", () => {
   describe("LogEmailService", () => {
@@ -126,6 +126,31 @@ describe("EmailService", () => {
       );
 
       sendMailSpy.mockRestore();
+    });
+  });
+
+  describe("expiryReminderEmail", () => {
+    const params = {
+      ownerEmail: "o@example.com",
+      ownerName: null,
+      listingTitle: "Pachet de icoane",
+      listingId: "abc",
+      expiresAt: "2026-12-20T00:00:00.000Z",
+      variant: "azi" as const,
+      unsubscribeUserId: "u1",
+      baseUrl: "https://example.test",
+    };
+
+    it("quotes the title Romanian-style in the subject and the body", () => {
+      const msg = expiryReminderEmail(params);
+      expect(msg.subject).toBe("Anunțul „Pachet de icoane” expiră astăzi");
+      expect(msg.html).toContain("&bdquo;Pachet de icoane&rdquo;");
+    });
+
+    it("uses the identity's red and not the retired blue", () => {
+      const msg = expiryReminderEmail(params);
+      expect(msg.html).toContain("#9a2617");
+      expect(msg.html).not.toContain("#0056D2");
     });
   });
 });

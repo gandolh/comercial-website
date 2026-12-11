@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { PAGE_TITLE } from "@core/components/brand";
 import { useUpdateProfile } from "../hooks/useProfile";
 import type { UpdateProfileRequest } from "../services/profile";
 import { useAuth } from "@core/lib/auth";
@@ -84,8 +85,10 @@ export function ProfileSection() {
   };
 
   return (
-    <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm">
-      <h2 className="mb-6 text-xl font-semibold">{t("settings.profile.title")}</h2>
+    <section className="rounded-2xl border border-outline-variant bg-surface-container-low p-6 shadow-card">
+      <div className="mb-6 border-b border-outline-variant pb-4">
+        <h2 className={`${PAGE_TITLE} text-xl text-on-surface`}>{t("settings.profile.title")}</h2>
+      </div>
 
       <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
         <Input

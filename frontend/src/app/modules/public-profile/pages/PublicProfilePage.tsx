@@ -28,7 +28,7 @@ export function PublicProfilePage() {
   if (isProfileLoading) {
     return (
       <main className="mx-auto max-w-7xl px-4 py-12">
-        <div className="mb-12 rounded-3xl bg-surface-container-low p-8 motion-safe:animate-pulse">
+        <div className="mb-12 rounded-2xl bg-surface-container-low p-8 motion-safe:animate-pulse">
           <div className="flex flex-col items-center gap-8 md:flex-row">
             <div className="h-32 w-32 rounded-full bg-surface-container-high" />
             <div className="flex-1 space-y-4">
@@ -54,7 +54,7 @@ export function PublicProfilePage() {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-12">
-      <div className="mb-12 rounded-3xl border border-outline-variant bg-surface-container-low p-8 shadow-sm">
+      <div className="mb-12 rounded-2xl border border-outline-variant bg-surface-container-low p-8 shadow-card">
         <div className="flex flex-col items-center gap-8 md:flex-row">
           <div className="h-32 w-32 shrink-0 overflow-hidden rounded-full border-4 border-surface-container-lowest bg-surface-container-high shadow-md">
             {profile.avatar_url ? (

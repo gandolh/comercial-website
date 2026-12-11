@@ -119,7 +119,7 @@ const signin: Screen = { name: "signin", path: "/autentificare" };
 
 test("the sign-in form ties each error to its field", async ({ page }) => {
   await openScreen(page, signin);
-  await page.getByRole("button", { name: "Autentifică-te" }).click();
+  await page.getByRole("button", { name: "Conectează-te" }).click();
   const email = page.getByLabel("Email");
   await expect(email).toHaveAttribute("aria-invalid", "true");
   const message = await email.getAttribute("aria-describedby");
@@ -138,7 +138,7 @@ test("a wrong password is announced, and the page stays", async ({ page }) => {
   await openScreen(page, signin);
   await page.getByLabel("Email").fill("demo@example.com");
   await page.getByLabel("Parolă").fill("not-the-password");
-  await page.getByRole("button", { name: "Autentifică-te" }).click();
+  await page.getByRole("button", { name: "Conectează-te" }).click();
   await expect(page.getByRole("alert")).toHaveText("Email sau parolă incorectă. Încearcă din nou.");
   await expect(page).toHaveURL(/\/autentificare$/);
 });

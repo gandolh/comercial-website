@@ -11,28 +11,24 @@ export function ContactPage() {
 
         <div className="grid gap-6 sm:grid-cols-2">
           <ContactCard
-            icon="support_agent"
             title="Suport general"
             description="Probleme cu contul, descărcări, anunțuri."
             contact="suport@mercatus.example"
             href="mailto:suport@mercatus.example"
           />
           <ContactCard
-            icon="gavel"
             title="Legal & Conformitate"
             description="Termeni, GDPR, drepturi de autor, retrageri."
             contact="legal@mercatus.example"
             href="mailto:legal@mercatus.example"
           />
           <ContactCard
-            icon="security"
             title="Confidențialitate"
             description="Exercitare drepturi GDPR, ștergere date, portabilitate."
             contact="privacy@mercatus.example"
             href="mailto:privacy@mercatus.example"
           />
           <ContactCard
-            icon="campaign"
             title="Parteneriate & PR"
             description="Colaborări, reclamații media, propuneri de parteneriat."
             contact="hello@mercatus.example"
@@ -83,23 +79,18 @@ export function ContactPage() {
 }
 
 function ContactCard({
-  icon,
   title,
   description,
   contact,
   href,
 }: {
-  icon: string;
   title: string;
   description: string;
   contact: string;
   href: string;
 }) {
   return (
-    <div className="space-y-3 rounded-2xl bg-surface-container p-6 transition-shadow hover:shadow-md">
-      <span className="material-symbols-outlined block text-gold-ink" style={{ fontSize: "28px" }} aria-hidden="true">
-        {icon}
-      </span>
+    <div className="space-y-3 rounded-2xl bg-surface-container p-6 transition-shadow hover:shadow-card">
       <div>
         <h3 className="font-bold text-on-surface">{title}</h3>
         <p className="mt-1 text-sm text-on-surface-variant">{description}</p>

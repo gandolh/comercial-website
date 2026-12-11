@@ -114,14 +114,14 @@ export function ReviewStep({ draft, onPublish, onBack, isPublishing }: ReviewSte
           <button
             type="button"
             onClick={() => setIsPhoneModalOpen(true)}
-            className="rounded-full border border-primary/20 bg-surface-container-lowest px-6 py-2 text-sm font-bold whitespace-nowrap text-primary shadow-sm transition-colors hover:bg-primary/5"
+            className="rounded-full border border-primary/20 bg-surface-container-lowest px-6 py-2 text-sm font-bold whitespace-nowrap text-primary shadow-card transition-colors hover:bg-primary/5"
           >
             {t("createListing.preview.verifySellerCta")}
           </button>
         </div>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-low shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-low shadow-card">
         <div className="flex items-center gap-2 border-b border-primary/20 bg-primary-fixed px-6 py-2">
           <span className="material-symbols-outlined text-base text-primary" aria-hidden="true">
             preview

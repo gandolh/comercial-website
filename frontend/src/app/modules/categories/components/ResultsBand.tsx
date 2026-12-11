@@ -78,7 +78,7 @@ function FilterFields({ values, onChange, look }: FieldsProps) {
   return (
     <>
       <OptionGroup
-        title="Tip Licență"
+        title="Tip licență"
         name={`licenta-${look}`}
         options={LICENSE_OPTIONS}
         value={values.licenta}
@@ -86,7 +86,7 @@ function FilterFields({ values, onChange, look }: FieldsProps) {
         look={look}
       />
       <OptionGroup
-        title="Format Fișier"
+        title="Format fișier"
         name={`format-${look}`}
         options={FORMAT_OPTIONS}
         value={values.format}
@@ -94,7 +94,7 @@ function FilterFields({ values, onChange, look }: FieldsProps) {
         look={look}
       />
       <OptionGroup
-        title="Data Publicării"
+        title="Data publicării"
         name={`data-${look}`}
         options={DATE_OPTIONS}
         value={values.data}
@@ -129,7 +129,7 @@ function PriceAndSwitch({ values, onChange, priceRange, inline }: PriceProps) {
         formatValue={formatRON}
       />
       <Switch
-        label={<span className="text-control text-on-surface">Autor Verificat</span>}
+        label={<span className="text-control text-on-surface">Autor verificat</span>}
         tone="tertiary"
         checked={values.verificat}
         onCheckedChange={(checked) => onChange({ verificat: checked })}
@@ -211,7 +211,7 @@ export function ResultsBand({
               onClick={onReset}
               className="ml-auto inline-flex h-10 items-center gap-2 rounded-control px-3.5 text-control font-semibold whitespace-nowrap text-primary underline underline-offset-3"
             >
-              Resetează Filtre
+              Resetează filtre
               <CountBadge count={active.length} />
             </button>
           </div>
@@ -253,10 +253,10 @@ export function ResultsBand({
         >
           {(
             [
-              ["Tip Licență", values.licenta ? activeFilters(values).find((a) => a.key === "licenta")?.value : "Toate"],
-              ["Format Fișier", values.format ? activeFilters(values).find((a) => a.key === "format")?.value : "Toate"],
+              ["Tip licență", values.licenta ? activeFilters(values).find((a) => a.key === "licenta")?.value : "Toate"],
+              ["Format fișier", values.format ? activeFilters(values).find((a) => a.key === "format")?.value : "Toate"],
               [
-                "Data Publicării",
+                "Data publicării",
                 values.data !== "oricand" ? activeFilters(values).find((a) => a.key === "data")?.value : "Oricând",
               ],
               [
@@ -289,7 +289,7 @@ export function ResultsBand({
                   : "border-outline-variant bg-surface-container-low text-on-surface-variant",
               )}
             >
-              Autor Verificat
+              Autor verificat
             </button>
           </li>
         </ul>
@@ -302,7 +302,7 @@ export function ResultsBand({
         footer={
           <>
             <Button variant="secondary" className="flex-1" onClick={() => setDraft(EMPTY_VALUES)}>
-              Resetează Filtre
+              Resetează filtre
             </Button>
             <Button
               className="flex-1"

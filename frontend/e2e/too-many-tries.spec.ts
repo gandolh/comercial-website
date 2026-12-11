@@ -22,7 +22,7 @@ test.describe("too many wrong password tries", () => {
     await openScreen(page, signin);
     await page.getByLabel("Email").fill("demo@example.com");
     await page.getByLabel("Parolă").fill("whatever");
-    await page.getByRole("button", { name: "Autentifică-te" }).click();
+    await page.getByRole("button", { name: "Conectează-te" }).click();
     await expect(page.getByText("Prea multe încercări. Încearcă din nou peste 5 minute.")).toBeVisible();
   });
 

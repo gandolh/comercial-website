@@ -185,14 +185,14 @@
     "diverse": "Diverse"
   },
   "filters": {
-    "license": "Tip Licență",
+    "license": "Tip licență",
     "licenseOptions": {
       "all": "Toate",
       "personal": "Personală",
       "commercial": "Comercială",
       "extended": "Extinsă"
     },
-    "format": "Format Fișier",
+    "format": "Format fișier",
     "formatOptions": {
       "all": "Toate",
       "zip": "ZIP",

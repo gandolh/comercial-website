@@ -28,7 +28,7 @@ export function LoginPage() {
   };
 
   return (
-    <AuthCardShell title="Autentifică-te" description="Mercatus este o demonstrație: doar proprietarul are cont.">
+    <AuthCardShell title="Conectează-te" description="Mercatus este o demonstrație: doar proprietarul are cont.">
       {wardError && (
         <div role="alert" className="mb-4 rounded-lg bg-error-container p-3 text-sm text-on-error-container">
           {wardErrorMessage(wardError)}
@@ -60,7 +60,7 @@ export function LoginPage() {
         )}
 
         <Button type="submit" loading={loginMutation.isPending} className="w-full">
-          Autentifică-te
+          Conectează-te
         </Button>
 
         {ward.data?.enabled && (

@@ -180,7 +180,7 @@ export function MyListingsPage() {
               <div
                 key={listing.id}
                 className={[
-                  "bg-surface-container-lowest border rounded-2xl p-4 flex flex-col md:flex-row gap-6 hover:shadow-md transition-shadow",
+                  "bg-surface-container-lowest border rounded-2xl p-4 flex flex-col md:flex-row gap-6 hover:shadow-card transition-shadow",
                   isExpired
                     ? "border-error/40 bg-error-container/5"
                     : daysLeft <= 3

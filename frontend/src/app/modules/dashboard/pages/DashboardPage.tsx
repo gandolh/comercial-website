@@ -91,33 +91,25 @@ export function DashboardPage() {
           title={t("dashboard.stats.activeListings", "Anunțuri active")}
           value={stats?.listings.active || 0}
           label={t("dashboard.stats.listingsLabel", "anunțuri")}
-          icon="inventory_2"
           to="/cont/anunturi"
-          color="primary"
         />
         <StatCard
           title={t("dashboard.stats.unreadMessages", "Mesaje necitite")}
           value={stats?.messages.unreadCount || 0}
           label={t("dashboard.stats.messagesLabel", "noi")}
-          icon="chat_bubble"
           to="/mesaje"
-          color="secondary"
         />
         <StatCard
           title={t("dashboard.stats.savedFavorites", "Favorite salvate")}
           value={stats?.favoritesCount || 0}
           label={t("dashboard.stats.favoritesLabel", "anunțuri")}
-          icon="favorite"
           to="/favorite"
-          color="error"
         />
         <StatCard
           title={t("dashboard.stats.totalConversations", "Conversații")}
           value={stats?.messages.conversationCount || 0}
           label={t("dashboard.stats.convLabel", "totale")}
-          icon="forum"
           to="/mesaje"
-          color="info"
         />
       </div>
 

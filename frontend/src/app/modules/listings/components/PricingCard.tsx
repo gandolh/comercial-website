@@ -107,7 +107,7 @@ export function PricingCard({
           </>
         ) : (
           <Button onClick={contact} iconLeft="chat" className="w-full">
-            Trimite Mesaj
+            Trimite mesaj
           </Button>
         )}
       </div>

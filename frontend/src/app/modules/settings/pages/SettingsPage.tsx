@@ -19,13 +19,8 @@ export function SettingsPage() {
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
-            <section className="space-y-6 rounded-2xl border border-outline-variant bg-surface-container-low p-6 shadow-sm">
+            <section className="space-y-6 rounded-2xl border border-outline-variant bg-surface-container-low p-6 shadow-card">
               <div className="flex items-center gap-4 border-b border-outline-variant pb-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                  <span className="material-symbols-outlined text-xl text-gold-ink" aria-hidden="true">
-                    person
-                  </span>
-                </div>
                 <h2 className={`${PAGE_TITLE} text-xl text-on-surface`}>Informații profil</h2>
               </div>
 
@@ -60,13 +55,8 @@ export function SettingsPage() {
 
             <ProfileSection />
 
-            <section className="space-y-6 rounded-2xl border border-outline-variant bg-surface-container-low p-6 shadow-sm">
+            <section className="space-y-6 rounded-2xl border border-outline-variant bg-surface-container-low p-6 shadow-card">
               <div className="flex items-center gap-4 border-b border-outline-variant pb-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                  <span className="material-symbols-outlined text-xl text-gold-ink" aria-hidden="true">
-                    phone
-                  </span>
-                </div>
                 <h2 className={`${PAGE_TITLE} text-xl text-on-surface`}>Verificare telefon</h2>
               </div>
 
@@ -98,21 +88,21 @@ export function SettingsPage() {
               </div>
 
               {user?.phone_verified && (
-                <div className="flex items-start gap-3 rounded-xl border border-primary/10 bg-primary/5 p-4">
+                <div className="flex items-start gap-3">
                   <span className="material-symbols-outlined mt-0.5 shrink-0 text-gold-ink" aria-hidden="true">
                     shield
                   </span>
-                  <div className="text-sm text-on-surface-variant">
+                  <p className="text-sm text-on-surface-variant">
                     Contul tău are insigna de <strong>Vânzător verificat</strong>. Aceasta crește încrederea
                     cumpărătorilor în anunțurile tale.
-                  </div>
+                  </p>
                 </div>
               )}
             </section>
           </div>
 
           <div className="space-y-6">
-            <section className="rounded-2xl border border-outline-variant bg-surface-container-low p-6 shadow-sm">
+            <section className="rounded-2xl border border-outline-variant bg-surface-container-low p-6 shadow-card">
               <h2 className="mb-4 font-bold text-on-surface">Suport</h2>
               <p className="mb-4 text-sm text-on-surface-variant">Ai nevoie de ajutor cu setările contului tău?</p>
               <Link

@@ -55,7 +55,7 @@ export function ListingGrid({ listings, isLoading, viewMode, onReset }: ListingG
           Încearcă să modifici filtrele pentru mai multe rezultate.
         </p>
         <Button className="mt-2" onClick={onReset}>
-          Resetează Filtrele
+          Resetează filtrele
         </Button>
       </div>
     );

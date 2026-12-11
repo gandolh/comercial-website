@@ -56,13 +56,8 @@ export function PasswordSection() {
   };
 
   return (
-    <section className="space-y-6 rounded-2xl border border-outline-variant bg-surface-container-low p-6 shadow-sm">
+    <section className="space-y-6 rounded-2xl border border-outline-variant bg-surface-container-low p-6 shadow-card">
       <div className="flex items-center gap-4 border-b border-outline-variant pb-4">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-          <span className="material-symbols-outlined text-xl text-gold-ink" aria-hidden="true">
-            lock
-          </span>
-        </div>
         <h2 className={`${PAGE_TITLE} text-xl text-on-surface`}>Securitate</h2>
       </div>
 

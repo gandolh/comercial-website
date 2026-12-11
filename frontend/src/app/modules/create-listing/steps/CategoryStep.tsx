@@ -38,7 +38,7 @@ export function CategoryStep({ onSelect, selectedCategory }: CategoryStepProps) 
             aria-pressed={selectedCategory === slug}
             className={`group flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 p-6 text-center transition-all ${
               selectedCategory === slug
-                ? "border-primary bg-primary-fixed text-on-primary-fixed shadow-md"
+                ? "border-primary bg-primary-fixed text-on-primary-fixed shadow-card"
                 : "border-transparent bg-surface-container-low hover:border-outline-variant hover:shadow-band"
             }`}
           >

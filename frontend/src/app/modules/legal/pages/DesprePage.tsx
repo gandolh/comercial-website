@@ -15,8 +15,8 @@ export function DesprePage() {
         <section className="space-y-4">
           <h2 className={`${PAGE_TITLE} text-2xl text-on-surface`}>Misiunea noastră</h2>
           <p className="leading-relaxed text-on-surface-variant">
-            Mercatus este construit pentru creatorii digitali din România — designeri, programatori, muzicieni,
-            scriitori — care vor să monetizeze munca lor fără comisioane ascunse și fără birocrație. Credim că activele
+            Mercatus este construit pentru creatorii digitali din România (designeri, programatori, muzicieni,
+            scriitori) care vor să monetizeze munca lor fără comisioane ascunse și fără birocrație. Credim că activele
             digitale de calitate merită o piață locală, în românește, cu prețuri în lei.
           </p>
         </section>

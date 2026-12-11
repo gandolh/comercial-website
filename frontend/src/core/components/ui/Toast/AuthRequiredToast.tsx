@@ -6,7 +6,7 @@ interface AuthRequiredToastProps {
 
 export function AuthRequiredToast({
   message = "Trebuie să fii autentificat pentru a efectua această acțiune.",
-  loginLabel = "Autentifică-te",
+  loginLabel = "Conectează-te",
   next,
 }: AuthRequiredToastProps) {
   const loginHref = next ? `/autentificare?next=${encodeURIComponent(next)}` : "/autentificare";
