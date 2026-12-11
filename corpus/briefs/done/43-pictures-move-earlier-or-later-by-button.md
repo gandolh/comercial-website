@@ -62,3 +62,13 @@ same round 32 px buttons as "Șterge"; the other thumbnail buttons are not 44 px
 ## Owner steps
 
 `node cli.ts piataro deploy` from vps-deploy (frontend only).
+
+## Outcome
+
+Done 2026-12-11. Each picture in the gallery editor has "Mută mai devreme: poza N" and "Mută mai târziu: poza N"
+buttons (the first has no earlier, the last no later). A move saves through the same `reorderImages` call as the drop,
+sets a polite `sr-only` status line ("Poza a fost mutată pe locul N din M.") and keeps focus on the moved picture's
+same button, or its other one when that vanished. `moveImage` is a pure helper with a vitest file. Deviation: the
+repo has no DOM test library, so the component behaviour is covered by `e2e/reorder-pictures.spec.ts` (keyboard walk on
+the edit page with three pictures, order saved across a reload, the bounds, two shots) instead of a component test;
+the wizard shares the editor through `PhotosStep`. Frontend only: `node cli.ts piataro deploy`.

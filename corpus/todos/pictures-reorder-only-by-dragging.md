@@ -10,4 +10,4 @@ the cover picture (each button is named, brief 34), but cannot move a picture. S
 need. A fix adds "move earlier" and "move later" buttons to each picture, with the new place announced, and keeps
 dragging for the mouse.
 
-Promoted 2026-12-11 to [brief 43](../briefs/todo/43-pictures-move-earlier-or-later-by-button.md).
+Promoted 2026-12-11 to [brief 43](../briefs/done/43-pictures-move-earlier-or-later-by-button.md).

@@ -493,3 +493,7 @@ Promoted from the todo about Ajutor's promises. Four questions about features th
 ## [2026-12-11] done | Task 42: drop the two unused dependencies and their knip ignores
 
 Promoted from the lowered-rules todo. `pino` (backend) and `@tanstack/router-devtools` (frontend) were never imported; both are uninstalled and both knip configs are back to the house default. Lockfile diffs are removals only. Nothing ships differently, so no deploy.
+
+## [2026-12-11] done | Task 43: pictures move earlier or later by button
+
+Promoted from the todo about drag-only reordering. Each picture gets "Mută mai devreme" and "Mută mai târziu" buttons, the new place is announced and focus stays on the button; dragging is unchanged. `e2e/reorder-pictures.spec.ts` covers it. Ready for deploy with `node cli.ts piataro deploy`.
