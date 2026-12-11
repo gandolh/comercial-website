@@ -59,3 +59,14 @@ phone looks the same without any `order`.
 ## Owner steps
 
 `node cli.ts piataro deploy` from vps-deploy (frontend only).
+
+## Outcome
+
+Done 2026-12-11. The page's source is now the phone's visual order: gallery, pricing card (the `h1`), seller card,
+description group, reviews group, with no `contents` or `order`. Below 1000 px they stack in a flex column; from 1001 px
+the left items float left and the right items float right, each side clearing only its own side. Deviation: the
+brief's "grid areas" would have coupled the two columns' row heights (the seller card would drop below a taller
+gallery), so independent floats keep each column's spacing exactly as before. `e2e/listing-order.spec.ts` (h1 before
+the description, paywall and files; Tab reaches the pricing card before the buy button; at 390 and 1280) failed on the
+old page and passes now. Before and after full-page shots at 1280 light and 390 dark differ by one 6x9 px speck.
+Frontend only: `node cli.ts piataro deploy`.

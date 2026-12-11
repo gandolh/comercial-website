@@ -497,3 +497,7 @@ Promoted from the lowered-rules todo. `pino` (backend) and `@tanstack/router-dev
 ## [2026-12-11] done | Task 43: pictures move earlier or later by button
 
 Promoted from the todo about drag-only reordering. Each picture gets "Mută mai devreme" and "Mută mai târziu" buttons, the new place is announced and focus stays on the button; dragging is unchanged. `e2e/reorder-pictures.spec.ts` covers it. Ready for deploy with `node cli.ts piataro deploy`.
+
+## [2026-12-11] done | Task 44: the listing page reads in the order it looks
+
+Promoted from the out-of-order todo. The listing page's source is now gallery, pricing card with the `h1`, seller card, description group, reviews group; the old `contents` + `order` trick is gone and the desktop columns are independent floats, so Tab and screen readers follow the picture and nothing looks different. `e2e/listing-order.spec.ts` covers it. Ready for deploy with `node cli.ts piataro deploy`.

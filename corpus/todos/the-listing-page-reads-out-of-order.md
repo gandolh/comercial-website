@@ -2,7 +2,7 @@
 
 **Status:** promoted
 
-Promoted 2026-12-11 to [brief 44](../briefs/todo/44-the-listing-page-reads-in-the-order-it-looks.md).
+Promoted 2026-12-11 to [brief 44](../briefs/done/44-the-listing-page-reads-in-the-order-it-looks.md).
 
 Captured 2026-12-02, during brief 33's keyboard walk.
 
