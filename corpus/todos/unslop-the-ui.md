@@ -1,8 +1,10 @@
 ---
 title: Unslop Mercatus's text and look
 created: 2026-12-01
-status: open
+status: promoted
 ---
+
+Promoted to [brief 45](../briefs/todo/45-unslop-the-rest-of-the-ui-text-and-look.md) on 2026-12-11 (briefs 33 and 34 took their rows earlier).
 
 Researched in [the AI-tells page](../wiki/ai-tells.md) (brief 31, nothing outside `corpus/` changed). This todo waits for
 the owner's go on that page: nothing here is a brief yet. It holds every Change finding. The Owner calls and the Keep
