@@ -55,3 +55,14 @@ type, `frontend/e2e/listing-download.spec.ts`, this brief, the todo, `corpus/log
 ## Owner steps
 
 `node cli.ts piataro all` from vps-deploy (the API changed).
+
+## Outcome
+
+Done 2026-12-11. `GET /listings/:id` carries `can_download`, from `canDownloadListing` in `features/orders/service.ts`,
+which the two download routes now call too (it also covers a bundle's child, which the page's orders query could not).
+`PricingCard` renders the Download button only when it is true; the page passes it (or a paid order seen this session).
+`features/assets/routes.test.ts` (can_download for anonymous, unbought, seller, buyer) and the new case in
+`e2e/listing-download.spec.ts` failed on the old code and pass now. Shots at 1280 light and 390 dark of mock listing
+`2000…0005` show the price, "Contactează autorul" and no Download; the bought listing shows "Descarcă asset". No
+component test: the frontend's vitest runs in node without a DOM, so the e2e case covers the card. API changed:
+`node cli.ts piataro all`.

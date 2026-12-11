@@ -53,6 +53,7 @@ updates 2026-10-23. On 2026-11-03 the owner decided it becomes a deployed demo
 - 41 (done, ready for deploy): Ajutor drops the four questions about sign-up, password reset, payment methods and a malware refund; the download answer points at Comenzile mele. Frontend only. [Brief 41](../briefs/done/41-the-help-page-answers-only-what-the-demo-does.md).
 - 43 (done, ready for deploy): pictures in the gallery editor (create wizard and edit page) move by "Mută mai devreme" / "Mută mai târziu" buttons, announced, focus kept; dragging stays. Frontend only. [Brief 43](../briefs/done/43-pictures-move-earlier-or-later-by-button.md).
 - 44 (done, ready for deploy): the listing page's source follows the phone's visual order (title before description and paywall; Tab reaches the pricing card first); desktop columns are floats. Frontend only. [Brief 44](../briefs/done/44-the-listing-page-reads-in-the-order-it-looks.md).
+- 46 (done, ready for deploy): the pricing card hides Download unless the server would serve the file (`can_download` on the listing detail, one shared check). Needs `piataro all`. [Brief 46](../briefs/done/46-hide-download-on-a-listing-the-viewer-cannot-download.md).
 - 42 (done, dependency-only): `pino` and the router devtools leave the package files and their knip ignores go. No deploy. [Brief 42](../briefs/done/42-drop-the-two-unused-dependencies-and-their-knip-ignores.md).
 
 ## Owed by the owner

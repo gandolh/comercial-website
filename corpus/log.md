@@ -504,3 +504,4 @@ Promoted from the out-of-order todo. The listing page's source is now gallery, p
 
 ## 2026-12-11
 - Brief 45 done: the rest of the unslop pass (words, look, emails); owner calls 1 and 9 left open, call 6 needs its own brief.
+- Brief 46 done: Download is hidden on a listing the viewer cannot download (`can_download` on the detail response, one shared check with the download routes).
