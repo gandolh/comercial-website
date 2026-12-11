@@ -54,11 +54,8 @@ export function BuyButton({ listingId, priceRon, hasPaidOrder = false, onAlready
       if (result.checkout_url) {
         window.location.href = result.checkout_url;
       }
-    } catch (err) {
-      const data = (err as { response?: { data?: { message?: string; error?: string } } } | null | undefined)?.response
-        ?.data;
-      const msg: string = data?.message ?? data?.error ?? t("orders.buyButton.error");
-      setError(msg);
+    } catch {
+      setError(t("orders.buyButton.error"));
     } finally {
       setLoading(false);
     }
