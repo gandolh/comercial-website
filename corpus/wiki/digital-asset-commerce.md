@@ -16,7 +16,6 @@ A listing can carry multiple downloadable files. Each is individually retrievabl
 - `GET /listings/:id/assets` — list a listing's assets (name, format, size).
 - `GET /listings/:id/assets/:asset_id/download` — authenticated, streams that specific file with
   `Content-Disposition: attachment`, increments `download_count`, fires the first-download email hook.
-- `GET /listings/:id/download` — legacy endpoint, still works; downloads the primary asset (position 0).
 - Frontend: `ListingDetailPage` renders an `AssetFileList` (name + size + per-file download button);
   i18n under the `listing_files.*` namespace.
 

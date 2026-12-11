@@ -42,7 +42,7 @@ Enforced constraints that define how the marketplace operates. All violations ar
 - **Max assets per listing:** 10 files.
 - **Metadata stored:** `file_format`, `file_size_bytes`, `download_count`, `license_type`.
 - **License types:** `personal | commercial | extended`.
-- **Download endpoint:** `GET /listings/:id/download` — authenticated users only; records each download.
+- **Download endpoint:** `GET /listings/:id/assets/:asset_id/download` — authenticated users only; records each download.
 
 ## Images (preview screenshots)
 

@@ -89,15 +89,6 @@ export class AssetsRepository {
     return Number(result?.count ?? 0);
   }
 
-  async getPrimaryAsset(listingId: string): Promise<ListingAssetRow | undefined> {
-    return await this.db
-      .selectFrom("listing_assets")
-      .selectAll()
-      .where("listing_id", "=", listingId)
-      .where("position", "=", 0)
-      .executeTakeFirst();
-  }
-
   async recordDownload(listingId: string, userId: string, assetId: string | null): Promise<DownloadRow> {
     return await this.db
       .insertInto("downloads")

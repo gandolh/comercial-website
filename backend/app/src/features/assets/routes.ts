@@ -222,41 +222,6 @@ export const assetsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
   );
 
   app.get(
-    "/listings/:id/download",
-    { preHandler: app.authenticate, schema: { params: listingParamsSchema } },
-    async (request, reply) => {
-      const userId = requireUserId(request);
-      const { id: listingId } = request.params;
-
-      await assertCanDownload(userId, listingId);
-
-      const asset = await assetsRepo.getPrimaryAsset(listingId);
-      if (!asset) throw AppError.notFound();
-
-      await assetsRepo.recordDownload(listingId, userId, asset.id);
-      const updatedListing = await ctx.db
-        .updateTable("listings")
-        .set({ download_count: sql`download_count + 1` })
-        .where("id", "=", listingId)
-        .returning("download_count")
-        .executeTakeFirst();
-
-      const newDownloadCount = updatedListing?.download_count ?? 1;
-      void sendFirstDownloadNotification(ctx, listingId, Number(newDownloadCount));
-
-      const filePath = path.join(ctx.config.assetsDir, asset.s3_key);
-      const fileStat = await stat(filePath).catch(() => null);
-      if (!fileStat) throw AppError.notFound();
-
-      reply.header("Content-Disposition", `attachment; filename="${asset.original_filename}"`);
-      reply.header("Content-Type", asset.content_type);
-      reply.header("Content-Length", fileStat.size);
-
-      return reply.send(createReadStream(filePath));
-    },
-  );
-
-  app.get(
     "/listings/:id/assets/:asset_id/download",
     { preHandler: app.authenticate, schema: { params: assetParamsSchema } },
     async (request, reply) => {

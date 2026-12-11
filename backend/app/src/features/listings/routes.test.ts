@@ -295,7 +295,7 @@ describe("deleting a listing", () => {
     await soldListing();
     await remove("sold");
 
-    for (const url of ["/listings/sold/download", "/listings/sold/assets/a1/download"]) {
+    for (const url of ["/listings/sold/assets/a1/download"]) {
       const served = await t.app.inject({ method: "GET", url, headers: t.bearer("buyer") });
       expect([url, served.statusCode, served.body]).toEqual([url, 200, BYTES]);
       for (const who of ["other", "seller"]) {
@@ -516,7 +516,7 @@ describe("deleting a listing", () => {
 
     const hiddenDownload = await t.app.inject({
       method: "GET",
-      url: "/listings/sold/download",
+      url: "/listings/sold/assets/a1/download",
       headers: t.bearer("buyer"),
     });
     expect(hiddenDownload.statusCode).toBe(200);
@@ -525,7 +525,7 @@ describe("deleting a listing", () => {
 
     const visibleDownload = await t.app.inject({
       method: "GET",
-      url: "/listings/visible/download",
+      url: "/listings/visible/assets/v1/download",
       headers: t.bearer("other"),
     });
     expect(visibleDownload.statusCode).toBe(200);
@@ -683,6 +683,15 @@ describe("public listing reads", () => {
     expect(await ids("/users/seller/listings", seller)).toEqual(["draft", "expired", "live"]);
     expect(await ids("/listings?user_id=seller", seller)).toEqual(["draft", "expired", "live"]);
   });
+
+  it("does not read active=false on /listings as true: the route has no active filter", async () => {
+    await seeded();
+    expect(await ids("/listings?user_id=seller&active=false", t.bearer("seller"))).toEqual([
+      "draft",
+      "expired",
+      "live",
+    ]);
+  });
 });
 
 describe("the stats' weekly count", () => {
@@ -713,6 +722,34 @@ describe("the stats' weekly count", () => {
       .execute();
     const res = await t.app.inject({ method: "GET", url: "/users/me/stats", headers: t.bearer("seller") });
     expect(res.json()).toMatchObject({ listings: { weekly_post_count: 1, weekly_post_limit: 5 } });
+    await t.app.close();
+  });
+
+  it("dates the reset a week after the oldest publication in the window, not after its creation", async () => {
+    const t = await startTestApp();
+    await t.ctx.db
+      .insertInto("users")
+      .values({ id: "seller", email: "seller@test.ro", password_hash: "x", email_verified: 1 })
+      .execute();
+    const sql = (daysAgo: number) =>
+      new Date(Date.now() - daysAgo * 86400_000).toISOString().slice(0, 19).replace("T", " ");
+    await t.ctx.db
+      .insertInto("listings")
+      .values({
+        id: "late",
+        user_id: "seller",
+        title: "Anunț late",
+        description: "O descriere destul de lungă",
+        category: "grafica",
+        expires_at: new Date(Date.now() + 86400_000).toISOString(),
+        active: 1,
+        created_at: sql(30),
+        published_at: sql(2),
+      })
+      .execute();
+    const res = await t.app.inject({ method: "GET", url: "/users/me/stats", headers: t.bearer("seller") });
+    const resetsAt = new Date(res.json<{ listings: { week_resets_at: string } }>().listings.week_resets_at).getTime();
+    expect(Math.abs(resetsAt - (Date.now() + 5 * 86400_000))).toBeLessThan(10_000);
     await t.app.close();
   });
 });

@@ -73,7 +73,6 @@ const ListingFiltersSchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   per_page: z.coerce.number().int().min(1).max(50).default(12),
   user_id: z.string().optional(),
-  active: z.coerce.boolean().optional(),
 });
 
 const SuggestQuerySchema = z.object({
@@ -153,7 +152,6 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
         query.page,
         query.per_page,
         query.user_id,
-        query.active,
         ownerView,
       );
 

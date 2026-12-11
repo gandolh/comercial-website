@@ -221,7 +221,6 @@ export class ListingsRepository {
     page: number = 1,
     perPage: number = 12,
     userId?: string,
-    active?: boolean,
     ownerView: boolean = false,
   ): Promise<{ listings: ListingRow[]; total: number }> {
     const perPageClamped = Math.min(Math.max(perPage, 1), 50);
@@ -241,7 +240,6 @@ export class ListingsRepository {
         perPageClamped,
         offset,
         userId,
-        active,
         ownerView,
       );
     }
@@ -249,9 +247,7 @@ export class ListingsRepository {
     let query = this.db.selectFrom("listings").selectAll().where("listings.deleted_at", "is", null);
 
     if (userId) query = query.where("user_id", "=", userId);
-    if (userId && ownerView) {
-      if (active !== undefined) query = query.where(sql<SqlBool>`active = ${active ? 1 : 0}`);
-    } else {
+    if (!(userId && ownerView)) {
       query = query.where(sql<SqlBool>`active = 1`).where(sql<SqlBool>`expires_at > datetime('now')`);
     }
 
@@ -291,9 +287,7 @@ export class ListingsRepository {
       .where("listings.deleted_at", "is", null);
 
     if (userId) countQuery = countQuery.where("user_id", "=", userId);
-    if (userId && ownerView) {
-      if (active !== undefined) countQuery = countQuery.where(sql<SqlBool>`active = ${active ? 1 : 0}`);
-    } else {
+    if (!(userId && ownerView)) {
       countQuery = countQuery.where(sql<SqlBool>`active = 1`).where(sql<SqlBool>`expires_at > datetime('now')`);
     }
     if (category) countQuery = countQuery.where("category", "=", category);
@@ -334,7 +328,6 @@ export class ListingsRepository {
     limit: number,
     offset: number,
     userId: string | undefined,
-    active: boolean | undefined,
     ownerView: boolean,
   ): Promise<{ listings: ListingRow[]; total: number }> {
     const ftsMatch = this.buildFtsQuery(q);
@@ -346,12 +339,7 @@ export class ListingsRepository {
       extraConditions.push("l.user_id = ?");
       extraParams.push(userId);
     }
-    if (userId && ownerView) {
-      if (active !== undefined) {
-        extraConditions.push("l.active = ?");
-        extraParams.push(active ? 1 : 0);
-      }
-    } else {
+    if (!(userId && ownerView)) {
       extraConditions.push("l.active = 1");
       extraConditions.push("l.expires_at > datetime('now')");
     }
@@ -463,15 +451,20 @@ export class ListingsRepository {
 
   /** Listings the user published in the last 7 days, not counting `exceptId` (the one being published now). */
   async countWeeklyListings(userId: string, exceptId?: string): Promise<number> {
+    return (await this.weeklyWindow(userId, exceptId)).count;
+  }
+
+  /** The weekly limit's window: how many listings, and when the oldest of them was published. */
+  async weeklyWindow(userId: string, exceptId?: string): Promise<{ count: number; oldestPublishedAt: string | null }> {
     let query = this.db
       .selectFrom("listings")
-      .select(sql<number | string>`count(*)`.as("count"))
+      .select([sql<number | string>`count(*)`.as("count"), sql<string | null>`min(published_at)`.as("oldest")])
       .where("user_id", "=", userId)
       .where(sql<SqlBool>`published_at >= datetime('now', '-7 days')`);
     if (exceptId !== undefined) query = query.where("id", "<>", exceptId);
     const result = await query.executeTakeFirst();
 
-    return parseInt(String(result?.count ?? "0"), 10);
+    return { count: parseInt(String(result?.count ?? "0"), 10), oldestPublishedAt: result?.oldest ?? null };
   }
 
   async getRelated(listingId: string, category: string): Promise<ListingRow[]> {

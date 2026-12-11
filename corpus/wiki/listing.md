@@ -54,7 +54,6 @@ Full-text search via `LIKE %q%` on `title` and `description` (no tsvector — SQ
 | `PATCH` | `/listings/:id` | owner | update fields |
 | `DELETE` | `/listings/:id` | owner | delete |
 | `GET` | `/listings/:id/assets` | public | list asset metadata |
-| `GET` | `/listings/:id/download` | required | stream primary asset file |
 | `POST` | `/listings/:id/images` | owner | upload preview image (multipart) |
 
 ## See also

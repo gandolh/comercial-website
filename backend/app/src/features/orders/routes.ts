@@ -5,7 +5,8 @@ import type { OrdersTable } from "../../db/schema.js";
 import type { Selectable } from "kysely";
 import { splitOrderAmount } from "../../lib/payout-fee.js";
 import type { AppContext } from "../../context.js";
-import { FakePaymentProvider, isFree } from "./service.js";
+import { BundlesRepository } from "../../db/bundles-store.js";
+import { FakePaymentProvider, canDownloadListing, isFree } from "./service.js";
 import type { CheckoutResult, PaymentProvider } from "./service.js";
 import { requireUserId } from "../../plugins/auth.js";
 
@@ -33,6 +34,7 @@ const orderSchema = z.object({
   paid_at: z.string().nullable(),
   listing_title: z.string().nullable(),
   listing_hidden: z.boolean(),
+  children: z.array(z.object({ listing_id: z.string(), title: z.string() })),
 });
 const checkoutReplySchema = z.object({
   order: orderSchema,
@@ -46,7 +48,16 @@ interface OrderedListing {
   hidden: boolean;
 }
 
-function toOrderResponse(row: Selectable<OrdersTable>, listing: OrderedListing | undefined) {
+interface OrderedChild {
+  listing_id: string;
+  title: string;
+}
+
+function toOrderResponse(
+  row: Selectable<OrdersTable>,
+  listing: OrderedListing | undefined,
+  children: OrderedChild[] = [],
+) {
   return {
     id: row.id,
     buyer_user_id: row.buyer_user_id,
@@ -61,6 +72,7 @@ function toOrderResponse(row: Selectable<OrdersTable>, listing: OrderedListing |
     paid_at: row.paid_at ?? null,
     listing_title: listing?.title ?? null,
     listing_hidden: listing?.hidden ?? false,
+    children,
   };
 }
 
@@ -74,9 +86,21 @@ async function orderedListings(ctx: AppContext, listingIds: string[]): Promise<M
   return new Map(rows.map((row) => [row.id, { title: row.title, hidden: row.deleted_at !== null }]));
 }
 
+/** The children of a paid bundle order that its buyer may download, hidden bundle or not. */
+async function downloadableChildren(ctx: AppContext, row: Selectable<OrdersTable>): Promise<OrderedChild[]> {
+  if (row.status !== "paid") return [];
+  const children = await new BundlesRepository(ctx.db).getBundleChildrenIncludingHidden(row.listing_id);
+  const allowed: OrderedChild[] = [];
+  for (const child of children) {
+    if (await canDownloadListing(ctx, row.buyer_user_id, child))
+      allowed.push({ listing_id: child.id, title: child.title });
+  }
+  return allowed;
+}
+
 async function withTitle(ctx: AppContext, row: Selectable<OrdersTable>) {
   const listings = await orderedListings(ctx, [row.listing_id]);
-  return toOrderResponse(row, listings.get(row.listing_id));
+  return toOrderResponse(row, listings.get(row.listing_id), await downloadableChildren(ctx, row));
 }
 
 export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) => {
@@ -190,7 +214,11 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
         .orderBy("created_at", "desc")
         .execute();
       const listings = await orderedListings(ctx, [...new Set(rows.map((row) => row.listing_id))]);
-      return reply.send(rows.map((row) => toOrderResponse(row, listings.get(row.listing_id))));
+      const orders = [];
+      for (const row of rows) {
+        orders.push(toOrderResponse(row, listings.get(row.listing_id), await downloadableChildren(ctx, row)));
+      }
+      return reply.send(orders);
     },
   );
 

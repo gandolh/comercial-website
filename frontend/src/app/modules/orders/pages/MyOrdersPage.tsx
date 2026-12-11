@@ -130,6 +130,12 @@ export function MyOrdersPage() {
               </div>
 
               {order.status === "paid" && order.listing_hidden && <HiddenListingFiles listingId={order.listing_id} />}
+              {order.children.map((child) => (
+                <div key={child.listing_id} className="space-y-2 border-t border-outline-variant pt-3">
+                  <p className="truncate text-sm font-semibold text-on-surface">{child.title}</p>
+                  <HiddenListingFiles listingId={child.listing_id} />
+                </div>
+              ))}
             </li>
           ))}
         </ul>

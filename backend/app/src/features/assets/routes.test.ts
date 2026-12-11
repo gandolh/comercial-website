@@ -68,7 +68,11 @@ describe("paid files", () => {
   it("download only with a paid order", async () => {
     t = await startTestApp();
     await paidListingWithAsset(t);
-    const refused = await t.app.inject({ method: "GET", url: "/listings/paid/download", headers: t.bearer("buyer") });
+    const refused = await t.app.inject({
+      method: "GET",
+      url: "/listings/paid/assets/a1/download",
+      headers: t.bearer("buyer"),
+    });
     expect(refused.statusCode).toBe(403);
 
     await t.ctx.db
@@ -82,7 +86,11 @@ describe("paid files", () => {
         provider: "fake",
       })
       .execute();
-    const served = await t.app.inject({ method: "GET", url: "/listings/paid/download", headers: t.bearer("buyer") });
+    const served = await t.app.inject({
+      method: "GET",
+      url: "/listings/paid/assets/a1/download",
+      headers: t.bearer("buyer"),
+    });
     expect(served.statusCode).toBe(200);
     expect(served.body).toBe("paid");
   });

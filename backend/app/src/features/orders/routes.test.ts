@@ -133,3 +133,76 @@ describe("the order's schema", () => {
     await t.app.close();
   });
 });
+
+describe("a bundle order's files", () => {
+  let t: TestApp;
+  afterEach(async () => {
+    await t?.app.close();
+  });
+
+  const listing = (id: string, price: number | null, extra: Record<string, unknown> = {}) => ({
+    id,
+    user_id: "seller",
+    title: `Anunț ${id}`,
+    description: "O descriere destul de lungă",
+    price_ron: price,
+    category: "grafica",
+    expires_at: new Date(Date.now() + 86400_000).toISOString(),
+    active: 1,
+    is_bundle: 0,
+    ...extra,
+  });
+
+  it("lists the children the buyer may download, hidden bundle or hidden child included, and none before payment", async () => {
+    t = await startTestApp();
+    await t.ctx.db
+      .insertInto("users")
+      .values([
+        { id: "seller", email: "seller@test.ro", password_hash: "x", email_verified: 1 },
+        { id: "buyer", email: "buyer@test.ro", password_hash: "x", email_verified: 1 },
+        { id: "other", email: "other@test.ro", password_hash: "x", email_verified: 1 },
+      ])
+      .execute();
+    const gone = new Date().toISOString();
+    await t.ctx.db
+      .insertInto("listings")
+      .values([
+        listing("bundle", 90, { is_bundle: 1, deleted_at: gone, active: 0 }),
+        listing("c1", 30),
+        listing("c2", 40, { deleted_at: gone, active: 0 }),
+      ])
+      .execute();
+    await t.ctx.db
+      .insertInto("bundle_items")
+      .values([
+        { bundle_listing_id: "bundle", child_listing_id: "c1", position: 0 },
+        { bundle_listing_id: "bundle", child_listing_id: "c2", position: 1 },
+      ])
+      .execute();
+    const order = (buyer: string, status: string) => ({
+      buyer_user_id: buyer,
+      listing_id: "bundle",
+      seller_user_id: "seller",
+      amount_ron: 90,
+      status,
+      provider: "fake",
+    });
+    await t.ctx.db
+      .insertInto("orders")
+      .values([order("buyer", "paid"), order("other", "pending")])
+      .execute();
+
+    const bought = await t.app.inject({ method: "GET", url: "/orders", headers: t.bearer("buyer") });
+    expect(bought.json()).toMatchObject([
+      {
+        listing_hidden: true,
+        children: [
+          { listing_id: "c1", title: "Anunț c1" },
+          { listing_id: "c2", title: "Anunț c2" },
+        ],
+      },
+    ]);
+    const pending = await t.app.inject({ method: "GET", url: "/orders", headers: t.bearer("other") });
+    expect(pending.json()).toMatchObject([{ children: [] }]);
+  });
+});

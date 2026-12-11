@@ -14,6 +14,7 @@ export interface Order {
   paid_at: string | null;
   listing_title: string | null;
   listing_hidden: boolean;
+  children: { listing_id: string; title: string }[];
 }
 
 export interface CreateOrderResponse {

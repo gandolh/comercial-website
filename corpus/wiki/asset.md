@@ -28,7 +28,7 @@ A downloadable file attached to a [listing](listing.md). The core product unit â
 
 ## Storage (disk-based)
 
-Files are stored on disk under `UPLOADS_DIR/listings/<listing_id>/assets/<uuid>-<filename>`. The `s3_key` column stores the relative path from `UPLOADS_DIR`. Download is streamed directly via `GET /listings/:id/download` (streams the primary asset, position=0).
+Files are stored on disk under `UPLOADS_DIR/listings/<listing_id>/assets/<uuid>-<filename>`. The `s3_key` column stores the relative path from `UPLOADS_DIR`. Download is streamed directly via `GET /listings/:id/assets/:asset_id/download` (one file per call).
 
 ## License types
 
@@ -55,7 +55,7 @@ No presigned URLs. File goes directly to the backend.
 - Should there be a file size limit per asset? (currently 500 MB â€” set in `@fastify/multipart` config)
 
 > Resolved: each asset now has its own download URL (`GET /listings/:id/assets/:asset_id/download`);
-> the legacy `/listings/:id/download` (position 0) is retained. See [digital-asset-commerce](digital-asset-commerce.md).
+> the legacy `/listings/:id/download` (position 0) was removed in brief 47. See [digital-asset-commerce](digital-asset-commerce.md).
 
 ## See also
 

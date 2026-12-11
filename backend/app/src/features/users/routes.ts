@@ -255,19 +255,12 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
         return l.active && expiresAt > now && expiresAt <= threeDaysFromNow;
       }).length;
 
-      const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-      const recentListings = listings.filter((l) => {
-        const dt = toDate(l.created_at);
-        return dt >= sevenDaysAgo;
-      });
-      const weekly_post_count = await new ListingsRepository(ctx.db).countWeeklyListings(userId);
-
-      let week_resets_at = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
-      if (recentListings.length > 0) {
-        const createdAtTimes = recentListings.map((l) => toDate(l.created_at).getTime());
-        const oldestInWindow = new Date(Math.min(...createdAtTimes));
-        week_resets_at = new Date(oldestInWindow.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
-      }
+      const window = await new ListingsRepository(ctx.db).weeklyWindow(userId);
+      const weekly_post_count = window.count;
+      const week_resets_at = new Date(
+        (window.oldestPublishedAt !== null ? toDate(`${window.oldestPublishedAt.replace(" ", "T")}Z`) : now).getTime() +
+          7 * 24 * 60 * 60 * 1000,
+      ).toISOString();
 
       const unreadResult = await ctx.db
         .selectFrom("messages")

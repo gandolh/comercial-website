@@ -44,6 +44,17 @@ export class BundlesRepository {
       .execute();
   }
 
+  /** Like `getBundleChildren`, but with the children the seller later hid, which a buyer keeps. */
+  async getBundleChildrenIncludingHidden(bundleListingId: string): Promise<ListingRow[]> {
+    return await this.db
+      .selectFrom("bundle_items")
+      .innerJoin("listings", "listings.id", "bundle_items.child_listing_id")
+      .selectAll("listings")
+      .where("bundle_items.bundle_listing_id", "=", bundleListingId)
+      .orderBy("bundle_items.position", "asc")
+      .execute();
+  }
+
   async hasBundlePurchaseForChild(userId: string, childListingId: string): Promise<boolean> {
     const row = await this.db
       .selectFrom("bundle_items")
