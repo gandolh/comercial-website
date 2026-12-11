@@ -1,8 +1,8 @@
 # Public reads show drafts, and brief 39's leftovers
 
-**Status:** open
+**Status:** promoted
 
-Promoted 2026-12-09 to [brief 40](../briefs/done/40-public-reads-show-only-published-listings-and-the-hidden-listings-loose-ends.md): every item below except the hidden bundle's buyer. That one stays open.
+Promoted 2026-12-09 to [brief 40](../briefs/done/40-public-reads-show-only-published-listings-and-the-hidden-listings-loose-ends.md): every item below except the hidden bundle's buyer. The rest went to [brief 47](../briefs/todo/47-close-the-public-reads-leftovers.md) on 2026-12-11.
 
 Captured 2026-12-09 by brief 39's builder; the first item was confirmed in the code the same day.
 
@@ -21,13 +21,13 @@ Captured 2026-12-09 by brief 39's builder; the first item was confirmed in the c
   (`features/users/routes.ts`, `features/favorites/routes.ts`). Promoted: [brief 40](../briefs/done/40-public-reads-show-only-published-listings-and-the-hidden-listings-loose-ends.md).
 - **A conversation about a hidden listing links to its 404 page** (`features/messaging/routes.ts`). Promoted: [brief 40](../briefs/done/40-public-reads-show-only-published-listings-and-the-hidden-listings-loose-ends.md).
 - **The first-download email can name a listing the seller deleted** (`features/assets/routes.ts`). Promoted: [brief 40](../briefs/done/40-public-reads-show-only-published-listings-and-the-hidden-listings-loose-ends.md).
-- **A hidden bundle's buyer sees only the bundle's own files** in Comenzile mele, not its children's.
+- **A hidden bundle's buyer sees only the bundle's own files** in Comenzile mele, not its children's. Promoted: [brief 47](../briefs/todo/47-close-the-public-reads-leftovers.md).
 - **`PricingCard`'s `downloadAsset` expects JSON** from a route that streams the file
   (`frontend/src/app/modules/listings/services/listings.ts`). Check whether the listing page's download works today. Promoted: [brief 40](../briefs/done/40-public-reads-show-only-published-listings-and-the-hidden-listings-loose-ends.md).
 - **Unused store methods:** `getOldestWeeklyListing` and `getByUserId` in `backend/app/src/db/listings-store.ts` have
   no caller; knip doesn't check class members here. Promoted: [brief 40](../briefs/done/40-public-reads-show-only-published-listings-and-the-hidden-listings-loose-ends.md).
 
-Found by brief 40's builder, 2026-12-09, not yet promoted:
+Found by brief 40's builder, 2026-12-09, promoted 2026-12-11 to [brief 47](../briefs/todo/47-close-the-public-reads-leftovers.md):
 
 - **`GET /listings?active=false` is read as true.** `z.coerce.boolean()` turns the string "false" into true
   (`features/listings/routes.ts`, `ListingFiltersSchema`), so the seller's own "inactive" filter on that route can't
