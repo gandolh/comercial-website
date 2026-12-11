@@ -101,3 +101,4 @@ updates 2026-10-23. On 2026-11-03 the owner decided it becomes a deployed demo
     both).
 
 [docs/deploy.md](../../docs/deploy.md) has the details and a password reset.
+- Brief 45: the rest of the unslop pass, done 2026-12-11.

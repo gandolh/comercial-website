@@ -63,3 +63,15 @@ The files above, this brief, the todo, `corpus/log.md`, `corpus/wiki/status.md`.
 ## Owner steps
 
 `node cli.ts piataro all` from vps-deploy (the client and the emails change).
+
+## Outcome
+
+Done 2026-12-11. Words: the tab title, `Trimite mesaj`, `Anunțuri similare`, the filter names, sort labels and
+`Autor verificat` in sentence case, `Resetează filtre/filtrele` in sentence case, the two dashes on the About page, and
+`Conectează-te` as the one sign-in verb (four e2e specs and `filters.spec.ts` moved). Look: the stat tiles, settings
+badges and tinted box are gone, `ProfileSection` matches the other sections, grey shadows became `shadow-card`,
+`rounded-3xl` became `rounded-2xl` on the public profile, the contact cards lost their icons. Emails: Romanian
+verification mail, `„…”` quotes, no `—`, the identity's colours and Georgia. `lib/email.test.ts` gained two tests that
+failed on the old emails. Left as owner calls: the Home marketing claims (call 1, drawn copy) and whether `Resetează
+filtre` and `Resetează filtrele` should be one wording (call 9, both drawn). Call 6 (English errors shown raw) needs
+its own brief. Before/after shots were taken and looked at. Owner step: `node cli.ts piataro all`.
