@@ -53,4 +53,14 @@ The controller's calls (2026-12-11), quoted:
 
 ## Owner steps
 
-Decided by what ships, in the outcome note.
+None. Dependency-only, see the outcome.
+
+## Outcome
+
+Done 2026-12-11. Neither package was imported (source, configs and Dockerfiles grepped; no transport string names
+pino). `pino` left `backend/app/package.json` and `@tanstack/router-devtools` left `frontend/package.json`, both
+through `npm uninstall`; both knip ignores are gone. The lockfile diffs hold only removals (pino 9.6.0 with
+fast-redact, pino-abstract-transport 2, real-require and thread-stream; the router devtools packages with goober),
+plus one `devOptional` flag on a package that is now dev-only. Fastify keeps its own nested pino 10, so the logger is
+unchanged. knip and `npm run check` exit 0. Nothing a user sees changes: the frontend bundle never contained the
+devtools and the backend ran Fastify's own pino, so no deploy is needed; the next rebuild just installs fewer packages.

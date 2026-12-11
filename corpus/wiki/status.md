@@ -51,6 +51,7 @@ updates 2026-10-23. On 2026-11-03 the owner decided it becomes a deployed demo
 - 39 (done, ready for deploy): deleting a listing with any order hides it (new `listings.deleted_at`) instead of deleting it, so the buyer keeps the order and the files and the seller keeps the sale and the balance; a hidden listing answers 404 everywhere else, and Comenzile mele lists its files to download; activate on a never-published draft runs the publish checks. [Brief 39](../briefs/done/39-deleting-a-sold-listing-hides-it-and-activating-a-draft-checks-what-publishing-checks.md).
 - 40 (done, ready for deploy): public lists of a seller show only published, unexpired listings unless the seller is signed in; the stats' weekly count follows the publish rule; a bundle-only child hides on delete; hidden listings leave favourites, plain-text their conversation and send no download email; the listing page's download saves the file (it saved `undefined.html`). [Brief 40](../briefs/done/40-public-reads-show-only-published-listings-and-the-hidden-listings-loose-ends.md).
 - 41 (done, ready for deploy): Ajutor drops the four questions about sign-up, password reset, payment methods and a malware refund; the download answer points at Comenzile mele. Frontend only. [Brief 41](../briefs/done/41-the-help-page-answers-only-what-the-demo-does.md).
+- 42 (done, dependency-only): `pino` and the router devtools leave the package files and their knip ignores go. No deploy. [Brief 42](../briefs/done/42-drop-the-two-unused-dependencies-and-their-knip-ignores.md).
 
 ## Owed by the owner
 

@@ -489,3 +489,7 @@ Promoted from the todo brief 39 left. A stranger now lists only active, unexpire
 ## [2026-12-09] done | Task 41: the help page answers only what the demo does
 
 Promoted from the todo about Ajutor's promises. Four questions about features the demo lacks (sign-up, password reset, payment methods, malware refund) are gone; the download answer points at Comenzile mele in the account menu. `e2e/help.spec.ts` covers it. Ready for deploy with `node cli.ts piataro deploy`.
+
+## [2026-12-11] done | Task 42: drop the two unused dependencies and their knip ignores
+
+Promoted from the lowered-rules todo. `pino` (backend) and `@tanstack/router-devtools` (frontend) were never imported; both are uninstalled and both knip configs are back to the house default. Lockfile diffs are removals only. Nothing ships differently, so no deploy.
