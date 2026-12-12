@@ -541,3 +541,7 @@ c5afc86. The buy button and the review form show their locale text whatever the 
 ## [2026-12-12] maintenance | The lowered rules todo closes
 
 Both knip exceptions went in brief 42. The compiler flags written out for the Docker build are a standing exception, recorded in [decisions.md](wiki/decisions.md).
+
+## [2026-12-12] todo | Task 52 filed: security updates: Node 24.24.0, SQLite 13, zod and i18next
+
+The owner asked for an audit of every dependency, not only npm's, with upgrades where there is a known fault, the end of support or a fix we need. Mercatus runs a Node two security releases old and a SQLite binding two major versions behind the other apps. [Task 52](briefs/todo/52-security-updates-node-24-24-0-sqlite-13-zod-and-i18next.md) has the versions, the reasons and the checks. The new versions were only resolved in a copy of the lockfile; nothing was installed or changed here.
