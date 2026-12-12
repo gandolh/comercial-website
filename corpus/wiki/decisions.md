@@ -63,7 +63,8 @@ config at the root, at width 120 with trailing commas, Markdown out. The 48 sing
 moved to double quotes and semicolons in the one reformat commit, which `.git-blame-ignore-revs` hides.
 The backend's TypeScript went from 5.7.3 to 6.0.3 so `erasableSyntaxOnly` applies, and the frontend gained
 `strict` and `noUncheckedIndexedAccess`. `backend/tsconfig.base.json` writes the house flags out instead
-of extending the vendored base, because the Docker build copies only `backend/`. `npm run check` is
+of extending the vendored base, because the Docker build copies only `backend/`. `house-style:sync` and its
+`--check` never see those flags, so change them by hand when the house base changes. `npm run check` is
 typecheck, lint, format check, conventions (knip, dependency-cruiser and the two checkers) and the backend
 tests. Rejected: a `github:` or tarball dependency on the library (the image has no `git`), npm
 workspaces across the two projects (the Dockerfile and the deploy build them apart), and fixing every

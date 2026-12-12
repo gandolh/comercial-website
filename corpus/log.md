@@ -537,3 +537,7 @@ c5afc86. The buy button and the review form show their locale text whatever the 
 ## [2026-12-11] done | Task 49: the edit page changes the files
 
 7543b71, cb4152c. A fourth section on the edit page, `listings.files_updated_at`, the order's line, and an active listing keeps its last file. See [the brief](briefs/done/49-the-edit-page-changes-the-files.md).
+
+## [2026-12-12] maintenance | The lowered rules todo closes
+
+Both knip exceptions went in brief 42. The compiler flags written out for the Docker build are a standing exception, recorded in [decisions.md](wiki/decisions.md).

@@ -1,11 +1,13 @@
 ---
 title: The rules and flags left lowered for now
 created: 2026-12-01
-status: open
+status: done
 tags: [house-style]
 ---
 
 # The rules and flags left lowered for now
+
+**Closed on 2026-12-12.** The two knip items are built. What is left, the house flags written out in `backend/tsconfig.base.json`, is a standing exception and not a debt: [decisions.md](../wiki/decisions.md) has the reason.
 
 Until 2026-12-01 each of these sat in its config as a dated comment. The no-comments pass (house style rule 24) took
 the comments out, and a lowered rule or a flag left off now keeps its "what turns it back" here. Close an item when the
