@@ -68,3 +68,24 @@ All settled. None is open.
 - The controller's image build passes, the container answers its health check, and `node --version` in it says v26.15.0.
 - The outcome names the owner step: deploy `piataro`, once for this and Task 52 together.
 - `bash corpus/lint.sh` is clean.
+
+## Outcome (2026-12-14)
+
+Built in the commit "Node 26.15.0 and npm 11.21.3 in the image and locally". Ready for deploy.
+
+- `.nvmrc` says 26.15.0; `bash -c 'source ~/.nvm/nvm.sh && nvm exec npm --version'` at the root prints "Running node v26.15.0
+  (npm v11.21.3)". Root `engines`: node `>=26`, npm `>=11.21.3`. The brief put `engines.node` in `package.json` generally;
+  only the root one exists, and the two sub-projects have none.
+- `@types/node` is 26.6.12 in `backend/` (was 22.10.5) and `frontend/` (was 24.12.2). The image's three `FROM` lines say
+  `node:26.15.0-alpine`; Dockerfile line 2, the comment on the missing `better-sqlite3` 11.7.0 prebuild, is gone.
+- `npm install --ignore-scripts` then `npm ci` in all three folders on 26.15.0: exit 0, `npm audit` 0 each. The lockfiles
+  changed only for `@types/node` and the root's `engines`.
+- `npm run check` on Node 26.15.0 exits 0 with the same tests as Task 52's run: backend 29 files, 234 tests; frontend 9
+  files, 170 tests. No source file changed.
+- README and `docs/getting-started.md` now say Node 26 (with npm 11.21.3 in the second).
+- Not done here: the image build, its health check and `node --version` in it (the controller's step). Alpine with
+  `better-sqlite3` 13's musl prebuild is untested until that build.
+
+## Owner steps
+
+`node cli.ts piataro all` from vps-deploy, once for Task 52 and Task 53 together.

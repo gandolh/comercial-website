@@ -548,8 +548,12 @@ The owner asked for an audit of every dependency, not only npm's, with upgrades 
 
 ## [2026-12-12] todo | Task 53 filed: Node 26.15.0 and npm 11.21.3
 
-The owner asked to move every repo to Node 26, and npm with it. [Task 53](briefs/todo/53-node-26-15-0-and-npm-11-21-3-in-the-image-and-locally.md) has the files and the versions; it comes after Task 52. npm 11.21.3 comes with Node 26, and npm 12 waits for Node 27. A trial run in a container passed. No code or version changed here.
+The owner asked to move every repo to Node 26, and npm with it. [Task 53](briefs/done/53-node-26-15-0-and-npm-11-21-3-in-the-image-and-locally.md) has the files and the versions; it comes after Task 52. npm 11.21.3 comes with Node 26, and npm 12 waits for Node 27. A trial run in a container passed. No code or version changed here.
 
 ## [2026-12-14] done | Task 52: security updates built
 
 House-style 1.9.0, `better-sqlite3` 13.2.0, `@fastify/static` 10.1.10, `zod` 4.6.7, `i18next` 26.7.2 and the image's Node 24.24.0. `npm audit` reports 0 in all three folders; `npm run check` passes (backend 234 tests, frontend 170). Ready for deploy together with Task 53. [Task 52](briefs/done/52-security-updates-node-24-24-0-sqlite-13-zod-and-i18next.md).
+
+## [2026-12-14] done | Task 53: Node 26.15.0 and npm 11.21.3
+
+`.nvmrc`, `engines` (node `>=26`, npm `>=11.21.3`), the image on `node:26.15.0-alpine` and `@types/node` 26.6.12 in both projects. The check passes on 26.15.0 with the same 234 backend and 170 frontend tests as Task 52. Ready for deploy with Task 52. [Task 53](briefs/done/53-node-26-15-0-and-npm-11-21-3-in-the-image-and-locally.md).
