@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useEffectEvent } from "react";
+import type React from "react";
+import { useState, useEffect, useEffectEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { usePhoneVerify } from "../hooks/usePhoneVerify";
 import { Modal, Input, Button } from "@core/components/ui";

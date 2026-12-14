@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "@core/lib/router";
 import type { ConversationSummary } from "../services/messaging";

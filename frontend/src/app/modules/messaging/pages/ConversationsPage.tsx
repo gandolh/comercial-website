@@ -1,5 +1,5 @@
 import { PAGE_TITLE } from "@core/components/brand";
-import React from "react";
+import type React from "react";
 import { useTranslation } from "react-i18next";
 import { Outlet, useRouterState } from "@tanstack/react-router";
 import { useConversations } from "../hooks/useConversations";

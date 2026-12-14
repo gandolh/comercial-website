@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import { PAGE_TITLE } from "@core/components/brand";
 import { useUpdateProfile } from "../hooks/useProfile";
 import type { UpdateProfileRequest } from "../services/profile";

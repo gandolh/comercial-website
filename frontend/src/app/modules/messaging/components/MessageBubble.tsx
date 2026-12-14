@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import type { MessageResponse } from "../services/messaging";
 import { format } from "date-fns";
 
