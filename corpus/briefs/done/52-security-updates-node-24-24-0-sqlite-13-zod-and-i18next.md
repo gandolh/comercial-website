@@ -80,3 +80,38 @@ All settled. None is open.
 - The controller's image build passes, its container answers its health check, and `node --version` in it says v24.24.0.
 - The outcome names the owner step: deploy `piataro`.
 - `bash corpus/lint.sh` is clean.
+
+## Outcome (2026-12-14)
+
+Built in accf3a8 (house-style 1.9.0, `eslint` 10.17.0, `typescript-eslint` 8.75.0), ce02add (the packages) and 0714cbc
+(the image's Node 24.24.0). Ready for deploy.
+
+- **Audit:** `npm audit` reports 0 in the root, `backend/` and `frontend/`. `npm ci` passes in all three with install
+  scripts still blocked (`strict-allow-scripts=true`). `npm audit fix` found nothing to do in `backend/`; in
+  `frontend/` it moved `follow-redirects` to 1.16.3. `npm update minimatch glob` (and `i18next`) kept the lockfiles on
+  the fixed copies.
+- **Install scripts:** `better-sqlite3@13.2.0` still lists a `node-gyp rebuild` install script, so it was denied
+  (`"better-sqlite3": false` in `allowScripts`, replacing the pinned `better-sqlite3@11.7.0: true`). Version 13 ships
+  its binding under `prebuilds/` (linux x64 and musl among them), and nothing in the app builds it.
+- **better-sqlite3 12.0.0 and 13.0.0 release notes**, read through the GitHub release API. 12.0.0: drops Node 18 and
+  Electron 26 to 28; the repo runs Node 24, so it does not apply. 13.0.0: the codebase moves to N-API and ships its
+  prebuilt binaries inside the package (no `prebuild-install`); new `db.explain()` and `statement.toString()`, and a
+  `SqliteError` fix for other realms. None is a breaking change for this backend: it uses only `new Database`, `prepare`,
+  `exec` and the Kysely dialect, and no `loadExtension`, `serialize` or native-addon path. The backend suite (234 tests,
+  real SQLite files) and a start on an empty scratch database (migrations ran, `/health` answered `ok`) passed.
+- **Lint with the new typescript-eslint:** 10 type-only React imports in `frontend/src` (messaging, auth, listings,
+  settings) became `import type`. No rule was changed. These ten files are the only source changes.
+- **Image:** the three `FROM` lines of `infrastructure/Dockerfile` say `node:24.24.0-alpine`. Line 2's comment on
+  `better-sqlite3` 11.7.0 is Task 53's to remove. No doc or wiki page named 24.22.1; "Node 24 or later" lines stay for
+  Task 53.
+- **Tests, `npm run check` (exit 0):** backend 29 files, 234 tests; frontend 9 files, 170 tests. Task 53 compares its
+  count with these.
+
+Not done here: the image build, its health check and `node --version` in it (the controller's step); a browser check of
+the language switch and a listing made, edited and deleted by hand (the backend's listing tests cover the API on real
+SQLite; no browser walk was run).
+
+## Owner steps
+
+`node cli.ts piataro all` from vps-deploy, once for Task 52 and Task 53 together (the server image and the web client
+both change).
