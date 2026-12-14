@@ -27,8 +27,8 @@
     "@types/node": "22.10.5"
   },
   "allowScripts": {
-    "better-sqlite3@11.7.0": true,
     "argon2": false,
-    "esbuild": false
+    "esbuild": false,
+    "better-sqlite3": false
   }
 }
