@@ -1,5 +1,4 @@
-FROM node:24.24.0-alpine AS deps
-# better-sqlite3 11.7.0 has no prebuild for Node 24, so it compiles here.
+FROM node:26.15.0-alpine AS deps
 # argon2 ships a musl prebuild and needs none of this.
 RUN apk add --no-cache python3 make g++
 WORKDIR /app
@@ -11,7 +10,7 @@ FROM deps AS builder
 COPY backend/app ./app
 RUN npm run build
 
-FROM node:24.24.0-alpine AS proddeps
+FROM node:26.15.0-alpine AS proddeps
 RUN apk add --no-cache python3 make g++
 WORKDIR /app
 COPY backend/package.json backend/package-lock.json ./
@@ -27,7 +26,7 @@ RUN cd node_modules \
  && rm -rf better-sqlite3/deps better-sqlite3/src \
  && rm -rf argon2/prebuilds/darwin-* argon2/prebuilds/win32-* argon2/prebuilds/freebsd-*
 
-FROM node:24.24.0-alpine AS prod
+FROM node:26.15.0-alpine AS prod
 LABEL org.opencontainers.image.title="piataro" \
       org.opencontainers.image.description="PiațăRo API: a demo marketplace for digital files"
 WORKDIR /app

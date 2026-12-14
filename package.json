@@ -5,7 +5,8 @@
   "type": "module",
   "description": "PiațăRo. backend/ and frontend/ are two npm projects with their own lockfiles; this root holds the house-style tools, and its scripts call into both.",
   "engines": {
-    "node": ">=24"
+    "node": ">=26",
+    "npm": ">=11.21.3"
   },
   "scripts": {
     "build": "npm --prefix backend run build && npm --prefix frontend run build",

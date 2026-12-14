@@ -5,7 +5,7 @@ Run Mercatus on your own machine: the API in `backend/` and the web app in
 
 ## Prerequisites
 
-- Node 24 or later, and npm. The root `package.json` asks for it (`engines`).
+- Node 26 or later with npm 11.21.3 or later. `.nvmrc` names 26.15.0, and the root `package.json` asks for both (`engines`).
 - `openssl`, or any other way to make a random string for `JWT_SECRET`.
 - Nothing else. There is no Docker, no database server and no mail server; the
   SQLite file and the uploads folder are created on first start.

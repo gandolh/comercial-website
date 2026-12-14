@@ -51,7 +51,7 @@ More in [docs/architecture.md](docs/architecture.md).
 
 ## Run it locally
 
-Needs Node 24 or later (the root `package.json`). Run the API and the web app in two terminals.
+Needs Node 26 or later (`.nvmrc` and the root `package.json`). Run the API and the web app in two terminals.
 
 ```bash
 cd backend && npm ci
