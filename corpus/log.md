@@ -557,3 +557,7 @@ House-style 1.9.0, `better-sqlite3` 13.2.0, `@fastify/static` 10.1.10, `zod` 4.6
 ## [2026-12-14] done | Task 53: Node 26.15.0 and npm 11.21.3
 
 `.nvmrc`, `engines` (node `>=26`, npm `>=11.21.3`), the image on `node:26.15.0-alpine` and `@types/node` 26.6.12 in both projects. The check passes on 26.15.0 with the same 234 backend and 170 frontend tests as Task 52. Ready for deploy with Task 52. [Task 53](briefs/done/53-node-26-15-0-and-npm-11-21-3-in-the-image-and-locally.md).
+
+## [2026-12-15] todo | Task 54 filed: the image drops the build tools nothing compiles with
+
+Promoted from the todo of 2026-12-14. A copy built without `python3 make g++` passed, answered its health check and ran all 29 migrations on an empty database. The brief also drops `better-sqlite3`'s seven foreign prebuilds (the image loads only a musl one) and the leftover source-build clean-up, and names Mercatus in the root `description` and the image label. [Task 54](briefs/todo/54-the-image-drops-the-build-tools-nothing-compiles-with.md).

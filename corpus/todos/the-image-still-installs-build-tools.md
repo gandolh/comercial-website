@@ -1,6 +1,6 @@
 # The image still installs build tools nothing compiles with
 
-**Status:** open
+**Status:** promoted ([task 54](../briefs/todo/54-the-image-drops-the-build-tools-nothing-compiles-with.md), 2026-12-15)
 
 Since [brief 52](../briefs/done/52-security-updates-node-24-24-0-sqlite-13-zod-and-i18next.md) moved
 `better-sqlite3` to 13, which ships its prebuilt binding for Alpine (musl), nothing in the image compiles.
