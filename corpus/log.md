@@ -560,4 +560,8 @@ House-style 1.9.0, `better-sqlite3` 13.2.0, `@fastify/static` 10.1.10, `zod` 4.6
 
 ## [2026-12-15] todo | Task 54 filed: the image drops the build tools nothing compiles with
 
-Promoted from the todo of 2026-12-14. A copy built without `python3 make g++` passed, answered its health check and ran all 29 migrations on an empty database. The brief also drops `better-sqlite3`'s seven foreign prebuilds (the image loads only a musl one) and the leftover source-build clean-up, and names Mercatus in the root `description` and the image label. [Task 54](briefs/todo/54-the-image-drops-the-build-tools-nothing-compiles-with.md).
+Promoted from the todo of 2026-12-14. A copy built without `python3 make g++` passed, answered its health check and ran all 29 migrations on an empty database. The brief also drops `better-sqlite3`'s seven foreign prebuilds (the image loads only a musl one) and the leftover source-build clean-up, and names Mercatus in the root `description` and the image label. [Task 54](briefs/done/54-the-image-drops-the-build-tools-nothing-compiles-with.md).
+
+## [2026-12-15] done | Task 54: the image drops the build tools
+
+Both `apk add python3 make g++` lines, the source-build clean-up and `better-sqlite3`'s foreign prebuilds (darwin, win32, glibc linux) are out of the Dockerfile; the root `description` and the image description label say Mercatus. `npm run check` passes with the same tests as Task 53 (backend 234, frontend 170). The image build and its checks are the controller's step. Ready for deploy, `piataro server`, whenever the stack next goes out. [Task 54](briefs/done/54-the-image-drops-the-build-tools-nothing-compiles-with.md).

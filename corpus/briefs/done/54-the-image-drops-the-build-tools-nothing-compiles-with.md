@@ -80,3 +80,15 @@ All settled. None is open.
 ## Owner steps
 
 `node cli.ts piataro server` from vps-deploy, whenever this stack next goes out.
+
+## Outcome (2026-12-15)
+
+- `infrastructure/Dockerfile`: both `apk add --no-cache python3 make g++` lines and the comment above the first are gone (`deps` and `proddeps` stages). In `proddeps`, the `*.o` and `obj.target` `find` lines are gone, `better-sqlite3/prebuilds/darwin-*`, `win32-*` and `linux-*` join the `rm -rf` blacklist (both `linuxmusl-*` stay), and the comment says what the step removes. `better-sqlite3/deps` and `src` removal stays.
+- The root `package.json` `description` and the image's description label say Mercatus; the `title` label is unchanged.
+- `grep -n "apk add\|obj.target" infrastructure/Dockerfile` finds nothing. No README, `docs/` or `corpus/wiki/` line said the image installs build tools; the two matches are in dated done briefs (11, 29) and stay.
+- `npm run check` on Node 26.15.0 exits 0: backend 29 files, 234 tests; frontend 9 files, 170 tests. Task 53's run: the same counts.
+- Not done here: the image build, its health check, the "applied migrations" log, `require('better-sqlite3')` and the `prebuilds` listing inside the image (the controller's step).
+
+## Owner steps
+
+`node cli.ts piataro server` from vps-deploy, whenever this stack next goes out.
