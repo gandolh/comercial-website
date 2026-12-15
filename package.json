@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "PiațăRo. backend/ and frontend/ are two npm projects with their own lockfiles; this root holds the house-style tools, and its scripts call into both.",
+  "description": "Mercatus. backend/ and frontend/ are two npm projects with their own lockfiles; this root holds the house-style tools, and its scripts call into both.",
   "engines": {
     "node": ">=26",
     "npm": ">=11.21.3"
