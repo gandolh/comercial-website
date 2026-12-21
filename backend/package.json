@@ -14,7 +14,7 @@
     "typecheck": "tsc -b app",
     "lint": "eslint .",
     "knip": "knip",
-    "check:fast": "npm run typecheck && node ../scripts/check-fast.mjs",
+    "check:fast": "npm run typecheck && node ../vendor/house-style/bin/check-fast.mjs",
     "migrate": "npm run migrate --workspace @mercatus/app",
     "seed:dev": "npm run seed:dev --workspace @mercatus/app",
     "create-owner": "npm run create-owner --workspace @mercatus/app",

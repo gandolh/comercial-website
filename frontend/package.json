@@ -10,7 +10,7 @@
     "test": "vitest run",
     "lint": "eslint .",
     "knip": "knip",
-    "check:fast": "npm run typecheck && node ../scripts/check-fast.mjs",
+    "check:fast": "npm run typecheck && node ../vendor/house-style/bin/check-fast.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
