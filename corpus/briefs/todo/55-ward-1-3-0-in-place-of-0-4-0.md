@@ -24,6 +24,10 @@ the React bundle and the link routes, none of which Mercatus uses. One reaches t
 Ward. Today that lands on the generic "Autentificarea cu Ward nu a reușit. Încearcă din nou.". 1.3.0 adds nothing the
 client uses.
 
+Checked on 2026-12-21 on a scratch copy of `backend/`, with ward-auth 1.2.0's bundle in place of 0.4.0: the
+typecheck passes and all 234 tests pass, and the bundle imports no packages. The route hands the error's `code` to
+the page unchanged, so `cancelled` reaches `wardErrorMessage` without a backend change.
+
 ## Decisions
 
 All settled. None is open.
