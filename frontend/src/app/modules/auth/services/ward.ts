@@ -26,6 +26,8 @@ export function wardErrorMessage(code: string): string {
     case "expired":
     case "expired_link":
       return "Autentificarea cu Ward a expirat. Încearcă din nou.";
+    case "cancelled":
+      return "Autentificarea cu Ward a fost anulată.";
     default:
       return "Autentificarea cu Ward nu a reușit. Încearcă din nou.";
   }
