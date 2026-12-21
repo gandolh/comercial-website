@@ -61,6 +61,7 @@ updates 2026-10-23. On 2026-11-03 the owner decided it becomes a deployed demo
 - 52 (done, ready for deploy): `npm audit` at 0 in all three folders: `better-sqlite3` 13.2.0, `@fastify/static` 10.1.10, `zod` 4.6.7, `i18next` 26.7.2, house-style 1.9.0, the image on Node 24.24.0 (Node 26.15.0 in brief 53). Needs `piataro all`, once with brief 53. [Brief 52](../briefs/done/52-security-updates-node-24-24-0-sqlite-13-zod-and-i18next.md).
 - 53 (done, ready for deploy): Node 26.15.0 and npm 11.21.3 in `.nvmrc`, `engines`, the image and `@types/node`; same tests as brief 52. Needs `piataro all`, once with brief 52. [Brief 53](../briefs/done/53-node-26-15-0-and-npm-11-21-3-in-the-image-and-locally.md).
 - 54 (done, ready for deploy): the image no longer installs `python3 make g++`, and drops `better-sqlite3`'s foreign prebuilds; root `description` and image label say Mercatus. Needs `piataro server`, whenever the stack next goes out. [Brief 54](../briefs/done/54-the-image-drops-the-build-tools-nothing-compiles-with.md).
+- 55 (done, ready for deploy): Ward's vendored library is 1.3.0 (was 0.4.0); a sign-in cancelled at Ward shows a quiet Romanian line. Needs `piataro all`. [Brief 55](../briefs/done/55-ward-1-3-0-in-place-of-0-4-0.md).
 - 42 (done, dependency-only): `pino` and the router devtools leave the package files and their knip ignores go. No deploy. [Brief 42](../briefs/done/42-drop-the-two-unused-dependencies-and-their-knip-ignores.md).
 
 ## Owed by the owner

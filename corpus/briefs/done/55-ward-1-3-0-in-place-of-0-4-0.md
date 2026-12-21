@@ -73,3 +73,14 @@ All settled. None is open.
 ## Owner decisions
 
 - 2026-12-21, owner: the Romanian apps show a quiet line for a sign-in cancelled at Ward.
+
+## Outcome (2026-12-21)
+
+- `backend/app/vendor/ward/` is ward-auth 1.3.0 (the vendored `README.md` names it), copied with wzd_auth's `npm run vendor`; no hand edit. The typecheck reported no renamed type, and the backend's routes, config and `routes.test.ts` are unchanged.
+- `wardErrorMessage` in `frontend/src/app/modules/auth/services/ward.ts` returns "Autentificarea cu Ward a fost anulată." for `cancelled`. The new `ward.test.ts` beside it checks that line and the default for an unknown code.
+- `npm run check` exits 0: backend 234 tests (unchanged), frontend 172 (was 170, two new). Backend and frontend builds exit 0.
+- Not done here: the image build and its health check (the controller's step).
+
+## Owner steps
+
+`node cli.ts piataro all` from the vps-deploy checkout.

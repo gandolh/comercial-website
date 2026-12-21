@@ -565,3 +565,7 @@ Promoted from the todo of 2026-12-14. A copy built without `python3 make g++` pa
 ## [2026-12-15] done | Task 54: the image drops the build tools
 
 Both `apk add python3 make g++` lines, the source-build clean-up and `better-sqlite3`'s foreign prebuilds (darwin, win32, glibc linux) are out of the Dockerfile; the root `description` and the image description label say Mercatus. `npm run check` passes with the same tests as Task 53 (backend 234, frontend 170). The image build and its checks are the controller's step. Ready for deploy, `piataro server`, whenever the stack next goes out. [Task 54](briefs/done/54-the-image-drops-the-build-tools-nothing-compiles-with.md).
+
+## [2026-12-21] done | Task 55: Ward 1.3.0 in place of 0.4.0
+
+The backend's vendored Ward library is 1.3.0; a sign-in cancelled at Ward shows "Autentificarea cu Ward a fost anulată." `npm run check` passes (backend 234 tests, frontend 172, two new for `wardErrorMessage`), both builds pass. Ready for deploy, `piataro all`. [Task 55](briefs/done/55-ward-1-3-0-in-place-of-0-4-0.md).
