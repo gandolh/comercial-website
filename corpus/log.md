@@ -569,3 +569,7 @@ Both `apk add python3 make g++` lines, the source-build clean-up and `better-sql
 ## [2026-12-21] done | Task 55: Ward 1.3.0 in place of 0.4.0
 
 The backend's vendored Ward library is 1.3.0; a sign-in cancelled at Ward shows "Autentificarea cu Ward a fost anulată." `npm run check` passes (backend 234 tests, frontend 172, two new for `wardErrorMessage`), both builds pass. Ready for deploy, `piataro all`. [Task 55](briefs/done/55-ward-1-3-0-in-place-of-0-4-0.md).
+
+## [2026-12-21] done | Task 56: house-style 1.10.0, the vendored check and fast check
+
+House-style 1.10.0 synced; `npm run check` and every `check:fast` call the vendored runner and fast check, and the repo's own `scripts/check.mjs` and `scripts/check-fast.mjs` are gone. The gate's steps and result are unchanged. Tooling only, nothing to deploy. [Task 56](briefs/done/56-house-style-1-10-0-the-vendored-check-and-fast-check.md).

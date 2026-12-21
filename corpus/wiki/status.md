@@ -62,6 +62,7 @@ updates 2026-10-23. On 2026-11-03 the owner decided it becomes a deployed demo
 - 53 (done, ready for deploy): Node 26.15.0 and npm 11.21.3 in `.nvmrc`, `engines`, the image and `@types/node`; same tests as brief 52. Needs `piataro all`, once with brief 52. [Brief 53](../briefs/done/53-node-26-15-0-and-npm-11-21-3-in-the-image-and-locally.md).
 - 54 (done, ready for deploy): the image no longer installs `python3 make g++`, and drops `better-sqlite3`'s foreign prebuilds; root `description` and image label say Mercatus. Needs `piataro server`, whenever the stack next goes out. [Brief 54](../briefs/done/54-the-image-drops-the-build-tools-nothing-compiles-with.md).
 - 55 (done, ready for deploy): Ward's vendored library is 1.3.0 (was 0.4.0); a sign-in cancelled at Ward shows a quiet Romanian line. Needs `piataro all`. [Brief 55](../briefs/done/55-ward-1-3-0-in-place-of-0-4-0.md).
+- 56 (done): house-style 1.10.0; `check` and `check:fast` call the vendored runner and fast check, the repo's own copies are deleted. [Brief 56](../briefs/done/56-house-style-1-10-0-the-vendored-check-and-fast-check.md).
 - 42 (done, dependency-only): `pino` and the router devtools leave the package files and their knip ignores go. No deploy. [Brief 42](../briefs/done/42-drop-the-two-unused-dependencies-and-their-knip-ignores.md).
 
 ## Owed by the owner

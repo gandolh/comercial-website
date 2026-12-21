@@ -71,3 +71,9 @@ All settled. None is open.
 ## Owner decisions
 
 - 2026-12-21, owner: write all the briefs. A brief per repo replaces the plan to let the next sweep carry the switch.
+
+## Outcome (2026-12-21)
+
+- `vendor/house-style/` is 1.10.0 (synced, not hand-edited; it adds `bin/check-fast.mjs`).
+- Root `check` calls `vendor/house-style/bin/check.mjs` with the same five steps; the root, backend and frontend `check:fast` call `vendor/house-style/bin/check-fast.mjs`. `scripts/check.mjs` and `scripts/check-fast.mjs` are deleted; `scripts/conventions.json` stays, so the folder and knip stay as they were (no `scripts/*` entry existed).
+- `npm run check` exits 0 (the runner's line per step); `npm run check:fast` with one changed frontend file exits 0, change undone. The reference grep finds nothing.
