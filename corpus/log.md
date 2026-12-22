@@ -587,7 +587,7 @@ My-personal-skills read this repo for code whose steps can happen in more than o
 Agents read this repo on 2026-12-22 for faults, dead code and structure, and each finding was read again in the code
 before it became a brief. Nothing was built.
 
-- [Task 58](briefs/todo/58-a-file-with-a-romanian-name-downloads.md), A file with a Romanian name downloads: ș, ț or ă
+- [Task 58](briefs/done/58-a-file-with-a-romanian-name-downloads.md), A file with a Romanian name downloads: ș, ț or ă
   in a file's name gave a 500 after the download was counted.
 - [Task 59](briefs/done/59-an-expired-listing-leaves-the-shop-at-its-hour.md), An expired listing leaves the shop at
   its hour: expired listings stayed on sale until midnight UTC.
@@ -651,3 +651,8 @@ on its last day. Needs `piataro server`.
 
 `testing/cheap-hash.ts` makes the test person's hash in `attempt-limit.test.ts`, which now takes about a sixth of the
 processor time. `tokens.test.ts` holds the default cost of `hashPassword`. No deploy.
+
+## 2026-12-22 — Brief 58: a file with a Romanian name downloads
+
+The download header carries `filename` in plain ASCII and `filename*` with the whole name
+(`lib/content-disposition.ts`), and a download is counted only once the file is found. Needs `piataro server`.

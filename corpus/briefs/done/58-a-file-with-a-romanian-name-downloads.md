@@ -45,3 +45,14 @@ All settled. None is open.
 
 - The answer is 200, and both forms decode to the right name.
 - `npm run check` exits 0. Deploy step: the backend, the owner's.
+
+## Outcome (2026-12-22)
+
+- `attachmentDisposition` in `lib/content-disposition.ts` builds the header for the one attachment route. A client
+  without `filename*` gets `sablon tara.zip` for `șablon țară.zip`; a letter with no plain form becomes `_`.
+- The route finds the file and sets the headers before it records the download and mails the seller.
+- Checked in Chromium against a scratch server: the app's button and the header both give the whole name, and with
+  `filename*` cut off the plain one. The app's button names the file from the listing's data, not from the header.
+- A browser sends a `"` in an uploaded file's name as `%22`, and the upload stores it that way. Not changed: the stored
+  name stays as uploaded.
+- `npm run check` exits 0. Deploy, the owner's: from vps-deploy, `node cli.ts piataro server`.

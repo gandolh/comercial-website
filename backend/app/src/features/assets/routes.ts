@@ -5,6 +5,7 @@ import type { Selectable } from "kysely";
 import { z } from "zod";
 import { listingAssetKey } from "../../lib/storage.js";
 import { AppError } from "../../lib/api-error.js";
+import { attachmentDisposition } from "../../lib/content-disposition.js";
 import { firstDownloadEmail } from "../../lib/email.js";
 import type { ListingAssetsTable } from "../../db/schema.js";
 import type { AppContext } from "../../context.js";
@@ -245,6 +246,15 @@ export const assetsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
       const asset = await assetsRepo.getAssetByIdForListing(assetId, listingId);
       if (!asset) throw AppError.notFound();
 
+      const filePath = path.join(ctx.config.assetsDir, asset.s3_key);
+      const fileStat = await stat(filePath).catch(() => null);
+      if (!fileStat) throw AppError.notFound();
+
+      reply.header("Content-Disposition", attachmentDisposition(asset.original_filename));
+      reply.header("Content-Type", asset.content_type);
+      reply.header("Content-Length", fileStat.size);
+
+      // Counted only now: a request that fails above was not a download.
       await assetsRepo.recordDownload(listingId, userId, asset.id);
       const updatedListing = await ctx.db
         .updateTable("listings")
@@ -255,14 +265,6 @@ export const assetsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
 
       const newDownloadCount = updatedListing?.download_count ?? 1;
       void sendFirstDownloadNotification(ctx, listingId, Number(newDownloadCount));
-
-      const filePath = path.join(ctx.config.assetsDir, asset.s3_key);
-      const fileStat = await stat(filePath).catch(() => null);
-      if (!fileStat) throw AppError.notFound();
-
-      reply.header("Content-Disposition", `attachment; filename="${asset.original_filename}"`);
-      reply.header("Content-Type", asset.content_type);
-      reply.header("Content-Length", fileStat.size);
 
       return reply.send(createReadStream(filePath));
     },

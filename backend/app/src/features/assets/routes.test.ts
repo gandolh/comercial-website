@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from "vitest";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { startTestApp } from "../../testing/test-app.js";
 
@@ -93,6 +93,46 @@ describe("paid files", () => {
     });
     expect(served.statusCode).toBe(200);
     expect(served.body).toBe("paid");
+  });
+});
+
+describe("a download's name and count", () => {
+  let t: TestApp;
+  afterEach(async () => {
+    await t?.app.close();
+  });
+
+  const download = () =>
+    t.app.inject({ method: "GET", url: "/listings/paid/assets/a1/download", headers: t.bearer("seller") });
+  const counted = async () =>
+    (await t.ctx.db.selectFrom("listings").select("download_count").where("id", "=", "paid").executeTakeFirstOrThrow())
+      .download_count;
+
+  it.each([
+    [
+      'șablon "final".zip',
+      `attachment; filename="sablon \\"final\\".zip"; filename*=UTF-8''%C8%99ablon%20%22final%22.zip`,
+    ],
+    [
+      "Țară în câmp\\1.zip",
+      `attachment; filename="Tara in camp\\\\1.zip"; filename*=UTF-8''%C8%9Aar%C4%83%20%C3%AEn%20c%C3%A2mp%5C1.zip`,
+    ],
+    ["Ω (it's *).zip", `attachment; filename="_ (it's *).zip"; filename*=UTF-8''%CE%A9%20%28it%27s%20%2A%29.zip`],
+  ])("serves %s with a plain name and the whole one", async (name, header) => {
+    t = await startTestApp();
+    await paidListingWithAsset(t);
+    await t.ctx.db.updateTable("listing_assets").set({ original_filename: name }).where("id", "=", "a1").execute();
+    const res = await download();
+    expect([res.statusCode, res.headers["content-disposition"], res.body]).toEqual([200, header, "paid"]);
+    expect(await counted()).toBe(1);
+  });
+
+  it("counts nothing when the file is gone", async () => {
+    t = await startTestApp();
+    const key = await paidListingWithAsset(t);
+    rmSync(path.join(t.config.assetsDir, key));
+    expect((await download()).statusCode).toBe(404);
+    expect(await counted()).toBe(0);
   });
 });
 
