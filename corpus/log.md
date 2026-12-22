@@ -593,7 +593,7 @@ before it became a brief. Nothing was built.
   its hour: expired listings stayed on sale until midnight UTC.
 - [Task 60](briefs/done/60-a-listing-keeps-a-cover-when-its-first-picture-goes.md), A listing keeps a cover when its
   first picture goes: deleting the first picture left cards without one.
-- [Task 61](briefs/todo/61-a-phone-number-can-be-verified.md), A phone number can be verified: the code in the log was
+- [Task 61](briefs/done/61-a-phone-number-can-be-verified.md), A phone number can be verified: the code in the log was
   never the right one.
 - [Task 62](briefs/todo/62-exports-nobody-uses-go.md), Exports nobody uses go: ten names that appear in no other
   place.
@@ -661,3 +661,8 @@ The download header carries `filename` in plain ASCII and `filename*` with the w
 
 Deleting a picture renumbers the rest from 0, and a migration repairs the listings with none at position 0. Needs
 `piataro server`.
+
+## 2026-12-22 — Brief 61: a phone number can be verified
+
+The log line carries the code that was made and stands in for the SMS, five wrong guesses end a code, and a new code
+ends the older ones. Needs `piataro all`.

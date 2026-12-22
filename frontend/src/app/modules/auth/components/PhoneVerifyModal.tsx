@@ -122,7 +122,7 @@ export const PhoneVerifyModal: React.FC<PhoneVerifyModalProps> = ({ open, onOpen
             name="code"
             type="text"
             maxLength={6}
-            placeholder="123456"
+            placeholder="000000"
             value={code}
             onChange={(e) => {
               const val = e.target.value.replace(/\D/g, "");

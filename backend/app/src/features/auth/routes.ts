@@ -190,9 +190,12 @@ export const authRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =>
       const userId = requireUserId(request);
 
       const expiresAtMs = Date.now() + 10 * 60 * 1000;
-      await repo.storePhoneVerificationCode(userId, phone, expiresAtMs);
+      const code = await repo.storePhoneVerificationCode(userId, phone, expiresAtMs);
 
-      request.log.info(`[PHONE] Code for ${phone}: 123456`);
+      const lastDigits = phone.replace(/\D/g, "").slice(-3);
+      request.log.info(
+        `[PHONE] No SMS provider, this line stands in for the SMS. Number ending ${lastDigits}: ${code}`,
+      );
 
       return reply.code(200).send({});
     },

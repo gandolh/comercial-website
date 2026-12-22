@@ -52,3 +52,16 @@ All settled. None is open.
 - After a second request the first code is refused.
 - `grep -rn 123456` finds nothing in the sources.
 - `npm run check` exits 0. Deploy step: `all`, the owner's.
+
+## Outcome (2026-12-22)
+
+- `storePhoneVerificationCode` ends the person's open codes and returns the new one; the route logs it with the last
+  three digits of the number, as a line standing in for the SMS.
+- `verifyPhoneCode` compares with the newest open code. The statement that reads the hash also counts the guess, and
+  takes a code only while it has had fewer than five. A sixth guess gets the answer of an expired code.
+- The hint says the code is in the server's log (Romanian, the one locale with these texts). The code field's
+  placeholder is `000000`.
+- The `grep` of the acceptance still finds three sample values that contain those digits and are not the code: the
+  company number on the contact page, and phone numbers in `seed-dev-mock.ts` and `listings/routes.test.ts`.
+- Checks: the auth tests and `check:fast`.
+- Deploy, the owner's: from vps-deploy, `node cli.ts piataro all`.

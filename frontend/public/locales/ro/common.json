@@ -150,7 +150,7 @@
     "success": "Telefon verificat.",
     "errorRateLimit": "Prea multe încercări. Așteaptă 10 minute.",
     "errorInvalidCode": "Codul introdus este invalid.",
-    "devHint": "Mod Dezvoltare: Folosește codul 123456"
+    "devHint": "Mod Dezvoltare: codul este în jurnalul serverului."
   },
   "actions": {
     "cancel": "Anulează",

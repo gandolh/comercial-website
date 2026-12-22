@@ -35,6 +35,8 @@ export interface UpdateProfileParams {
   social_github?: string | null;
 }
 
+const MAX_PHONE_CODE_GUESSES = 5;
+
 function nowIso(): string {
   return new Date().toISOString();
 }
@@ -138,38 +140,61 @@ export class UsersAuthRepository {
     await this.db.updateTable("users").set({ password_hash: passwordHash }).where("id", "=", userId).execute();
   }
 
-  async storePhoneVerificationCode(userId: string, phone: string, expiresAtMs: number): Promise<void> {
+  /** Ends the person's older codes and returns the new one. Only its hash is stored. */
+  async storePhoneVerificationCode(userId: string, phone: string, expiresAtMs: number): Promise<string> {
     const code = Math.floor(100000 + Math.random() * 900000).toString();
     const codeHash = createHash("sha256").update(code).digest("hex");
     const expiresAt = new Date(expiresAtMs).toISOString();
 
-    await this.db
-      .insertInto("phone_verification_codes")
-      .values({
-        user_id: userId,
-        phone,
-        code_hash: codeHash,
-        attempts: 0,
-        expires_at: expiresAt,
-        consumed_at: null,
-      })
-      .execute();
+    await this.db.transaction().execute(async (trx) => {
+      await trx
+        .updateTable("phone_verification_codes")
+        .set({ consumed_at: nowIso() })
+        .where("user_id", "=", userId)
+        .where("consumed_at", "is", null)
+        .execute();
+
+      await trx
+        .insertInto("phone_verification_codes")
+        .values({
+          user_id: userId,
+          phone,
+          code_hash: codeHash,
+          attempts: 0,
+          expires_at: expiresAt,
+          consumed_at: null,
+        })
+        .execute();
+    });
+
+    return code;
   }
 
+  /** Compares the guess with the person's newest open code, which takes five guesses at most. */
   async verifyPhoneCode(userId: string, code: string): Promise<{ phone: string; codeId: string } | null> {
     const codeHash = createHash("sha256").update(code).digest("hex");
     const now = nowIso();
 
+    // The guess is counted by the statement that reads the hash, so guesses arriving together can't share a count.
     const row = await this.db
-      .selectFrom("phone_verification_codes")
-      .select(["id", "phone", "attempts"])
-      .where("user_id", "=", userId)
-      .where("code_hash", "=", codeHash)
-      .where("consumed_at", "is", null)
-      .where(sql<SqlBool>`expires_at > ${now}`)
+      .updateTable("phone_verification_codes")
+      .set((eb) => ({ attempts: eb("attempts", "+", 1) }))
+      .where("id", "=", (eb) =>
+        eb
+          .selectFrom("phone_verification_codes")
+          .select("id")
+          .where("user_id", "=", userId)
+          .where("consumed_at", "is", null)
+          .where(sql<SqlBool>`expires_at > ${now}`)
+          .orderBy("created_at", "desc")
+          .orderBy(sql`rowid`, "desc")
+          .limit(1),
+      )
+      .where("attempts", "<", MAX_PHONE_CODE_GUESSES)
+      .returning(["id", "phone", "code_hash"])
       .executeTakeFirst();
 
-    if (!row) return null;
+    if (!row || row.code_hash !== codeHash) return null;
 
     await this.db.updateTable("phone_verification_codes").set({ consumed_at: now }).where("id", "=", row.id).execute();
 
