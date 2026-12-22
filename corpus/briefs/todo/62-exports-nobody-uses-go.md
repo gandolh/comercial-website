@@ -31,7 +31,7 @@ All settled. None is open.
 - **Delete the code, or only the word `export`** where the same file uses the name.
 - **Brief 16 already removed the avatar uploader and the resend button on purpose.** These are what was left of them.
   Their backend routes stay.
-- **`fetchSellerPhone` stays.** Its button was lost in a rewrite, and the owner decides whether it comes back.
+- **`fetchSellerPhone` isn't on the list.** Task 64 removes it with its route.
 
 ## Files you OWN
 

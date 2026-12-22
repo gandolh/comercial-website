@@ -599,3 +599,9 @@ before it became a brief. Nothing was built.
   place.
 - [Task 63](briefs/todo/63-the-inbox-says-when-it-could-not-load.md), The inbox says when it could not load: four views
   took a failed load for an empty one.
+
+## [2026-12-22] todo | Task 64 filed: the seller's phone route goes
+
+The owner decided the question that task 62 had left open: the button that showed a seller's phone number doesn't come
+back, and its route goes. [Task 64](briefs/todo/64-the-sellers-phone-route-goes.md) removes it, and task 62 now points
+there.
