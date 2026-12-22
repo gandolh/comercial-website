@@ -1,5 +1,3 @@
-import type { ListingCard } from "@app/types/listing";
-
 export interface FilterState {
   licenta: string | null;
   format: string | null;
@@ -10,14 +8,6 @@ export interface FilterState {
   sortare: "noi" | "pret_asc" | "pret_desc" | "relevanta";
   pagina: number;
 }
-
-export interface ListingsResponse {
-  listings: ListingCard[];
-  totalCount: number;
-  totalPages: number;
-}
-
-export const PAGE_SIZE = 12;
 
 export const LICENSE_OPTIONS = [
   { value: "", label: "Toate" },

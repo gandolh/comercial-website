@@ -18,7 +18,3 @@ export async function logout(): Promise<void> {
 export async function verifyEmail(token: string): Promise<void> {
   await axiosInstance.post("/auth/email/verify", { token });
 }
-
-export async function resendVerification(): Promise<void> {
-  await axiosInstance.post("/auth/email/resend");
-}

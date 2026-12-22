@@ -53,3 +53,10 @@ All settled. None is open.
 
 - None of the names is left, except where the file itself uses it.
 - `npm run check` exits 0, and the bundle still builds. Nothing to deploy on its own.
+
+## Outcome (2026-12-22)
+
+- Each listed name was searched again and removed, with `locationsApi.ts` and the six components.
+- One level down went too: `CATEGORY_SLUGS`, `AvatarUploadResponse`, `UploadAvatarOptions` and an unused type import.
+- `BundleItemRow` went whole, not only its `export`: nothing in its file used it.
+- The frontend builds, its vitest files and `check:conventions` pass.

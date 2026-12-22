@@ -595,7 +595,7 @@ before it became a brief. Nothing was built.
   first picture goes: deleting the first picture left cards without one.
 - [Task 61](briefs/done/61-a-phone-number-can-be-verified.md), A phone number can be verified: the code in the log was
   never the right one.
-- [Task 62](briefs/todo/62-exports-nobody-uses-go.md), Exports nobody uses go: ten names that appear in no other
+- [Task 62](briefs/done/62-exports-nobody-uses-go.md), Exports nobody uses go: ten names that appear in no other
   place.
 - [Task 63](briefs/done/63-the-inbox-says-when-it-could-not-load.md), The inbox says when it could not load: four views
   took a failed load for an empty one.
@@ -697,3 +697,7 @@ depends on when the list is asked for. `piataro all`.
 
 A download survives a long pause, a failed one says so, an upload over 500 MB or broken off leaves nothing on the disk,
 and deleting an unsold listing removes its files. `piataro all`.
+
+## 2026-12-22 — Brief 62: exports nobody uses go
+
+Ten unused names and six components that were never shown are deleted. Nothing to deploy on its own.

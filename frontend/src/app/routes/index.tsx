@@ -102,5 +102,3 @@ export const router = new Router({
   parseSearch,
   stringifySearch,
 });
-
-export type AppRouter = typeof router;

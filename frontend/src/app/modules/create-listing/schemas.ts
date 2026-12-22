@@ -1,27 +1,5 @@
 import { z } from "zod";
 
-export const CATEGORY_SLUGS = [
-  "grafica",
-  "sabloane",
-  "software",
-  "cod-sursa",
-  "audio",
-  "video",
-  "ebook",
-  "fonturi",
-  "documente",
-  "3d",
-  "mestesugart",
-  "invitatii",
-  "diverse",
-] as const;
-
-export type CategorySlug = (typeof CATEGORY_SLUGS)[number];
-
-export const categoryStepSchema = z.object({
-  category: z.enum(CATEGORY_SLUGS, { message: "Alege o categorie" }),
-});
-
 export const detailsStepSchema = z.object({
   title: z.string().min(5, "Minimum 5 caractere").max(200, "Maximum 200 caractere"),
   description: z.string().min(10, "Minimum 10 caractere").max(5000, "Maximum 5000 caractere"),

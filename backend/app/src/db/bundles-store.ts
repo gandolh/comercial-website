@@ -1,12 +1,6 @@
 import type { Db } from "./index.js";
 import type { ListingRow } from "./listings-store.js";
 
-export interface BundleItemRow {
-  bundle_listing_id: string;
-  child_listing_id: string;
-  position: number;
-}
-
 export class BundlesRepository {
   private db: Db;
 
