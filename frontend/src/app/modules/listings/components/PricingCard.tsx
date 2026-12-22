@@ -5,7 +5,7 @@ import { useAuth } from "@core/lib/auth";
 import { useNavigate } from "@core/lib/router";
 import { useState } from "react";
 import { savePrimaryFile } from "@app/modules/listings/services/listings";
-import { Button } from "@core/components/ui";
+import { Button, toast } from "@core/components/ui";
 import { Panel } from "./Panel";
 import { ContactSellerModal } from "@app/modules/messaging/components/ContactSellerModal";
 
@@ -50,6 +50,7 @@ export function PricingCard({
     } catch (error) {
       // eslint-disable-next-line no-console -- a developer diagnostic; the user is told through the UI
       console.error("Download failed:", error);
+      toast.error(t("orders.list.downloadError"));
     } finally {
       setIsDownloading(false);
     }

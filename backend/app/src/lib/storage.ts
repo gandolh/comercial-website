@@ -4,6 +4,7 @@ import { createWriteStream } from "node:fs";
 import path from "node:path";
 import type { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
+import { AppError } from "./api-error.js";
 
 export interface StorageConfig {
   uploadsDir: string;
@@ -39,6 +40,22 @@ export class StorageService {
       await writeFile(dest, data);
     } else {
       await pipeline(data, createWriteStream(dest));
+    }
+  }
+
+  /**
+   * Saves an uploaded file and then records it. A file that broke off, hit the upload limit or could not be recorded
+   * is deleted.
+   */
+  async saveUpload<T>(key: string, file: Readable & { truncated?: boolean }, record: () => Promise<T>): Promise<T> {
+    try {
+      await this.putObject(key, file);
+      // @fastify/multipart ends a file at the limit without an error: only this flag says it is cut.
+      if (file.truncated) throw new AppError(413, "Fișierul depășește 500 MB");
+      return await record();
+    } catch (err) {
+      await this.deleteObject(key);
+      throw err;
     }
   }
 

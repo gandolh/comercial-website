@@ -74,6 +74,7 @@
     "count_few": "{{count}} files included",
     "count_other": "{{count}} files included",
     "totalSize": "Total size: {{size}}",
+    "tooLarge": "The file is over 500 MB",
     "downloadButton": "Download",
     "downloading": "Downloading...",
     "loginRequired": "Log in to download"

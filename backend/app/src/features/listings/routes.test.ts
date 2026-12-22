@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { sql } from "kysely";
 import { CreateListingRequestSchema } from "./routes.js";
@@ -235,6 +235,53 @@ describe("deleting a listing", () => {
 
   const remove = (id: string) =>
     t.app.inject({ method: "DELETE", url: `/listings/${id}`, headers: t.bearer("seller") });
+
+  /** A listing with one file and one picture, both on the disk, and no order. */
+  async function unsoldListing() {
+    await users();
+    await listing("unsold");
+    const file = path.join(t.config.assetsDir, "listings", "unsold", "assets", "brushes.zip");
+    const picture = path.join(t.config.uploadsDir, "listings", "unsold", "cover.png");
+    mkdirSync(path.dirname(file), { recursive: true });
+    mkdirSync(path.dirname(picture), { recursive: true });
+    writeFileSync(file, BYTES);
+    writeFileSync(picture, "a picture");
+    await t.ctx.db
+      .insertInto("listing_assets")
+      .values({
+        listing_id: "unsold",
+        s3_key: "listings/unsold/assets/brushes.zip",
+        original_filename: "brushes.zip",
+        content_type: "application/zip",
+        file_size_bytes: BYTES.length,
+        position: 0,
+      })
+      .execute();
+    await t.ctx.db
+      .insertInto("listing_images")
+      .values({ listing_id: "unsold", s3_key: "listings/unsold/cover.png", position: 0 })
+      .execute();
+    return { file, picture };
+  }
+
+  it("removes the files and pictures of a listing nobody bought", async () => {
+    const { file, picture } = await unsoldListing();
+    const address = "/uploads/listings/unsold/cover.png";
+    expect((await t.app.inject({ method: "GET", url: address })).statusCode).toBe(200);
+    expect((await remove("unsold")).statusCode).toBe(200);
+    expect([existsSync(file), existsSync(picture)]).toEqual([false, false]);
+    expect((await t.app.inject({ method: "GET", url: address })).statusCode).toBe(404);
+  });
+
+  it("answers as done when a file cannot be deleted, and still removes the others", async () => {
+    const { file, picture } = await unsoldListing();
+    // A folder where the picture was: deleting it as a file fails.
+    rmSync(picture);
+    mkdirSync(picture);
+    const res = await remove("unsold");
+    expect([res.statusCode, res.json()]).toEqual([200, {}]);
+    expect(existsSync(file)).toBe(false);
+  });
 
   it("hides a listing that has an order, and keeps the order, the review and the sale", async () => {
     await soldListing();

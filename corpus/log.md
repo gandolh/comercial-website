@@ -627,7 +627,7 @@ brief. Nothing was built.
   messages, and times are local: a conversation shows its messages when it opens, and "acum" means now.
 - [Task 70](briefs/todo/70-every-listing-of-yours-can-be-reached.md), Every listing of yours can be reached: a seller
   with more than 12 listings can edit, renew and pause all of them.
-- [Task 71](briefs/todo/71-long-transfers-finish-or-say-so.md), Long transfers finish or say so: a download survives a
+- [Task 71](briefs/done/71-long-transfers-finish-or-say-so.md), Long transfers finish or say so: a download survives a
   weak signal, and a file over the limit is refused instead of cut.
 - [Task 72](briefs/todo/72-a-table-test-over-the-routes-that-change-a-listing.md), A table test over the routes that
   change a listing: the ownership rules of listings, files, pictures, bundles and conversations each have a test.
@@ -692,3 +692,8 @@ number of days, and a server fault no longer reads as a missing listing. Web onl
 A missing conversation stays said through the list's refetches, `verified=false` no longer reads as true, reviews that
 fail to load say so, the renew button says "1 zi", a late 401 leaves a newer token alone, and the orders spec no longer
 depends on when the list is asked for. `piataro all`.
+
+## 2026-12-22 — Brief 71: long transfers finish or say so
+
+A download survives a long pause, a failed one says so, an upload over 500 MB or broken off leaves nothing on the disk,
+and deleting an unsold listing removes its files. `piataro all`.

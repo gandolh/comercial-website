@@ -4,14 +4,10 @@ import type { FastifyPluginAsyncZod } from "@fastify/type-provider-zod";
 import { z } from "zod";
 import type { Transaction } from "kysely";
 import type { Database } from "../../db/schema.js";
-import { appendImage } from "../../db/images-store.js";
+import { appendImage, MAX_IMAGES } from "../../db/images-store.js";
 import { AppError } from "../../lib/api-error.js";
 import { listingImageKey } from "../../lib/storage.js";
 import type { AppContext } from "../../context.js";
-import { pipeline } from "node:stream/promises";
-import { createWriteStream } from "node:fs";
-import { mkdir } from "node:fs/promises";
-import path from "node:path";
 import { requireUserId } from "../../plugins/auth.js";
 
 interface ImageResponse {
@@ -83,7 +79,8 @@ export const imagesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
         .where("listing_id", "=", listingId)
         .executeTakeFirstOrThrow();
 
-      if (imageCount.count >= 10) {
+      // Refuses before the file is read; appendImage holds the limit when several arrive at once.
+      if (imageCount.count >= MAX_IMAGES) {
         throw AppError.validation("maximum 10 images per listing");
       }
 
@@ -98,16 +95,14 @@ export const imagesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
       else throw AppError.validation("unsupported content type");
 
       const key = listingImageKey(listingId, ext);
-      const dest = path.join(ctx.config.uploadsDir, key);
-      await mkdir(path.dirname(dest), { recursive: true });
-      await pipeline(data.file, createWriteStream(dest));
-
-      const image = await appendImage(ctx.db, {
-        listing_id: listingId,
-        s3_key: key,
-        width: data.fields?.width ? Number((data.fields.width as MultipartValue).value) : undefined,
-        height: data.fields?.height ? Number((data.fields.height as MultipartValue).value) : undefined,
-      });
+      const image = await ctx.storage.saveUpload(key, data.file, () =>
+        appendImage(ctx.db, {
+          listing_id: listingId,
+          s3_key: key,
+          width: data.fields?.width ? Number((data.fields.width as MultipartValue).value) : undefined,
+          height: data.fields?.height ? Number((data.fields.height as MultipartValue).value) : undefined,
+        }),
+      );
 
       return reply.code(200).send(toImageResponse(image, ctx.config.publicBaseUrl));
     },

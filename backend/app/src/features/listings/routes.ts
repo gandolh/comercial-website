@@ -400,7 +400,25 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
         throw AppError.forbidden();
       }
 
+      const files = [
+        ...(await repo.getImages(id)).map((image) => ({ storage: ctx.storage, key: image.s3_key })),
+        ...(await assetsRepo.getAssetsByListingId(id)).map((asset) => ({
+          storage: ctx.assetStorage,
+          key: asset.s3_key,
+        })),
+      ];
       await repo.deleteOrHide(id);
+      // A listing with an order is only hidden, and its buyers still download it.
+      if (!(await repo.getByIdIncludingHidden(id))) {
+        for (const { storage, key } of files) {
+          // The rows are gone by now: a file left behind is harmless, so it doesn't make the answer an error.
+          try {
+            await storage.deleteObject(key);
+          } catch (err) {
+            request.log.error({ err, key }, "could not remove a deleted listing's file");
+          }
+        }
+      }
 
       return reply.send({});
     },

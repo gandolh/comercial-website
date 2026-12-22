@@ -12,9 +12,8 @@ import type { AppContext } from "../../context.js";
 import { AssetsRepository } from "../../db/assets-store.js";
 import { ListingsRepository } from "../../db/listings-store.js";
 import { canDownloadListing as canDownload } from "../orders/index.js";
-import { pipeline } from "node:stream/promises";
-import { createWriteStream, createReadStream } from "node:fs";
-import { mkdir, stat } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import { stat } from "node:fs/promises";
 import path from "node:path";
 import { optionalUserId, requireUserId } from "../../plugins/auth.js";
 
@@ -145,25 +144,20 @@ export const assetsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
       const originalFilename = data.filename || "file";
       const contentType = data.mimetype || "application/octet-stream";
       const key = listingAssetKey(listingId, originalFilename);
-      const dest = path.join(ctx.config.assetsDir, key);
-      await mkdir(path.dirname(dest), { recursive: true });
-      await pipeline(data.file, createWriteStream(dest));
-
-      const fileStat = await stat(dest);
-      const fileSizeBytes = fileStat.size;
-
-      const maxPos = await assetsRepo.getMaxPositionForListing(listingId);
-      const nextPosition = maxPos + 1;
-
-      const asset = await assetsRepo.createAsset(
-        listingId,
-        key,
-        originalFilename,
-        fileSizeBytes,
-        contentType,
-        null,
-        nextPosition,
-      );
+      const { asset, nextPosition, fileSizeBytes } = await ctx.assetStorage.saveUpload(key, data.file, async () => {
+        const { size } = await stat(ctx.assetStorage.absolutePath(key));
+        const position = (await assetsRepo.getMaxPositionForListing(listingId)) + 1;
+        const created = await assetsRepo.createAsset(
+          listingId,
+          key,
+          originalFilename,
+          size,
+          contentType,
+          null,
+          position,
+        );
+        return { asset: created, nextPosition: position, fileSizeBytes: size };
+      });
 
       if (nextPosition === 0) {
         const ext = getFileExtension(originalFilename);

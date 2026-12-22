@@ -69,3 +69,19 @@ All settled. None is open.
   sold one the buyer still downloads.
 - A failed download shows the message.
 - `npm run check` exits 0. Deploy step: the API and the web app, the owner's.
+
+## Outcome (2026-12-22)
+
+- `connectionTimeout` is 120 seconds (`SERVER_TIMEOUTS` in `app.ts`, which `server.ts` spreads).
+  `download-pause.test.ts` runs a 40 MB download with those options and a 30 second pause, and takes about 40 seconds;
+  with 10 seconds it got 4.7 MB.
+- `StorageService.saveUpload(key, stream, record)` serves the three upload routes: it deletes the file when the upload
+  breaks off, stops at the limit (413, "Fișierul depășește 500 MB") or the record fails.
+- `appendImage` counts inside its transaction, so uploads at once cannot pass ten pictures. The ten-file limit of a
+  listing's downloads is still checked outside its insert.
+- Deleting a listing removes its files and pictures once the row is gone; a file that cannot be removed is logged.
+  A file uploaded in the instant between reading the list and the delete would stay.
+- A failed download shows `orders.list.downloadError` from the price card and the file list; the files step refuses a
+  file over 500 MB before sending it.
+- `buildApp` and `startTestApp` take `maxUploadBytes`, for tests.
+- Deploy, the owner's: from vps-deploy, `node cli.ts piataro all`.

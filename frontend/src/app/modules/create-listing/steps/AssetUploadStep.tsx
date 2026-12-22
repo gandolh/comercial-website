@@ -1,8 +1,12 @@
 import { PAGE_TITLE } from "@core/components/brand";
 import { isAxiosError } from "axios";
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { uploadAsset, deleteAsset } from "../services/assets";
 import type { ListingAsset } from "../services/assets";
+
+// The server refuses a larger file, after all of it was sent.
+const MAX_ASSET_BYTES = 500 * 1024 * 1024;
 
 interface AssetUploadStepProps {
   listingId: string;
@@ -23,6 +27,7 @@ export function AssetUploadStep({
   hideFooter = false,
   showHeading = true,
 }: AssetUploadStepProps) {
+  const { t } = useTranslation();
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
@@ -38,6 +43,10 @@ export function AssetUploadStep({
 
   const handleUploadFiles = async (files: File[]) => {
     if (files.length === 0) return;
+    if (files.some((file) => file.size > MAX_ASSET_BYTES)) {
+      setUploadError(t("listing_files.tooLarge"));
+      return;
+    }
 
     setIsUploading(true);
     setUploadError(null);

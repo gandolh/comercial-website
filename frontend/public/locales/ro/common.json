@@ -357,6 +357,7 @@
     "count_few": "{{count}} fișiere incluse",
     "count_other": "{{count}} fișiere incluse",
     "totalSize": "Dimensiune totală: {{size}}",
+    "tooLarge": "Fișierul depășește 500 MB",
     "downloadButton": "Descarcă",
     "downloading": "Se descarcă...",
     "loginRequired": "Conectează-te pentru a descărca"

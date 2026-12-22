@@ -1,3 +1,4 @@
+import { truncate, writeFile } from "node:fs/promises";
 import type { Locator, Page, Route } from "@playwright/test";
 import { test, expect, openScreen, IDS } from "./fixtures";
 
@@ -201,4 +202,36 @@ test("a listing with a day and a half left says 1 zi", async ({ page }) => {
   );
   await openScreen(page, { name: "my-listings", path: "/cont/anunturi", signedIn: true });
   await expect(page.getByRole("button", { name: /^Expiră în 1 zi \./ }).first()).toBeVisible();
+});
+
+for (const button of ["card", "list"] as const) {
+  test(`a download that fails from the ${button} says so`, async ({ page }) => {
+    await openScreen(page, { name: "detail", path: `/anunturi/${IDS.listing}`, signedIn: true });
+    await down(page, /\/assets\/[^/]+\/download$/);
+    const buttons = {
+      card: page.getByRole("region", { name: "Preț" }).getByRole("button", { name: /^Descarcă/ }),
+      list: page.getByRole("button", { name: /^Descarcă .+\.zip$/ }).first(),
+    };
+    await buttons[button].click();
+    const message = page.getByText("Nu am putut descărca fișierul. Încearcă din nou.").first();
+    await expect(message).toBeVisible();
+    if (SHOTS && button === "card") await shoot(page, "download-failed", message);
+  });
+}
+
+test("a file over 500 MB is refused before it is sent", async ({ page }) => {
+  // Sparse: it takes no room on the disk.
+  const big = test.info().outputPath("prea-mare.zip");
+  await writeFile(big, "");
+  await truncate(big, 500 * 1024 * 1024 + 1);
+  let sent = 0;
+  page.on("request", (r) => {
+    if (r.method() === "POST" && r.url().endsWith("/assets")) sent++;
+  });
+  await openScreen(page, { name: "edit", path: `/anunturi/${IDS.ownListing}/editeaza`, signedIn: true });
+  await page.locator('input[type="file"][accept="*/*"]').setInputFiles(big);
+  const message = page.getByRole("alert").filter({ hasText: "Fișierul depășește 500 MB" });
+  await expect(message).toBeVisible();
+  expect(sent).toBe(0);
+  if (SHOTS) await shoot(page, "file-too-large", message);
 });

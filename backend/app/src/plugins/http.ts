@@ -8,6 +8,8 @@ import fastifyStatic from "@fastify/static";
 export interface HttpOptions {
   corsOrigins: string[];
   uploadsDir: string;
+  /** The largest file an upload may hold: 500 MB unless a test lowers it. */
+  maxUploadBytes?: number | undefined;
 }
 
 const httpPlugin: FastifyPluginAsync<HttpOptions> = async (app, options) => {
@@ -22,7 +24,7 @@ const httpPlugin: FastifyPluginAsync<HttpOptions> = async (app, options) => {
   await app.register(fastifyCompress);
 
   await app.register(fastifyMultipart, {
-    limits: { fileSize: 500 * 1024 * 1024 },
+    limits: { fileSize: options.maxUploadBytes ?? 500 * 1024 * 1024 },
   });
 
   await app.register(fastifyStatic, {

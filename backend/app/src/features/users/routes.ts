@@ -362,19 +362,12 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
       else if (contentType === "image/webp") ext = "webp";
       else throw AppError.validation("unsupported content type");
 
-      const { mkdir: mkdirFs } = await import("node:fs/promises");
-      const { createWriteStream: cws } = await import("node:fs");
-      const { pipeline: pipe } = await import("node:stream/promises");
-      const pathMod = await import("node:path");
-
       const s3Key = `avatars/${userId}/${randomUUID()}.${ext}`;
-      const dest = pathMod.join(ctx.config.uploadsDir, s3Key);
-      await mkdirFs(pathMod.dirname(dest), { recursive: true });
-      await pipe(data.file, cws(dest));
+      await ctx.storage.saveUpload(s3Key, data.file, () =>
+        ctx.db.updateTable("users").set({ avatar_url: s3Key }).where("id", "=", userId).execute(),
+      );
 
       const publicUrl = imageUrl(s3Key, ctx.config) ?? "";
-
-      await ctx.db.updateTable("users").set({ avatar_url: s3Key }).where("id", "=", userId).execute();
 
       return reply.send({ public_url: publicUrl, s3_key: s3Key });
     },

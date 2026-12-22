@@ -27,12 +27,16 @@ import { payoutsRoutes } from "./features/payouts/index.js";
 import { wardClientFrom } from "./features/ward/index.js";
 import type { WardClient } from "../vendor/ward/ward-auth.js";
 
+/** A silence on a connection longer than this ends it: a phone that stops reading a download, or a weak signal. */
+export const SERVER_TIMEOUTS = { connectionTimeout: 120_000, keepAliveTimeout: 125_000 } as const;
+
 type ServerOptions = Pick<FastifyServerOptions, "logger" | "trustProxy" | "connectionTimeout" | "keepAliveTimeout">;
 
 export interface BuildAppOptions {
   server?: ServerOptions;
   ward?: WardClient | null;
   reminders?: boolean;
+  maxUploadBytes?: number;
 }
 
 export async function buildApp(
@@ -44,7 +48,11 @@ export async function buildApp(
   app.setSerializerCompiler(serializerCompiler);
 
   await app.register(errors);
-  await app.register(http, { corsOrigins: getCorsOrigins(config.corsAllowedOrigins), uploadsDir: config.uploadsDir });
+  await app.register(http, {
+    corsOrigins: getCorsOrigins(config.corsAllowedOrigins),
+    uploadsDir: config.uploadsDir,
+    maxUploadBytes: options.maxUploadBytes,
+  });
   await app.register(auth, { secret: config.jwtSecret });
 
   const ctx: AppContext = {

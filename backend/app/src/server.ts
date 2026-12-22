@@ -1,5 +1,5 @@
 import closeWithGrace from "close-with-grace";
-import { buildApp } from "./app.js";
+import { buildApp, SERVER_TIMEOUTS } from "./app.js";
 import { loadConfig, loadEnvFile } from "./config.js";
 import { prepareStorage } from "./startup/prepare-storage.js";
 
@@ -12,8 +12,7 @@ const { app } = await buildApp(config, {
   server: {
     logger: { level: config.logLevel },
     trustProxy: config.trustedProxies,
-    connectionTimeout: 10_000,
-    keepAliveTimeout: 125_000,
+    ...SERVER_TIMEOUTS,
   },
 });
 app.log.info(envFile === undefined ? "no .env: settings from the environment" : `settings from ${envFile}`);

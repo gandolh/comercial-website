@@ -1,7 +1,7 @@
 import { Link, useParams } from "@core/lib/router";
 import { ErrorCard } from "@core/components/ui/ErrorCard";
 import { Skeleton } from "@core/components/ui/Skeleton";
-import { Button } from "@core/components/ui";
+import { Button, toast } from "@core/components/ui";
 import { SECTION_RULE, SECTION_TITLE } from "@core/components/brand";
 import { Panel } from "../components/Panel";
 import { useListingDetail } from "../hooks/useListingDetail";
@@ -55,6 +55,7 @@ function AssetFileList({ listingId, assets, isPaidListing = false, canDownload =
     } catch (err) {
       // eslint-disable-next-line no-console -- a developer diagnostic; the user is told through the UI
       console.error("Asset download failed:", err);
+      toast.error(t("orders.list.downloadError"));
     } finally {
       setDownloadingId(null);
     }

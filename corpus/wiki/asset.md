@@ -1,6 +1,6 @@
 ---
 summary: The Asset entity: a downloadable file on a listing, its columns, file-format and license rules, and how a download is gated.
-updated: 2026-11-03
+updated: 2026-12-22
 ---
 
 # Asset
@@ -42,7 +42,7 @@ Files are stored on disk under `UPLOADS_DIR/listings/<listing_id>/assets/<uuid>-
 
 ```
 POST /listings/:id/assets   ← multipart file POST (authenticated, owner only)
-  → saves file to disk
+  → saves file to disk; over 500 MB or broken off, the part is deleted (413 at the limit)
   → inserts row into listing_assets
   → if position=0, updates listing.file_format and file_size_bytes
 ```
