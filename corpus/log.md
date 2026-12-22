@@ -619,7 +619,7 @@ brief. Nothing was built.
   listing: a paid file stays downloadable from Comenzile mele when the seller pauses the listing or it expires.
 - [Task 66](briefs/done/66-the-account-page-shows-and-keeps-the-whole-profile.md), The account page shows and keeps
   the whole profile: saving your name no longer empties your bio, and a restart of the server no longer signs you out.
-- [Task 67](briefs/todo/67-the-search-filters-filter.md), The search filters filter: the format, licence, verified
+- [Task 67](briefs/done/67-the-search-filters-filter.md), The search filters filter: the format, licence, verified
   author and price filters show the listings they name.
 - [Task 68](briefs/done/68-a-listing-goes-live-with-its-price-and-its-30-days.md), A listing goes live with its price
   and its 30 days: a price that wasn't saved can't become a free listing, and an old draft gets its full 30 days.
@@ -671,3 +671,8 @@ ends the older ones. Needs `piataro all`.
 
 A password sign-in loads the whole profile, a saved change stays, only a 401 drops the token, and a listing page keeps
 what is being typed while it refetches. Web only: `piataro deploy`.
+
+## 2026-12-22 — Brief 67: the search filters filter
+
+The format and licence filters filter, "Autor verificat" returns the listings' own ids and dates, and a price limit
+keeps free listings. API only: `piataro server`.

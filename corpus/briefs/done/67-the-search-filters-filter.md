@@ -64,3 +64,14 @@ All settled. None is open.
 - Each filter returns exactly the listings it names, with their own ids, and the count agrees.
 - `verified=true&date=24h` answers 200.
 - `npm run check` exits 0. Deploy step: the API, the owner's.
+
+## Outcome (2026-12-22)
+
+- `GET /listings` takes `file_format` (compared in lower case) and `license_type` (`personal`, `commercial`,
+  `extended`; anything else is a 422), in both queries, for the rows and the count.
+- The verified filter is a subquery on `users`, so no column of `users` reaches a listing's row.
+- A listing with no price counts as 0 in the price limits and the price sort.
+- `features/listings/search.test.ts` is the table: each filter alone and with a search word, verified with each date
+  and each sort. 27 of its rows fail on the old store.
+- Not changed: `verified=false` still reads as true (`z.coerce.boolean`); the page never sends it.
+- Deploy, the owner's: from vps-deploy, `node cli.ts piataro server`.

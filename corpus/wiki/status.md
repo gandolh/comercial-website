@@ -1,6 +1,6 @@
 ---
 summary: Dated snapshot (2026-11-23) — Mercatus (PiațăRo until 2026-11-21) as a deployed demo; briefs 01-30 are done (one line each), 10-27 wait for a deploy (21-27: the Roman identity and the rename), and the owner's steps.
-updated: 2026-12-09
+updated: 2026-12-22
 ---
 
 # Status — 2026-11-13
@@ -63,6 +63,7 @@ updates 2026-10-23. On 2026-11-03 the owner decided it becomes a deployed demo
 - 54 (done, ready for deploy): the image no longer installs `python3 make g++`, and drops `better-sqlite3`'s foreign prebuilds; root `description` and image label say Mercatus. Needs `piataro server`, whenever the stack next goes out. [Brief 54](../briefs/done/54-the-image-drops-the-build-tools-nothing-compiles-with.md).
 - 55 (done, ready for deploy): Ward's vendored library is 1.3.0 (was 0.4.0); a sign-in cancelled at Ward shows a quiet Romanian line. Needs `piataro all`. [Brief 55](../briefs/done/55-ward-1-3-0-in-place-of-0-4-0.md).
 - 56 (done): house-style 1.10.0; `check` and `check:fast` call the vendored runner and fast check, the repo's own copies are deleted. [Brief 56](../briefs/done/56-house-style-1-10-0-the-vendored-check-and-fast-check.md).
+- 67 (done, ready for deploy): the format, licence, verified and price filters of the search answer right. Needs `piataro server`. [Brief 67](../briefs/done/67-the-search-filters-filter.md).
 - 66 (done, ready for deploy): the account page shows and keeps the whole profile, a failed start keeps the token and offers a retry, and a listing page keeps what is being typed when it refetches. Needs `piataro deploy`. [Brief 66](../briefs/done/66-the-account-page-shows-and-keeps-the-whole-profile.md).
 - 61 (done, ready for deploy): a phone number is verified with the code from the server's log; five wrong guesses end a code. Needs `piataro all`. [Brief 61](../briefs/done/61-a-phone-number-can-be-verified.md).
 - 60 (done, ready for deploy): deleting a listing's first picture leaves the next as its cover, and a migration repairs the listings without one. Needs `piataro server`. [Brief 60](../briefs/done/60-a-listing-keeps-a-cover-when-its-first-picture-goes.md).

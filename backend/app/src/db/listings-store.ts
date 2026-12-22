@@ -65,6 +65,11 @@ export function expiryIs(operator: ">" | "<=", offset?: string, column = "expire
   return `datetime(${column}) ${operator} datetime('now'${offset ? `, '${offset}'` : ""})`;
 }
 
+export interface FileFilters {
+  fileFormat?: string;
+  licenseType?: string;
+}
+
 export class ListingsRepository {
   private db: Db;
 
@@ -231,6 +236,7 @@ export class ListingsRepository {
     perPage: number = 12,
     userId?: string,
     ownerView: boolean = false,
+    { fileFormat, licenseType }: FileFilters = {},
   ): Promise<{ listings: ListingRow[]; total: number }> {
     const perPageClamped = Math.min(Math.max(perPage, 1), 50);
     const pageNumber = Math.max(page, 1);
@@ -250,6 +256,7 @@ export class ListingsRepository {
         offset,
         userId,
         ownerView,
+        { fileFormat, licenseType },
       );
     }
 
@@ -264,11 +271,14 @@ export class ListingsRepository {
       query = query.where("category", "=", category);
     }
 
+    if (fileFormat) query = query.where(sql<SqlBool>`lower(file_format) = ${fileFormat.toLowerCase()}`);
+    if (licenseType) query = query.where("license_type", "=", licenseType);
+    // A listing with no price is free, so it counts as 0.
     if (priceMin !== undefined) {
-      query = query.where(sql<SqlBool>`price_ron >= ${priceMin}`);
+      query = query.where(sql<SqlBool>`coalesce(price_ron, 0) >= ${priceMin}`);
     }
     if (priceMax !== undefined) {
-      query = query.where(sql<SqlBool>`price_ron <= ${priceMax}`);
+      query = query.where(sql<SqlBool>`coalesce(price_ron, 0) <= ${priceMax}`);
     }
 
     if (dateFilter && dateFilter !== "oricand") {
@@ -279,15 +289,15 @@ export class ListingsRepository {
       }
     }
 
-    if (verified) {
-      query = query.leftJoin("users", "listings.user_id", "users.id").where(sql<SqlBool>`users.phone_verified = 1`);
-    }
+    // A subquery, not a join: the columns of `users` would overwrite the listing's `id` and `created_at`.
+    const verifiedSeller = sql<SqlBool>`user_id in (select id from users where phone_verified = 1)`;
+    if (verified) query = query.where(verifiedSeller);
 
     const sortedQuery =
       sort === "pret_asc"
-        ? query.orderBy("price_ron", "asc")
+        ? query.orderBy(sql`coalesce(price_ron, 0)`, "asc")
         : sort === "pret_desc"
-          ? query.orderBy("price_ron", "desc")
+          ? query.orderBy(sql`coalesce(price_ron, 0)`, "desc")
           : query.orderBy("created_at", "desc");
 
     let countQuery: SelectQueryBuilder<Database, "listings", { count: number | string }> = this.db
@@ -300,11 +310,13 @@ export class ListingsRepository {
       countQuery = countQuery.where(sql<SqlBool>`active = 1`).where(sql.raw<SqlBool>(expiryIs(">")));
     }
     if (category) countQuery = countQuery.where("category", "=", category);
+    if (fileFormat) countQuery = countQuery.where(sql<SqlBool>`lower(file_format) = ${fileFormat.toLowerCase()}`);
+    if (licenseType) countQuery = countQuery.where("license_type", "=", licenseType);
     if (priceMin !== undefined) {
-      countQuery = countQuery.where(sql<SqlBool>`price_ron >= ${priceMin}`);
+      countQuery = countQuery.where(sql<SqlBool>`coalesce(price_ron, 0) >= ${priceMin}`);
     }
     if (priceMax !== undefined) {
-      countQuery = countQuery.where(sql<SqlBool>`price_ron <= ${priceMax}`);
+      countQuery = countQuery.where(sql<SqlBool>`coalesce(price_ron, 0) <= ${priceMax}`);
     }
     if (dateFilter && dateFilter !== "oricand") {
       if (dateFilter === "24h") {
@@ -313,9 +325,7 @@ export class ListingsRepository {
         countQuery = countQuery.where(sql<SqlBool>`created_at >= datetime('now', '-7 days')`);
       }
     }
-    countQuery = countQuery.$if(Boolean(verified), (qb) =>
-      qb.leftJoin("users", "listings.user_id", "users.id").where(sql<SqlBool>`users.phone_verified = 1`),
-    );
+    if (verified) countQuery = countQuery.where(verifiedSeller);
 
     const countResult = await countQuery.executeTakeFirst();
     const total = parseInt(String(countResult?.count ?? "0"), 10);
@@ -338,6 +348,7 @@ export class ListingsRepository {
     offset: number,
     userId: string | undefined,
     ownerView: boolean,
+    { fileFormat, licenseType }: FileFilters,
   ): Promise<{ listings: ListingRow[]; total: number }> {
     const ftsMatch = this.buildFtsQuery(q);
 
@@ -358,12 +369,20 @@ export class ListingsRepository {
       extraParams.push(category);
     }
 
+    if (fileFormat) {
+      extraConditions.push("lower(l.file_format) = ?");
+      extraParams.push(fileFormat.toLowerCase());
+    }
+    if (licenseType) {
+      extraConditions.push("l.license_type = ?");
+      extraParams.push(licenseType);
+    }
     if (priceMin !== undefined) {
-      extraConditions.push("l.price_ron >= ?");
+      extraConditions.push("coalesce(l.price_ron, 0) >= ?");
       extraParams.push(priceMin);
     }
     if (priceMax !== undefined) {
-      extraConditions.push("l.price_ron <= ?");
+      extraConditions.push("coalesce(l.price_ron, 0) <= ?");
       extraParams.push(priceMax);
     }
 
@@ -381,9 +400,9 @@ export class ListingsRepository {
 
     let orderBy: string;
     if (sort === "pret_asc") {
-      orderBy = "ORDER BY l.price_ron ASC";
+      orderBy = "ORDER BY coalesce(l.price_ron, 0) ASC";
     } else if (sort === "pret_desc") {
-      orderBy = "ORDER BY l.price_ron DESC";
+      orderBy = "ORDER BY coalesce(l.price_ron, 0) DESC";
     } else if (sort === "noi") {
       orderBy = "ORDER BY l.created_at DESC";
     } else {

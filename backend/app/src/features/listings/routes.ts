@@ -67,6 +67,8 @@ const ListingFiltersSchema = z.object({
   category: z.string().optional(),
   price_min: z.coerce.number().optional(),
   price_max: z.coerce.number().optional(),
+  file_format: z.string().optional(),
+  license_type: z.enum(["personal", "commercial", "extended"]).optional(),
   date: z.enum(["24h", "saptamana", "oricand"]).optional(),
   verified: z.coerce.boolean().optional(),
   sort: z.enum(["noi", "pret_asc", "pret_desc", "relevanta"]).optional(),
@@ -163,6 +165,7 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
         query.per_page,
         query.user_id,
         ownerView,
+        { fileFormat: query.file_format, licenseType: query.license_type },
       );
 
       const cards: ListingCardResponse[] = [];
