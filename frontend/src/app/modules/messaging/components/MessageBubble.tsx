@@ -1,6 +1,7 @@
 import type React from "react";
 import type { MessageResponse } from "../services/messaging";
 import { format } from "date-fns";
+import { serverDate } from "@core/lib/formatters";
 
 interface Props {
   message: MessageResponse;
@@ -23,7 +24,7 @@ export const MessageBubble: React.FC<Props> = ({ message, isMe, sender }) => {
           {message.body}
         </p>
       </div>
-      <span className="mt-1 text-label text-on-surface-variant">{format(new Date(message.created_at), "HH:mm")}</span>
+      <span className="mt-1 text-label text-on-surface-variant">{format(serverDate(message.created_at), "HH:mm")}</span>
     </div>
   );
 };

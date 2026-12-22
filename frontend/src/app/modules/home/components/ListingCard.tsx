@@ -5,6 +5,7 @@ import type { ListingCard as ListingCardItem } from "@app/types/listing";
 import { FavoriteToggle } from "@app/modules/favorites/components/FavoriteToggle";
 import { PreviewImage } from "@app/modules/listings/components/PreviewImage";
 import { Badge } from "@core/components/ui";
+import { serverDate } from "@core/lib/formatters";
 
 export function CardPrice({ priceRon }: { priceRon: number | null | undefined }) {
   return (
@@ -29,7 +30,7 @@ export function ListingCard({ listing }: ListingCardProps) {
   const { t } = useTranslation();
   const postedAt = formatRelativeTime(listing.postedAt);
   const isExpired = useMemo(() => {
-    return !listing.active || new Date(listing.expiresAt) <= new Date();
+    return !listing.active || serverDate(listing.expiresAt) <= new Date();
   }, [listing.active, listing.expiresAt]);
 
   return (
@@ -69,7 +70,7 @@ export function ListingCard({ listing }: ListingCardProps) {
 }
 
 function formatRelativeTime(value: string): string {
-  const diffMs = Date.now() - new Date(value).getTime();
+  const diffMs = Date.now() - serverDate(value).getTime();
   const diffHours = Math.floor(diffMs / 3_600_000);
   if (diffHours < 1) return "Acum câteva minute";
   if (diffHours < 24) return `Acum ${diffHours} ${diffHours === 1 ? "oră" : "ore"}`;

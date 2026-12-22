@@ -4,9 +4,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Button } from "@core/components/ui";
 import { Badge } from "@core/components/ui";
-import { differenceInDays, differenceInMinutes, parseISO } from "date-fns";
+import { differenceInDays, differenceInMinutes } from "date-fns";
 import { toast } from "@core/components/ui";
 import { renewListingDashboard } from "@app/modules/dashboard/services/dashboard";
+import { serverDate } from "@core/lib/formatters";
 
 interface RenewButtonProps {
   listingId: string;
@@ -34,7 +35,7 @@ export const RenewButton: React.FC<RenewButtonProps> = ({
     return () => clearInterval(id);
   }, [rateLimitSecondsLeft]);
 
-  const expiryDate = parseISO(expiresAt);
+  const expiryDate = serverDate(expiresAt);
   const now = new Date();
   const daysRemaining = differenceInDays(expiryDate, now);
 

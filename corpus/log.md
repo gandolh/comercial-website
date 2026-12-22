@@ -623,7 +623,7 @@ brief. Nothing was built.
   author and price filters show the listings they name.
 - [Task 68](briefs/done/68-a-listing-goes-live-with-its-price-and-its-30-days.md), A listing goes live with its price
   and its 30 days: a price that wasn't saved can't become a free listing, and an old draft gets its full 30 days.
-- [Task 69](briefs/todo/69-a-conversation-opens-on-its-messages-and-times-are-local.md), A conversation opens on its
+- [Task 69](briefs/done/69-a-conversation-opens-on-its-messages-and-times-are-local.md), A conversation opens on its
   messages, and times are local: a conversation shows its messages when it opens, and "acum" means now.
 - [Task 70](briefs/todo/70-every-listing-of-yours-can-be-reached.md), Every listing of yours can be reached: a seller
   with more than 12 listings can edit, renew and pause all of them.
@@ -681,3 +681,8 @@ keeps free listings. API only: `piataro server`.
 
 Messages, a seller's page and earnings that do not load say so and offer a retry, and a failed action says so. Web
 only: `piataro deploy`.
+
+## 2026-12-22 — Brief 69: a conversation opens on its messages, and times are local
+
+A conversation opens on its messages with the writing field in view, server times are read as UTC, one card shows one
+number of days, and a server fault no longer reads as a missing listing. Web only: `piataro deploy`.

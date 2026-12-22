@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, toast } from "@core/components/ui";
 import { ErrorCard } from "@core/components/ui/ErrorCard";
 import { fetchEarnings, requestPayout } from "../services/earnings";
+import { serverDate } from "@core/lib/formatters";
 
 const ron = (v: number) => `${v.toLocaleString("ro-RO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} RON`;
 
@@ -80,7 +81,7 @@ export function EarningsSection() {
         {lastPayout && (
           <>
             Ultima retragere simulată: {ron(lastPayout.amount_ron)},{" "}
-            {new Date(lastPayout.created_at.replace(" ", "T") + "Z").toLocaleDateString("ro-RO")}.
+            {serverDate(lastPayout.created_at).toLocaleDateString("ro-RO")}.
           </>
         )}
       </p>

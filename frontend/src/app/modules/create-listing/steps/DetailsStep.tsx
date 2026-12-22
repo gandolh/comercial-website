@@ -49,7 +49,7 @@ export function DetailsStep({
           <label htmlFor="title" className="block px-1 text-sm font-bold">
             Titlu anunț*
           </label>
-          <div className="relative">
+          <div>
             <input
               {...register("title")}
               id="title"
@@ -61,14 +61,10 @@ export function DetailsStep({
                 errors.title ? "ring-2 ring-error" : "focus:ring-2 focus:ring-primary"
               }`}
             />
-            <span
-              className={`absolute right-4 bottom-4 text-xs ${
-                title.length > 200 ? "text-error" : "text-on-surface-variant"
-              }`}
-            >
-              {title.length}/200
-            </span>
           </div>
+          <p className={`px-1 text-right text-xs ${title.length > 200 ? "text-error" : "text-on-surface-variant"}`}>
+            {title.length}/200
+          </p>
           {errors.title && (
             <p id="title-error" role="alert" className="px-1 text-xs text-error">
               {errors.title.message}
@@ -80,7 +76,7 @@ export function DetailsStep({
           <label htmlFor="description" className="block px-1 text-sm font-bold">
             Descriere*
           </label>
-          <div className="relative">
+          <div>
             <textarea
               {...register("description")}
               id="description"
@@ -92,14 +88,12 @@ export function DetailsStep({
                 errors.description ? "ring-2 ring-error" : "focus:ring-2 focus:ring-primary"
               }`}
             />
-            <span
-              className={`absolute right-4 bottom-4 text-xs ${
-                description.length > 5000 ? "text-error" : "text-on-surface-variant"
-              }`}
-            >
-              {description.length}/5000
-            </span>
           </div>
+          <p
+            className={`px-1 text-right text-xs ${description.length > 5000 ? "text-error" : "text-on-surface-variant"}`}
+          >
+            {description.length}/5000
+          </p>
           {errors.description && (
             <p id="description-error" role="alert" className="px-1 text-xs text-error">
               {errors.description.message}

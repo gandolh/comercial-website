@@ -1,12 +1,12 @@
 import { PAGE_TITLE } from "@core/components/brand";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { differenceInDays, formatDistanceToNow, parseISO } from "date-fns";
-import { ro } from "date-fns/locale";
+import { differenceInDays } from "date-fns";
 import { ListingCard } from "@app/modules/home/components/ListingCard";
 import { RenewButton } from "@app/modules/listings/components/RenewButton";
 import { Badge } from "@core/components/ui";
 import type { ListingCard as ListingCardType } from "@app/types/listing";
+import { expiryLabel, serverDate } from "@core/lib/formatters";
 
 interface ExpiringSectionProps {
   listings: ListingCardType[];
@@ -41,7 +41,7 @@ export function ExpiringSection({ listings }: ExpiringSectionProps) {
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {listings.map((listing) => {
-          const expiresAt = parseISO(listing.expiresAt);
+          const expiresAt = serverDate(listing.expiresAt);
           const daysLeft = differenceInDays(expiresAt, new Date());
           const isCritical = daysLeft <= 3;
 
@@ -49,20 +49,15 @@ export function ExpiringSection({ listings }: ExpiringSectionProps) {
             <div key={listing.id} className="group relative">
               <ListingCard listing={listing} />
 
-              <div className="absolute top-2 right-2 z-raised">
+              {/* Top left: the heart is at the top right. */}
+              <div className="absolute top-2 left-2 z-raised">
                 {isCritical ? (
                   <Badge variant="error" icon="warning">
-                    {daysLeft <= 0
-                      ? t("dashboard.expiringSoon.expiresInDays_0", "Expiră azi")
-                      : t("dashboard.expiringSoon.expiresInDays", {
-                          count: daysLeft,
-                          defaultValue: `Expiră în ${daysLeft} zile`,
-                        })}
+                    {expiryLabel(listing.expiresAt)}
                   </Badge>
                 ) : (
                   <div className="rounded-sm bg-surface-container-high px-2 py-1 text-xs font-bold text-on-surface-variant shadow-popup">
-                    {t("dashboard.expiringSoon.expiresIn", "Expiră în")}{" "}
-                    {formatDistanceToNow(expiresAt, { locale: ro })}
+                    {expiryLabel(listing.expiresAt)}
                   </div>
                 )}
               </div>

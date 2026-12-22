@@ -10,6 +10,7 @@ import { ErrorCard } from "@core/components/ui/ErrorCard";
 import { useMyListings } from "../hooks/useMyListings";
 import { Link } from "@core/lib/router";
 import { useLogoutMutation } from "@app/modules/auth/hooks/useLogoutMutation";
+import { serverDate } from "@core/lib/formatters";
 
 export function DashboardPage() {
   const { t } = useTranslation();
@@ -46,7 +47,7 @@ export function DashboardPage() {
 
   const filteredExpiring =
     activeListings?.listings?.filter((l: { expiresAt: string }) => {
-      const expiresAt = new Date(l.expiresAt);
+      const expiresAt = serverDate(l.expiresAt);
       const now = new Date();
       const diff = expiresAt.getTime() - now.getTime();
       return diff > 0 && diff < 7 * 24 * 60 * 60 * 1000;

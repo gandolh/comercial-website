@@ -6,6 +6,7 @@ import { useConversations } from "@app/modules/messaging/hooks/useConversations"
 import type { ConversationSummary } from "@app/modules/messaging/services/messaging";
 import { formatDistanceToNow } from "date-fns";
 import { ro } from "date-fns/locale";
+import { serverDate } from "@core/lib/formatters";
 
 export function RecentConversations() {
   const { t } = useTranslation();
@@ -58,7 +59,7 @@ export function RecentConversations() {
                   {conv.counterparty?.display_name || t("common:messaging.unknown_user")}
                 </p>
                 <span className="shrink-0 text-xs text-on-surface-variant">
-                  {formatDistanceToNow(new Date(conv.last_message_at), {
+                  {formatDistanceToNow(serverDate(conv.last_message_at), {
                     locale: ro,
                     addSuffix: true,
                   })}

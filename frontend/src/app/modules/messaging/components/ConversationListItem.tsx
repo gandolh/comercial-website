@@ -4,6 +4,7 @@ import { Link } from "@core/lib/router";
 import type { ConversationSummary } from "../services/messaging";
 import { formatDistanceToNow } from "date-fns";
 import { ro } from "date-fns/locale";
+import { serverDate } from "@core/lib/formatters";
 
 interface Props {
   conversation: ConversationSummary;
@@ -41,7 +42,7 @@ export const ConversationListItem: React.FC<Props> = ({ conversation, isActive }
         <div className="flex items-baseline justify-between gap-2">
           <h2 className="truncate text-sm font-semibold text-on-surface">{name}</h2>
           <span className="shrink-0 text-xs text-on-surface-variant">
-            {formatDistanceToNow(new Date(conversation.last_message_at), {
+            {formatDistanceToNow(serverDate(conversation.last_message_at), {
               addSuffix: true,
               locale: ro,
             })}

@@ -4,17 +4,17 @@ import { useTranslation } from "react-i18next";
 import { useMyListings } from "../hooks/useMyListings";
 import { useListingMutations } from "@app/modules/listings/hooks/useListingMutations";
 import { RenewButton } from "@app/modules/listings/components/RenewButton";
-import { differenceInDays, format, formatDistanceToNow } from "date-fns";
-import { ro } from "date-fns/locale";
+import { differenceInDays, format } from "date-fns";
 import { ErrorCard } from "@core/components/ui/ErrorCard";
 import { Tabs, ConfirmDialog, Badge, toast } from "@core/components/ui";
 import { Link } from "@core/lib/router";
 import type { ListingCard as ListingCardType } from "@app/types/listing";
+import { expiryLabel, serverDate } from "@core/lib/formatters";
 
 type TabType = "active" | "inactive" | "expired";
 
 function ExpiryInfo({ expiresAt, t }: { expiresAt: string; t: (key: string, fallback?: string) => string }) {
-  const expiryDate = new Date(expiresAt);
+  const expiryDate = serverDate(expiresAt);
   const now = new Date();
   const isExpired = expiryDate <= now;
   const daysLeft = differenceInDays(expiryDate, now);
@@ -30,7 +30,7 @@ function ExpiryInfo({ expiresAt, t }: { expiresAt: string; t: (key: string, fall
   if (daysLeft <= 3) {
     return (
       <Badge variant="error" icon="warning">
-        {t("dashboard.listings.expiresInDays", `Expiră în ${daysLeft} zile`)}
+        {expiryLabel(expiresAt)}
       </Badge>
     );
   }
@@ -40,7 +40,7 @@ function ExpiryInfo({ expiresAt, t }: { expiresAt: string; t: (key: string, fall
       <span className="material-symbols-outlined text-sm" aria-hidden="true">
         timer
       </span>
-      {t("dashboard.listings.expiresIn", "Expiră în")} {formatDistanceToNow(expiryDate, { locale: ro })}
+      {expiryLabel(expiresAt)}
     </div>
   );
 }
@@ -171,7 +171,7 @@ export function MyListingsPage() {
       ) : (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
           {data?.listings.map((listing: ListingCardType) => {
-            const expiryDate = new Date(listing.expiresAt);
+            const expiryDate = serverDate(listing.expiresAt);
             const isExpired = expiryDate <= new Date();
             const daysLeft = differenceInDays(expiryDate, new Date());
             const isExpiringSoon = !isExpired && daysLeft <= 7 && expiryDate.getTime() - now < 7 * 24 * 60 * 60 * 1000;
@@ -216,7 +216,8 @@ export function MyListingsPage() {
                       <span className="material-symbols-outlined text-sm" aria-hidden="true">
                         calendar_today
                       </span>
-                      {t("dashboard.listings.postedAt", "Postat pe")} {format(new Date(listing.postedAt), "dd.MM.yyyy")}
+                      {t("dashboard.listings.postedAt", "Postat pe")}{" "}
+                      {format(serverDate(listing.postedAt), "dd.MM.yyyy")}
                     </div>
                     <ExpiryInfo expiresAt={listing.expiresAt} t={t as (key: string, fallback?: string) => string} />
                   </div>

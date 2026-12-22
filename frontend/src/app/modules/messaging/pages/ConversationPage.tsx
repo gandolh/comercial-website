@@ -19,7 +19,7 @@ export const ConversationPage: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   const conversationsQuery = useConversations();
   const messagesQuery = useConversationMessages(conversationId);
@@ -28,15 +28,12 @@ export const ConversationPage: React.FC = () => {
 
   const currentConversation = conversations?.find((c: ConversationSummary) => c.id === conversationId);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
+  // Only the list scrolls: scrollIntoView would move the whole page with it.
+  const shownId = currentConversation?.id;
   useEffect(() => {
-    if (messages) {
-      scrollToBottom();
-    }
-  }, [messages]);
+    const list = listRef.current;
+    if (list && messages && shownId) list.scrollTop = list.scrollHeight;
+  }, [messages, shownId]);
 
   const unread = currentConversation?.unread_count ?? 0;
   useEffect(() => {
@@ -151,10 +148,11 @@ export const ConversationPage: React.FC = () => {
       </div>
 
       <div
+        ref={listRef}
         role="log"
         aria-label={t("common:messaging.message_list", { name: counterpartyName })}
         tabIndex={0}
-        className="flex flex-1 flex-col overflow-y-auto bg-surface-container-low p-4 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none focus-visible:ring-inset"
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface-container-low p-4 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none focus-visible:ring-inset"
       >
         {messages.map((msg: MessageResponse) => (
           <MessageBubble
@@ -164,7 +162,6 @@ export const ConversationPage: React.FC = () => {
             sender={msg.sender_id === user?.id ? t("common:messaging.you") : counterpartyName}
           />
         ))}
-        <div ref={messagesEndRef} />
       </div>
 
       <MessageComposer onSend={handleSendMessage} placeholder={t("common:messaging.type_message")} />

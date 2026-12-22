@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "@core/lib/router";
 import { ordersService, type Order } from "../services/orders.service";
+import { serverDate } from "@core/lib/formatters";
 
 function useOrderIdFromUrl(): string | null {
   const params = new URLSearchParams(window.location.search);
@@ -131,7 +132,7 @@ export function OrderConfirmationPage() {
         {order.paid_at && (
           <div className="flex justify-between">
             <span className="text-on-surface-variant">{t("orders.confirmation.paidAt")}</span>
-            <span className="text-on-surface">{new Date(order.paid_at).toLocaleString("ro-RO")}</span>
+            <span className="text-on-surface">{serverDate(order.paid_at).toLocaleString("ro-RO")}</span>
           </div>
         )}
       </div>

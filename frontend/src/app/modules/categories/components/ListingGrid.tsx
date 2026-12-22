@@ -5,9 +5,10 @@ import { CardPrice, ListingCard } from "@app/modules/home/components/ListingCard
 import { PreviewImage } from "@app/modules/listings/components/PreviewImage";
 import { FavoriteToggle } from "@app/modules/favorites/components/FavoriteToggle";
 import type { ListingCard as ListingCardItem } from "@app/types/listing";
+import { serverDate } from "@core/lib/formatters";
 
 function formatRelativeTime(date: string): string {
-  const diffMs = Date.now() - new Date(date).getTime();
+  const diffMs = Date.now() - serverDate(date).getTime();
   const diffH = Math.floor(diffMs / 3_600_000);
   if (diffH < 1) return "Acum câteva minute";
   if (diffH < 24) return `Acum ${diffH} ${diffH === 1 ? "oră" : "ore"}`;

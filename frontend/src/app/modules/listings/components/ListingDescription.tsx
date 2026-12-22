@@ -2,6 +2,7 @@ import { format } from "date-fns";
 import { ro } from "date-fns/locale";
 import { Panel } from "./Panel";
 import { SECTION_RULE, SECTION_TITLE } from "@core/components/brand";
+import { serverDate } from "@core/lib/formatters";
 
 interface Feature {
   icon: string;
@@ -66,7 +67,7 @@ export function ListingDescription({
       ))}
 
       <p className="text-label [overflow-wrap:anywhere] text-on-surface-variant tabular-nums">
-        {postedAt && `Postat la: ${format(new Date(postedAt), "d MMMM yyyy, HH:mm", { locale: ro })} · `}ID: {id}
+        {postedAt && `Postat la: ${format(serverDate(postedAt), "d MMMM yyyy, HH:mm", { locale: ro })} · `}ID: {id}
       </p>
     </Panel>
   );

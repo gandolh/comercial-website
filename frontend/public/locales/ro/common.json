@@ -234,9 +234,6 @@
     },
     "expiringSoon": {
       "title": "Anunțuri care expiră curând",
-      "expiresIn": "Expiră în",
-      "expiresInDays": "Expiră în {{count}} zile",
-      "expiresInDays_0": "Expiră azi",
       "renewAction": "Reînnoiește acum",
       "banner": "Ai {{count}} anunț care expiră în curând. Reînnoiește-l înainte să dispară.",
       "bannerAction": "Vezi anunțurile"
@@ -261,8 +258,6 @@
       "subtitle": "Gestionează și actualizează anunțurile tale.",
       "error": "Nu am putut încărca anunțurile.",
       "postedAt": "Postat pe",
-      "expiresIn": "Expiră în",
-      "expiresInDays": "Expiră în {{count}} zile",
       "expired": "Expirat",
       "expiredBanner": "Anunțurile expirate nu mai sunt vizibile cumpărătorilor. Reînnoiește-le pentru a le reactiva.",
       "deleteConfirm": "Ești sigur că vrei să ștergi acest anunț? Această acțiune nu poate fi anulată.",

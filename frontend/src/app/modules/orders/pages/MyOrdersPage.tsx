@@ -5,6 +5,7 @@ import { Link } from "@core/lib/router";
 import { useAuth } from "@core/lib/auth";
 import { ordersService, type Order } from "../services/orders.service";
 import { HiddenListingFiles } from "../components/HiddenListingFiles";
+import { serverDate } from "@core/lib/formatters";
 
 const STATUS_STYLES: Record<string, string> = {
   paid: "bg-secondary-container text-on-secondary-container",
@@ -14,7 +15,7 @@ const STATUS_STYLES: Record<string, string> = {
 };
 
 const longDate = (value: string) =>
-  new Date(value).toLocaleDateString("ro-RO", { year: "numeric", month: "long", day: "numeric" });
+  serverDate(value).toLocaleDateString("ro-RO", { year: "numeric", month: "long", day: "numeric" });
 
 export function MyOrdersPage() {
   const { t } = useTranslation();

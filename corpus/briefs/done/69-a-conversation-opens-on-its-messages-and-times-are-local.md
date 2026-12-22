@@ -76,3 +76,18 @@ All settled. None is open.
 - A listing published now says "Acum câteva minute", and a message shows the clock's time.
 - The badge and the button on one card give the same number.
 - `npm run check` exits 0. Deploy step: web only, the owner's.
+
+## Outcome (2026-12-22)
+
+- Only the message list scrolls (`scrollTop = scrollHeight`); the messages page takes off the header, its frieze and,
+  on phones, the bottom bar.
+- `serverDate()` in `core/lib/formatters.ts` reads a time with no zone as UTC; every place that shows a server time
+  uses it, `RenewButton`'s parsing included (its rules are unchanged).
+- `expiryLabel()` there counts whole days for the dashboard's badge and My listings. The badge sits top left. My
+  listings also no longer prints a raw `{{count}}`.
+- A listing page says "not found" for a 404 only, and stays as it is when a background refetch fails.
+- The empty-reviews line is said once, and the title's and description's counters sit under their fields.
+- Tests: `formatters.test.ts` (both zones, summer and winter), `e2e/conversation-view.spec.ts` (390x844 and
+  1280x800, 3 and 60 messages) and `e2e/listing-load.spec.ts`.
+- Left as it was: `RenewButton` says "1 zile" for one day.
+- Deploy, the owner's: from vps-deploy, `node cli.ts piataro deploy`.

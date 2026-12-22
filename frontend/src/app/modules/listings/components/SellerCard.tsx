@@ -5,6 +5,7 @@ import { Badge, Button } from "@core/components/ui";
 import { Panel } from "./Panel";
 import { ContactSellerModal } from "@app/modules/messaging/components/ContactSellerModal";
 import type { SellerSummary } from "../types";
+import { serverDate } from "@core/lib/formatters";
 
 interface SellerCardProps {
   seller: SellerSummary;
@@ -79,7 +80,7 @@ export function SellerCard({ seller, listingId, isDigitalAsset = false }: Seller
         <div>
           <span className="block text-control text-on-surface-variant">Membru din</span>
           <span className="block font-semibold text-on-surface">
-            {new Date(seller.memberSince).toLocaleDateString("ro-RO", {
+            {serverDate(seller.memberSince).toLocaleDateString("ro-RO", {
               month: "long",
               year: "numeric",
             })}

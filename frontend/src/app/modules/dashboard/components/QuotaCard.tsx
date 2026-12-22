@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { formatDistanceToNow } from "date-fns";
 import { ro } from "date-fns/locale";
+import { serverDate } from "@core/lib/formatters";
 
 interface QuotaCardProps {
   count: number;
@@ -11,7 +12,7 @@ interface QuotaCardProps {
 export function QuotaCard({ count, limit, resetsAt }: QuotaCardProps) {
   const { t } = useTranslation();
   const percentage = Math.min((count / limit) * 100, 100);
-  const resetDate = new Date(resetsAt);
+  const resetDate = serverDate(resetsAt);
 
   return (
     <div className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-6">

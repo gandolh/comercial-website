@@ -9,6 +9,7 @@ import { Calendar, Package, Download, Globe, AtSign, Link2, ExternalLink } from 
 import { useTranslation } from "react-i18next";
 import { Badge } from "@core/components/ui";
 import { ErrorCard } from "@core/components/ui/ErrorCard";
+import { serverDate } from "@core/lib/formatters";
 
 interface SellerProfile extends PublicUserResponse {
   bio: string | null;
@@ -96,7 +97,7 @@ export function PublicProfilePage() {
                 <Calendar className="h-5 w-5" />
                 <span>
                   {t("seller.memberSince")}{" "}
-                  {format(new Date(profile.member_since), "MMMM yyyy", {
+                  {format(serverDate(profile.member_since), "MMMM yyyy", {
                     locale: ro,
                   })}
                 </span>

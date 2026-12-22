@@ -9,6 +9,7 @@ import { Button } from "@core/components/ui/Button/Button";
 import { Textarea } from "@core/components/ui/Textarea/Textarea";
 import { Radio, RadioGroup, toast } from "@core/components/ui";
 import { useAuth } from "@core/lib/auth";
+import { serverDate } from "@core/lib/formatters";
 
 interface StarRatingProps {
   value: number;
@@ -73,7 +74,7 @@ function StarRating({ value, interactive = false, onChange, size = "md" }: StarR
 function ReviewCard({ review }: { review: Review }) {
   const { t } = useTranslation();
   const name = review.buyer_display_name ?? t("reviews.anonymousBuyer");
-  const dateStr = format(new Date(review.created_at), "d MMM yyyy", { locale: ro });
+  const dateStr = format(serverDate(review.created_at), "d MMM yyyy", { locale: ro });
 
   return (
     <article className="space-y-2 rounded-xl border border-surface-container-high bg-surface-container-lowest px-5 py-4">
@@ -105,9 +106,8 @@ interface AggregateSummaryProps {
 function AggregateSummary({ ratingAvg, ratingCount }: AggregateSummaryProps) {
   const { t } = useTranslation();
 
-  if (ratingCount === 0) {
-    return <p className="text-sm text-on-surface-variant">{t("reviews.noReviewsYet")}</p>;
-  }
+  // The list below says it when there are none.
+  if (ratingCount === 0) return null;
 
   return (
     <div className="flex items-center gap-3">

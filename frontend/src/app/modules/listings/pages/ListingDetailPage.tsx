@@ -22,6 +22,7 @@ import { BuyButton } from "@app/modules/orders/components/BuyButton";
 import { ordersService } from "@app/modules/orders/services/orders.service";
 import { ReviewsSection } from "@app/modules/reviews/components/ReviewsSection";
 import { BundleContents } from "@app/modules/bundles/components/BundleContents";
+import { serverDate } from "@core/lib/formatters";
 
 interface AssetFileListProps {
   listingId: string;
@@ -147,7 +148,7 @@ const LICENSE_LABELS: Record<string, string> = {
 
 export function ListingDetailPage() {
   const { id = "" } = useParams<{ id: string }>();
-  const { data, isPending, isError, refetch } = useListingDetail(id);
+  const { data, isPending, error, refetch } = useListingDetail(id);
   const relatedListings = useRelatedListings(id);
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -176,7 +177,7 @@ export function ListingDetailPage() {
   const expiresAt = data?.expiresAt;
   const isExpired = useMemo(() => {
     if (!expiresAt) return false;
-    return new Date(expiresAt) < new Date();
+    return serverDate(expiresAt) < new Date();
   }, [expiresAt]);
 
   const isDigitalAsset = useMemo(() => {
@@ -218,10 +219,15 @@ export function ListingDetailPage() {
 
   if (isPending) return <PageLoader />;
 
-  if (isError || !data) {
+  // A refetch that fails in the background leaves the page, and what was typed in it, as they are.
+  if (!data) {
+    const gone = (error as { response?: { status?: number } } | null)?.response?.status === 404;
     return (
       <main className="mx-auto flex min-h-[50vh] w-full max-w-310 grow flex-col items-center justify-center space-y-6 px-4 py-10 md:px-6">
-        <ErrorCard message="Anunțul nu a fost găsit sau a fost dezactivat." onRetry={() => void refetch()} />
+        <ErrorCard
+          message={gone ? "Anunțul nu a fost găsit sau a fost dezactivat." : "Nu am putut încărca anunțul."}
+          onRetry={() => void refetch()}
+        />
         <Link to="/" className="flex items-center gap-2 font-semibold text-primary underline underline-offset-3">
           <span className="material-symbols-outlined" aria-hidden="true">
             arrow_back

@@ -16,8 +16,9 @@ export const ConversationsPage: React.FC = () => {
   const pathname = routerState.location.pathname;
   const conversationId = pathname.startsWith("/mesaje/") ? pathname.replace("/mesaje/", "") : undefined;
 
+  // The screen less what is always on it: the header (h-14, md:h-16), its frieze (h-3.5) and, on phones, the bottom bar.
   return (
-    <div className="flex h-[calc(100svh-4rem)] flex-col pt-8">
+    <div className="flex h-[calc(100svh-3.5rem-0.875rem-4rem-env(safe-area-inset-bottom))] flex-col pt-8 md:h-[calc(100svh-4rem-0.875rem)]">
       <div className="mx-auto flex min-h-0 w-full max-w-310 flex-1 gap-4 px-4 pb-6">
         <aside
           className={`flex w-full shrink-0 flex-col overflow-hidden rounded-xl bg-surface-container-lowest shadow-ambient md:w-80 ${
