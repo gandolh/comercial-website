@@ -2,6 +2,8 @@ import "@fastify/multipart";
 import type { MultipartValue } from "@fastify/multipart";
 import type { FastifyPluginAsyncZod } from "@fastify/type-provider-zod";
 import { z } from "zod";
+import type { Transaction } from "kysely";
+import type { Database } from "../../db/schema.js";
 import { AppError } from "../../lib/api-error.js";
 import { listingImageKey } from "../../lib/storage.js";
 import type { AppContext } from "../../context.js";
@@ -39,6 +41,21 @@ function toImageResponse(
   const base = publicBaseUrl.replace(/\/$/, "");
   const url = row.s3_key.startsWith("http") ? row.s3_key : `${base}/uploads/${row.s3_key}`;
   return { id: row.id, listing_id: row.listing_id, url, position: row.position };
+}
+
+// Two passes, because (listing_id, position) is unique: no row may take a position another still holds.
+async function renumberImages(trx: Transaction<Database>, orderedIds: string[]): Promise<void> {
+  for (const [i, id] of orderedIds.entries()) {
+    await trx
+      .updateTable("listing_images")
+      .set({ position: -(i + 1) })
+      .where("id", "=", id)
+      .execute();
+  }
+
+  for (const [i, id] of orderedIds.entries()) {
+    await trx.updateTable("listing_images").set({ position: i }).where("id", "=", id).execute();
+  }
 }
 
 export const imagesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) => {
@@ -143,17 +160,7 @@ export const imagesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
           if (!existingIds.has(id)) throw AppError.notFound();
         }
 
-        for (const [i, id] of body.order.entries()) {
-          await trx
-            .updateTable("listing_images")
-            .set({ position: -(i + 1) })
-            .where("id", "=", id)
-            .execute();
-        }
-
-        for (const [i, id] of body.order.entries()) {
-          await trx.updateTable("listing_images").set({ position: i }).where("id", "=", id).execute();
-        }
+        await renumberImages(trx, body.order);
 
         return trx
           .selectFrom("listing_images")
@@ -196,7 +203,20 @@ export const imagesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
 
       await ctx.storage.deleteObject(image.s3_key);
 
-      await ctx.db.deleteFrom("listing_images").where("id", "=", imageId).execute();
+      await ctx.db.transaction().execute(async (trx) => {
+        await trx.deleteFrom("listing_images").where("id", "=", imageId).execute();
+
+        const remaining = await trx
+          .selectFrom("listing_images")
+          .select(["id"])
+          .where("listing_id", "=", listingId)
+          .orderBy("position", "asc")
+          .execute();
+        await renumberImages(
+          trx,
+          remaining.map((r) => r.id),
+        );
+      });
 
       return reply.code(200).send({});
     },

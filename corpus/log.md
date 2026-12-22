@@ -591,7 +591,7 @@ before it became a brief. Nothing was built.
   in a file's name gave a 500 after the download was counted.
 - [Task 59](briefs/done/59-an-expired-listing-leaves-the-shop-at-its-hour.md), An expired listing leaves the shop at
   its hour: expired listings stayed on sale until midnight UTC.
-- [Task 60](briefs/todo/60-a-listing-keeps-a-cover-when-its-first-picture-goes.md), A listing keeps a cover when its
+- [Task 60](briefs/done/60-a-listing-keeps-a-cover-when-its-first-picture-goes.md), A listing keeps a cover when its
   first picture goes: deleting the first picture left cards without one.
 - [Task 61](briefs/todo/61-a-phone-number-can-be-verified.md), A phone number can be verified: the code in the log was
   never the right one.
@@ -656,3 +656,8 @@ processor time. `tokens.test.ts` holds the default cost of `hashPassword`. No de
 
 The download header carries `filename` in plain ASCII and `filename*` with the whole name
 (`lib/content-disposition.ts`), and a download is counted only once the file is found. Needs `piataro server`.
+
+## 2026-12-22 — Brief 60: a listing keeps a cover when its first picture goes
+
+Deleting a picture renumbers the rest from 0, and a migration repairs the listings with none at position 0. Needs
+`piataro server`.

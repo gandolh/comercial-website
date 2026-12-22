@@ -44,3 +44,13 @@ All settled. None is open.
 
 - The card shows the second picture, and positions are 0 and 1.
 - `npm run check` exits 0. Deploy step: the backend, the owner's.
+
+## Outcome (2026-12-22)
+
+- The delete route removes the row and renumbers the rest from 0 in one transaction, with the two-pass update it now
+  shares with the reorder route (`renumberImages` in `features/images/routes.ts`).
+- `backend/migrations/20261222000000_listing_image_covers.sql` renumbers the listings that have pictures and none at
+  position 0, keeping their order. A listing with no pictures, or with a picture at 0 (a gap further on included), is
+  not touched. Running it again changes nothing.
+- Checks: the images tests and `check:fast`.
+- Deploy, the owner's: from vps-deploy, `node cli.ts piataro server`.
