@@ -47,3 +47,13 @@ All settled. None is open.
 
 - All 23 tests pass, and the `user` time is less than a quarter of what it was.
 - `git diff` shows no product code. `npm run check` exits 0. Nothing to deploy.
+
+## Outcome (2026-12-22)
+
+- `backend/app/src/testing/cheap-hash.ts` hashes with `memoryCost: 1024, timeCost: 2, parallelism: 1`;
+  `attempt-limit.test.ts` uses it for the person it inserts. No product code changed.
+- `lib/tokens.test.ts` also checks that `hashPassword` still hashes at `m=65536,t=3,p=4`. It failed once against a
+  cheaper setting.
+- Processor time (`user`) of the file: 95 s before; 16 s after, with `tokens.test.ts` in the same run.
+- The full `npm run check` did not exit 0 on the build day: 62 backend tests in other files passed their 5 second limit
+  at a load of about 38. Run alone, all passed but one seed test, which passed with a longer limit.

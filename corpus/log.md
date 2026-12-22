@@ -631,7 +631,7 @@ brief. Nothing was built.
   weak signal, and a file over the limit is refused instead of cut.
 - [Task 72](briefs/todo/72-a-table-test-over-the-routes-that-change-a-listing.md), A table test over the routes that
   change a listing: the ownership rules of listings, files, pictures, bundles and conversations each have a test.
-- [Task 73](briefs/todo/73-the-password-tests-hash-cheaply.md), The password tests hash cheaply: the test of the wrong
+- [Task 73](briefs/done/73-the-password-tests-hash-cheaply.md), The password tests hash cheaply: the test of the wrong
   password limit takes a ninth of the processor time.
 
 Tasks 57, 61, 62 and 63 were extended the same day: two more states for the model, the newest code counts the guesses,
@@ -646,3 +646,8 @@ order follows the listing's price, and a file with no extension can be bought. N
 
 Every SQL comparison of `expires_at` goes through `expiryIs`, so a listing no longer counts as live until midnight UTC
 on its last day. Needs `piataro server`.
+
+## 2026-12-22 — Brief 73: the password tests hash cheaply
+
+`testing/cheap-hash.ts` makes the test person's hash in `attempt-limit.test.ts`, which now takes about a sixth of the
+processor time. `tokens.test.ts` holds the default cost of `hashPassword`. No deploy.

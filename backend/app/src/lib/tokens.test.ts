@@ -59,6 +59,10 @@ describe("JWT Auth", () => {
       expect(isValid).toBe(true);
     });
 
+    it("hashes at the library's full strength", async () => {
+      expect(await hashPassword("any-password")).toMatch(/^\$argon2id\$v=19\$m=65536,t=3,p=4\$/);
+    });
+
     it("should return false for an incorrect password", async () => {
       const plainPassword = "CorrectPassword123!";
       const wrongPassword = "WrongPassword456!";

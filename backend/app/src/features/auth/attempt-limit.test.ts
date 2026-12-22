@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
-import { hashPassword } from "../../lib/tokens.js";
+import { cheapHash } from "../../testing/cheap-hash.js";
 import { startTestApp } from "../../testing/test-app.js";
 import type { WardClient } from "../../../vendor/ward/ward-auth.js";
 
@@ -17,7 +17,7 @@ describe("wrong password tries are limited", () => {
     t = await startTestApp({}, stubWard);
     await t.ctx.db
       .insertInto("users")
-      .values({ id: "u1", email: "u1@test.ro", password_hash: await hashPassword(PASSWORD) })
+      .values({ id: "u1", email: "u1@test.ro", password_hash: await cheapHash(PASSWORD) })
       .execute();
   });
   afterEach(async () => {
