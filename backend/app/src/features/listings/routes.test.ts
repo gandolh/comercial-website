@@ -644,7 +644,12 @@ describe("activating a listing", () => {
   it("refuses a price below 0 on create and on edit, and keeps the old one", async () => {
     const headers = await seller();
     const payload = { title: "Un anunț de test", description: "O descriere destul de lungă", category: "grafica" };
-    const created = await t.app.inject({ method: "POST", url: "/listings", headers, payload: { ...payload, price_ron: -5 } });
+    const created = await t.app.inject({
+      method: "POST",
+      url: "/listings",
+      headers,
+      payload: { ...payload, price_ron: -5 },
+    });
     expect(created.statusCode).toBe(422);
 
     const id = await create(headers, true);
@@ -653,7 +658,11 @@ describe("activating a listing", () => {
     expect((await patch(20)).statusCode).toBe(200);
     expect((await patch(-5)).statusCode).toBe(422);
     expect((await patch(0)).statusCode).toBe(200);
-    const row = await t.ctx.db.selectFrom("listings").select("price_ron").where("id", "=", id).executeTakeFirstOrThrow();
+    const row = await t.ctx.db
+      .selectFrom("listings")
+      .select("price_ron")
+      .where("id", "=", id)
+      .executeTakeFirstOrThrow();
     expect(row.price_ron).toBe(0);
   });
 });

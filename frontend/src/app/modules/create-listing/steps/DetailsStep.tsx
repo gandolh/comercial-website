@@ -13,7 +13,14 @@ interface DetailsStepProps {
   isSaving?: boolean;
 }
 
-export function DetailsStep({ initialData, onNext, onBack, hideFooter = false, submitLabel, isSaving = false }: DetailsStepProps) {
+export function DetailsStep({
+  initialData,
+  onNext,
+  onBack,
+  hideFooter = false,
+  submitLabel,
+  isSaving = false,
+}: DetailsStepProps) {
   const {
     register,
     handleSubmit,

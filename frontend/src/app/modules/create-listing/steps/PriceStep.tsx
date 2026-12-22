@@ -13,7 +13,14 @@ interface PriceStepProps {
   isSaving?: boolean;
 }
 
-export function PriceStep({ initialData, onNext, onBack, hideFooter = false, submitLabel, isSaving = false }: PriceStepProps) {
+export function PriceStep({
+  initialData,
+  onNext,
+  onBack,
+  hideFooter = false,
+  submitLabel,
+  isSaving = false,
+}: PriceStepProps) {
   const {
     handleSubmit,
     setValue,
