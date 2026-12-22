@@ -597,7 +597,7 @@ before it became a brief. Nothing was built.
   never the right one.
 - [Task 62](briefs/todo/62-exports-nobody-uses-go.md), Exports nobody uses go: ten names that appear in no other
   place.
-- [Task 63](briefs/todo/63-the-inbox-says-when-it-could-not-load.md), The inbox says when it could not load: four views
+- [Task 63](briefs/done/63-the-inbox-says-when-it-could-not-load.md), The inbox says when it could not load: four views
   took a failed load for an empty one.
 
 ## [2026-12-22] todo | Task 64 filed: the seller's phone route goes
@@ -676,3 +676,8 @@ what is being typed while it refetches. Web only: `piataro deploy`.
 
 The format and licence filters filter, "Autor verificat" returns the listings' own ids and dates, and a price limit
 keeps free listings. API only: `piataro server`.
+
+## 2026-12-22 — Brief 63: the inbox says when it could not load
+
+Messages, a seller's page and earnings that do not load say so and offer a retry, and a failed action says so. Web
+only: `piataro deploy`.

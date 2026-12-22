@@ -8,6 +8,7 @@ import { ro } from "date-fns/locale";
 import { Calendar, Package, Download, Globe, AtSign, Link2, ExternalLink } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@core/components/ui";
+import { ErrorCard } from "@core/components/ui/ErrorCard";
 
 interface SellerProfile extends PublicUserResponse {
   bio: string | null;
@@ -20,9 +21,11 @@ interface SellerProfile extends PublicUserResponse {
 
 export function PublicProfilePage() {
   const { id } = useParams<{ id: string }>();
-  const { data: _profileRaw, isLoading: isProfileLoading } = usePublicProfile(id);
+  const profileQuery = usePublicProfile(id);
+  const { data: _profileRaw, isLoading: isProfileLoading } = profileQuery;
   const profile = _profileRaw as SellerProfile | undefined;
-  const { data: listings, isLoading: isListingsLoading } = useUserListings(id);
+  const listingsQuery = useUserListings(id);
+  const { data: listings, isLoading: isListingsLoading } = listingsQuery;
   const { t } = useTranslation();
 
   if (isProfileLoading) {
@@ -37,6 +40,15 @@ export function PublicProfilePage() {
             </div>
           </div>
         </div>
+      </main>
+    );
+  }
+
+  const profileStatus = (profileQuery.error as { response?: { status?: number } } | null)?.response?.status;
+  if (!profile && profileQuery.isError && profileStatus !== 404) {
+    return (
+      <main className="mx-auto max-w-7xl px-4 py-12">
+        <ErrorCard message={t("seller.loadError")} onRetry={() => void profileQuery.refetch()} />
       </main>
     );
   }
@@ -175,6 +187,8 @@ export function PublicProfilePage() {
             <div key={i} className="h-80 rounded-2xl bg-surface-container-low motion-safe:animate-pulse" />
           ))}
         </div>
+      ) : listingsQuery.isError && !listings ? (
+        <ErrorCard message={t("seller.listingsError")} onRetry={() => void listingsQuery.refetch()} />
       ) : listings && listings.length > 0 ? (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {listings.map((listing) => (

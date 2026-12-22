@@ -1,5 +1,6 @@
 import { PAGE_TITLE } from "@core/components/brand";
 import type React from "react";
+import { ErrorCard } from "@core/components/ui/ErrorCard";
 import { useTranslation } from "react-i18next";
 import { Outlet, useRouterState } from "@tanstack/react-router";
 import { useConversations } from "../hooks/useConversations";
@@ -10,7 +11,7 @@ import { EmptyInbox } from "../components/EmptyInbox";
 export const ConversationsPage: React.FC = () => {
   const { t } = useTranslation();
   const routerState = useRouterState();
-  const { data: conversations, isLoading } = useConversations();
+  const { data: conversations, isLoading, isError, refetch } = useConversations();
 
   const pathname = routerState.location.pathname;
   const conversationId = pathname.startsWith("/mesaje/") ? pathname.replace("/mesaje/", "") : undefined;
@@ -35,6 +36,8 @@ export const ConversationsPage: React.FC = () => {
                 />
                 <span className="sr-only">{t("common:messaging.loading")}</span>
               </div>
+            ) : isError && !conversations ? (
+              <ErrorCard message={t("common:messaging.load_error")} onRetry={() => void refetch()} />
             ) : conversations && conversations.length > 0 ? (
               conversations.map((conv: ConversationSummary) => (
                 <ConversationListItem key={conv.id} conversation={conv} isActive={conversationId === conv.id} />

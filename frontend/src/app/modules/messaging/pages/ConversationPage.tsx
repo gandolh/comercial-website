@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useParams, useNavigate, Link } from "@core/lib/router";
+import { ErrorCard } from "@core/components/ui/ErrorCard";
 import { useConversationMessages } from "../hooks/useConversationMessages";
 import { useConversations } from "../hooks/useConversations";
 import { MessageBubble } from "../components/MessageBubble";
@@ -20,8 +21,10 @@ export const ConversationPage: React.FC = () => {
   const queryClient = useQueryClient();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const { data: conversations } = useConversations();
-  const { data: messages, isLoading } = useConversationMessages(conversationId);
+  const conversationsQuery = useConversations();
+  const messagesQuery = useConversationMessages(conversationId);
+  const { data: conversations } = conversationsQuery;
+  const { data: messages } = messagesQuery;
 
   const currentConversation = conversations?.find((c: ConversationSummary) => c.id === conversationId);
 
@@ -38,12 +41,16 @@ export const ConversationPage: React.FC = () => {
   const unread = currentConversation?.unread_count ?? 0;
   useEffect(() => {
     if (!conversationId) return;
-    void messagingService.markAsRead(conversationId).then(() => {
-      if (unread === 0) return;
-      void queryClient.invalidateQueries({ queryKey: ["conversations"] });
-      void queryClient.invalidateQueries({ queryKey: ["unread-count"] });
-      void queryClient.invalidateQueries({ queryKey: ["me", "stats"] });
-    });
+    void messagingService
+      .markAsRead(conversationId)
+      .then(() => {
+        if (unread === 0) return;
+        void queryClient.invalidateQueries({ queryKey: ["conversations"] });
+        void queryClient.invalidateQueries({ queryKey: ["unread-count"] });
+        void queryClient.invalidateQueries({ queryKey: ["me", "stats"] });
+      })
+      // Silent: it runs again with the next message.
+      .catch(() => {});
   }, [conversationId, messages?.length, unread, queryClient]);
 
   const handleSendMessage = async (body: string) => {
@@ -53,7 +60,33 @@ export const ConversationPage: React.FC = () => {
     void queryClient.invalidateQueries({ queryKey: ["conversations"] });
   };
 
-  if (isLoading || !currentConversation) {
+  const loadFailed =
+    (conversationsQuery.isError && !conversations) || (messagesQuery.isError && !messages && currentConversation);
+  if (loadFailed) {
+    return (
+      <ErrorCard
+        message={t("common:messaging.conversation_error")}
+        onRetry={() => {
+          void conversationsQuery.refetch();
+          void messagesQuery.refetch();
+        }}
+      />
+    );
+  }
+
+  // Not in the list, and the list is not on its way: it doesn't exist or isn't this person's.
+  if (conversations && !currentConversation && !conversationsQuery.isFetching) {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
+        <p className="font-medium text-on-surface">{t("common:messaging.not_found")}</p>
+        <Link to="/mesaje" className="font-bold text-primary hover:underline">
+          {t("common:messaging.back_to_messages")}
+        </Link>
+      </div>
+    );
+  }
+
+  if (!messages || !currentConversation) {
     return (
       <div className="flex flex-1 items-center justify-center" role="status">
         <div className="h-8 w-8 rounded-full border-b-2 border-primary motion-safe:animate-spin" aria-hidden="true" />
@@ -123,7 +156,7 @@ export const ConversationPage: React.FC = () => {
         tabIndex={0}
         className="flex flex-1 flex-col overflow-y-auto bg-surface-container-low p-4 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none focus-visible:ring-inset"
       >
-        {messages?.map((msg: MessageResponse) => (
+        {messages.map((msg: MessageResponse) => (
           <MessageBubble
             key={msg.id}
             message={msg}

@@ -114,6 +114,9 @@
     }
   },
   "messaging": {
+    "not_found": "Conversația nu a fost găsită",
+    "conversation_error": "Nu am putut încărca conversația.",
+    "load_error": "Nu am putut încărca conversațiile.",
     "messages": "Mesaje",
     "no_conversations": "Nu ai nicio conversație încă.",
     "select_conversation": "Selectează o conversație pentru a vedea mesajele.",
@@ -365,6 +368,8 @@
     "loginRequired": "Conectează-te pentru a descărca"
   },
   "seller": {
+    "listingsError": "Nu am putut încărca anunțurile.",
+    "loadError": "Nu am putut încărca profilul.",
     "bio": "Despre vânzător",
     "website": "Site web",
     "socialLinks": "Rețele sociale",
@@ -447,6 +452,7 @@
     }
   },
   "reviews": {
+    "deleteError": "Nu am putut șterge recenzia. Încearcă din nou.",
     "title": "Recenzii cumpărători",
     "noReviewsYet": "Nu există recenzii încă. Lasă prima recenzie.",
     "reviewCount_one": "1 recenzie",

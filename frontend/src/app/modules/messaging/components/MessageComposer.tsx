@@ -1,6 +1,7 @@
 import type React from "react";
 import { useState, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "@core/components/ui";
 
 interface Props {
   onSend: (body: string) => Promise<void>;
@@ -23,6 +24,9 @@ export const MessageComposer: React.FC<Props> = ({ onSend, disabled, placeholder
       await onSend(body);
       setBody("");
       textareaRef.current?.focus();
+    } catch {
+      // The text stays in the field, to send again.
+      toast.error(t("common:messaging.send_error"));
     } finally {
       setIsSending(false);
     }

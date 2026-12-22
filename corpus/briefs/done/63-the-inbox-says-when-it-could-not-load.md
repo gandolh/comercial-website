@@ -65,3 +65,16 @@ All settled. None is open.
 - No view says "none" or "not found" after a server error, and the button loads it.
 - Each failed action says so, and the text of a message that wasn't sent is still in the field.
 - `npm run check` exits 0. Deploy step: the frontend, the owner's.
+
+## Outcome (2026-12-22)
+
+- `ErrorCard` with its button on the inbox, the dashboard's box, a conversation and a seller's page, only when there
+  is nothing to show. The seller's page says "not found" for a 404 only, and its listings have their own card, so a
+  failed load no longer reads as a seller with none.
+- A conversation that is not in the loaded list shows "Conversația nu a fost găsită" and a link to the inbox.
+- A message not sent, a payout not made and a review not deleted each show a message; the text stays in the field.
+  Earnings that do not load show the card with its button.
+- `markAsRead` fails silently.
+- `e2e/load-errors.spec.ts` covers each with a 500.
+- Not covered: a review list that fails to load still reads as having no reviews.
+- Deploy, the owner's: from vps-deploy, `node cli.ts piataro deploy`.

@@ -1,5 +1,6 @@
 import { PAGE_TITLE } from "@core/components/brand";
 import { useTranslation } from "react-i18next";
+import { ErrorCard } from "@core/components/ui/ErrorCard";
 import { Link } from "@core/lib/router";
 import { useConversations } from "@app/modules/messaging/hooks/useConversations";
 import type { ConversationSummary } from "@app/modules/messaging/services/messaging";
@@ -8,11 +9,14 @@ import { ro } from "date-fns/locale";
 
 export function RecentConversations() {
   const { t } = useTranslation();
-  const { data: conversations, isLoading } = useConversations();
+  const { data: conversations, isLoading, isError, refetch } = useConversations();
 
   const recent = conversations?.slice(0, 3) || [];
 
   if (isLoading) return <div className="h-48 rounded-2xl bg-surface-container-low motion-safe:animate-pulse" />;
+
+  if (isError && !conversations)
+    return <ErrorCard message={t("common:messaging.load_error")} onRetry={() => void refetch()} />;
 
   if (recent.length === 0)
     return (

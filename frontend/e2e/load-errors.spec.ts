@@ -1,0 +1,141 @@
+import type { Page, Route } from "@playwright/test";
+import { test, expect, openScreen, IDS } from "./fixtures";
+
+const RETRY = "Încearcă din nou";
+
+/** The API's answers to these paths are 500 until `up()`. */
+async function down(page: Page, path: RegExp, method = "GET") {
+  let broken = true;
+  await page.route(
+    (url) => path.test(url.pathname),
+    async (route: Route) => {
+      const request = route.request();
+      if (!broken || request.method() !== method || request.resourceType() === "document") return route.fallback();
+      await route.fulfill({ status: 500, body: "{}" });
+    },
+  );
+  return {
+    up: () => {
+      broken = false;
+    },
+  };
+}
+
+test("an inbox that fails to load says so, and the button loads it", async ({ page }) => {
+  const api = await down(page, /\/conversations$/);
+  await openScreen(page, { name: "messages", path: "/mesaje", signedIn: true });
+  await expect(page.getByText("Nu am putut încărca conversațiile.")).toBeVisible();
+  await expect(page.getByText("Nu ai nicio conversație încă.")).toHaveCount(0);
+  api.up();
+  await page.getByRole("button", { name: RETRY }).click();
+  await expect(page.locator("aside a").first()).toBeVisible();
+});
+
+test("a failed refresh of the inbox keeps the list on screen", async ({ page }) => {
+  await page.clock.install();
+  await openScreen(page, { name: "messages", path: "/mesaje", signedIn: true });
+  const first = page.locator("aside a").first();
+  await expect(first).toBeVisible();
+  await down(page, /\/conversations$/);
+  const failed = page.waitForResponse((r) => r.url().endsWith("/conversations") && r.status() === 500);
+  await page.clock.fastForward("00:31");
+  await failed;
+  await page.clock.fastForward("00:05");
+  await expect(first).toBeVisible();
+  await expect(page.getByText("Nu am putut încărca conversațiile.")).toHaveCount(0);
+});
+
+test("the dashboard's box says when it could not load", async ({ page }) => {
+  const api = await down(page, /\/conversations$/);
+  await openScreen(page, { name: "dashboard", path: "/cont", signedIn: true });
+  await expect(page.getByText("Nu am putut încărca conversațiile.")).toBeVisible();
+  await expect(page.getByText("Nu ai conversații recente")).toHaveCount(0);
+  api.up();
+  await page.getByRole("button", { name: RETRY }).click();
+  await expect(page.getByRole("heading", { name: "Conversații recente" })).toBeVisible();
+});
+
+test("a conversation whose messages fail to load says so, and the button loads them", async ({ page }) => {
+  const api = await down(page, /\/messages$/);
+  await openScreen(page, { name: "conversation", path: `/mesaje/${IDS.conversation}`, signedIn: true });
+  await expect(page.getByText("Nu am putut încărca conversația.")).toBeVisible();
+  api.up();
+  await page.getByRole("button", { name: RETRY }).click();
+  await expect(page.getByRole("log")).toBeVisible();
+});
+
+test("a conversation that doesn't exist says so and links to the inbox", async ({ page }) => {
+  await openScreen(page, { name: "conversation", path: "/mesaje/nu-exista", signedIn: true });
+  await expect(page.getByText("Conversația nu a fost găsită")).toBeVisible();
+  await page.getByRole("main").getByRole("link", { name: "Înapoi la mesaje" }).last().click();
+  await expect(page).toHaveURL(/\/mesaje$/);
+});
+
+test("a message that isn't sent says so and stays in the field", async ({ page }) => {
+  await openScreen(page, { name: "conversation", path: `/mesaje/${IDS.conversation}`, signedIn: true });
+  await down(page, /\/messages$/, "POST");
+  const field = page.getByRole("textbox", { name: "Mesajul tău" });
+  await field.fill("Mai este valabil?");
+  await page.getByRole("button", { name: "Trimite mesajul" }).click();
+  await expect(page.getByText("Nu am putut trimite mesajul. Încearcă din nou.").first()).toBeVisible();
+  await expect(field).toHaveValue("Mai este valabil?");
+});
+
+test("a seller's page that fails to load is not called missing", async ({ page }) => {
+  const api = await down(page, new RegExp(`/users/${IDS.seller}(/public)?$`));
+  await openScreen(page, { name: "profile", path: `/utilizator/${IDS.seller}` });
+  await expect(page.getByText("Nu am putut încărca profilul.")).toBeVisible();
+  await expect(page.getByText("Utilizator negăsit")).toHaveCount(0);
+  api.up();
+  await page.getByRole("button", { name: RETRY }).click();
+  await expect(page.getByRole("heading", { name: "Anunțurile acestui vânzător" })).toBeVisible();
+});
+
+test("a seller's listings that fail to load are not called none", async ({ page }) => {
+  await down(page, /\/listings$/);
+  await openScreen(page, { name: "profile", path: `/utilizator/${IDS.seller}` });
+  await expect(page.getByText("Nu am putut încărca anunțurile.")).toBeVisible();
+  await expect(page.getByText("Acest vânzător nu are niciun anunț activ momentan.")).toHaveCount(0);
+});
+
+test("a seller who doesn't exist is not found", async ({ page }) => {
+  await openScreen(page, { name: "profile", path: "/utilizator/nu-exista" });
+  await expect(page.getByText("Utilizator negăsit")).toBeVisible();
+});
+
+test("earnings that fail to load say so, and the button loads them", async ({ page }) => {
+  const api = await down(page, /\/earnings$/);
+  await openScreen(page, { name: "dashboard", path: "/cont", signedIn: true });
+  await expect(page.getByText("Nu am putut încărca câștigurile.")).toBeVisible();
+  api.up();
+  await page.getByRole("button", { name: RETRY }).click();
+  await expect(page.getByRole("button", { name: "Retrage (simulat)" })).toBeVisible();
+});
+
+test("a payout that isn't made says so", async ({ page }) => {
+  await page.route(
+    (url) => url.pathname.endsWith("/earnings"),
+    async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, json: { ...((await response.json()) as object), balance_ron: 20 } });
+    },
+  );
+  await down(page, /\/payouts$/, "POST");
+  await openScreen(page, { name: "dashboard", path: "/cont", signedIn: true });
+  await page.getByRole("button", { name: "Retrage (simulat)" }).click();
+  await expect(page.getByText("Retragerea nu a reușit. Încearcă din nou.").first()).toBeVisible();
+});
+
+test("a review that isn't deleted says so", async ({ page }) => {
+  await openScreen(page, { name: "detail", path: `/anunturi/${IDS.listing}`, signedIn: true });
+  await down(page, /\/reviews(\/[^/]*)?$/, "DELETE");
+  const reviews = page.getByRole("region", { name: /recenzii/i });
+  const remove = reviews.getByRole("button", { name: "Șterge" });
+  if ((await remove.count()) === 0) {
+    await reviews.getByRole("radio").last().click({ force: true });
+    await reviews.locator("textarea").fill("Fișiere bune, le folosesc.");
+    await reviews.getByRole("button", { name: /Publică|Trimite|Adaugă/ }).click();
+  }
+  await remove.click();
+  await expect(page.getByText("Nu am putut șterge recenzia. Încearcă din nou.").first()).toBeVisible();
+});

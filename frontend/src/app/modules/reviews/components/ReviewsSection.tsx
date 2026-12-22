@@ -7,7 +7,7 @@ import { useReviews, useSubmitReview, useDeleteReview } from "../hooks/useReview
 import type { Review } from "../types/index";
 import { Button } from "@core/components/ui/Button/Button";
 import { Textarea } from "@core/components/ui/Textarea/Textarea";
-import { Radio, RadioGroup } from "@core/components/ui";
+import { Radio, RadioGroup, toast } from "@core/components/ui";
 import { useAuth } from "@core/lib/auth";
 
 interface StarRatingProps {
@@ -204,7 +204,7 @@ export function ReviewsSection({ listingId, canReview }: ReviewsSectionProps) {
       await deleteMutation.mutateAsync();
       setShowForm(false);
     } catch {
-      // silent
+      toast.error(t("reviews.deleteError"));
     }
   };
 

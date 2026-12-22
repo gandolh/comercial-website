@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Button } from "@core/components/ui";
+import { Button, toast } from "@core/components/ui";
+import { ErrorCard } from "@core/components/ui/ErrorCard";
 import { fetchEarnings, requestPayout } from "../services/earnings";
 
 const ron = (v: number) => `${v.toLocaleString("ro-RO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} RON`;
@@ -15,9 +16,17 @@ export function EarningsSection() {
       requestId.current = crypto.randomUUID();
       void queryClient.invalidateQueries({ queryKey: ["me", "earnings"] });
     },
+    onError: () => toast.error("Retragerea nu a reușit. Încearcă din nou."),
   });
   const e = earnings.data;
-  if (!e) return null;
+  if (!e) {
+    return earnings.isError ? (
+      <section className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-6">
+        <h2 className="text-lg font-bold text-on-surface">Câștiguri</h2>
+        <ErrorCard message="Nu am putut încărca câștigurile." onRetry={() => void earnings.refetch()} />
+      </section>
+    ) : null;
+  }
   const feePercent = (e.fee_rate * 100).toLocaleString("ro-RO");
   const lastPayout = e.payouts[0];
 
