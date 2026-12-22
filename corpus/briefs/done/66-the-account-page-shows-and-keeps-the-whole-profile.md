@@ -64,3 +64,18 @@ All settled. None is open.
 - With `/users/me` answering 503 the token is still there, and "Încearcă din nou" signs the person back in.
 - A message being typed on a listing survives six minutes in another app.
 - `npm run check` exits 0. Deploy step: web only, the owner's.
+
+## Outcome (2026-12-22)
+
+- A password sign-in stores the token and calls `hydrate()`; the store's `login` action had no other user and is gone.
+- A saved profile goes into the store: `updateProfile` in `settings/services/profile.ts` now returns the answer of
+  `PATCH /users/me`. A good phone code calls `hydrate()`, which puts no loader over someone already signed in, so the
+  create wizard, which also opens the phone dialog, keeps what was typed.
+- `hydrate` deletes the token on a 401 only. Otherwise it tries again after 1 and 3 seconds, then sets `startFailed`,
+  and `RequireSignIn` shows the error card (`session.startFailed` in the Romanian locale).
+- The listing page shows its loader while `isPending`.
+- `e2e/account.spec.ts` covers the save after a password sign-in, the 503 start, and a review being typed: the page's
+  clock is moved six minutes on and the page told it is visible again, and the text stays after the refetch. That last
+  test fails with the old condition.
+- Checks: `npm run check`, the new spec, `stale-token.spec.ts` and `error-text.spec.ts`.
+- Deploy, the owner's: from vps-deploy, `node cli.ts piataro deploy`.

@@ -1,4 +1,7 @@
 {
+  "session": {
+    "startFailed": "Nu am putut încărca contul tău."
+  },
   "nav": {
     "categories": "Categorii",
     "favorites": "Favorite",

@@ -1,4 +1,5 @@
 import { axiosInstance } from "@core/lib/axios";
+import type { User } from "@core/lib/auth";
 
 export interface UpdateProfileRequest {
   display_name?: string;
@@ -25,8 +26,9 @@ export interface UploadAvatarOptions {
   onUploadProgress?: (progress: number) => void;
 }
 
-export async function updateProfile(data: UpdateProfileRequest): Promise<void> {
-  await axiosInstance.patch("/users/me", data);
+export async function updateProfile(data: UpdateProfileRequest): Promise<User> {
+  const res = await axiosInstance.patch<User>("/users/me", data);
+  return res.data;
 }
 
 export async function changePassword(data: ChangePasswordRequest): Promise<void> {

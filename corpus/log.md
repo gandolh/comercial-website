@@ -617,7 +617,7 @@ brief. Nothing was built.
 
 - [Task 65](briefs/todo/65-a-buyer-reaches-the-files-of-a-paused-listing.md), A buyer reaches the files of a paused
   listing: a paid file stays downloadable from Comenzile mele when the seller pauses the listing or it expires.
-- [Task 66](briefs/todo/66-the-account-page-shows-and-keeps-the-whole-profile.md), The account page shows and keeps
+- [Task 66](briefs/done/66-the-account-page-shows-and-keeps-the-whole-profile.md), The account page shows and keeps
   the whole profile: saving your name no longer empties your bio, and a restart of the server no longer signs you out.
 - [Task 67](briefs/todo/67-the-search-filters-filter.md), The search filters filter: the format, licence, verified
   author and price filters show the listings they name.
@@ -666,3 +666,8 @@ Deleting a picture renumbers the rest from 0, and a migration repairs the listin
 
 The log line carries the code that was made and stands in for the SMS, five wrong guesses end a code, and a new code
 ends the older ones. Needs `piataro all`.
+
+## 2026-12-22 — Brief 66: the account page shows and keeps the whole profile
+
+A password sign-in loads the whole profile, a saved change stays, only a 401 drops the token, and a listing page keeps
+what is being typed while it refetches. Web only: `piataro deploy`.

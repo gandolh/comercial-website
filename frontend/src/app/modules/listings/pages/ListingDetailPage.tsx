@@ -147,7 +147,7 @@ const LICENSE_LABELS: Record<string, string> = {
 
 export function ListingDetailPage() {
   const { id = "" } = useParams<{ id: string }>();
-  const { data, isFetching, isError, refetch } = useListingDetail(id);
+  const { data, isPending, isError, refetch } = useListingDetail(id);
   const relatedListings = useRelatedListings(id);
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -216,7 +216,7 @@ export function ListingDetailPage() {
     return specs;
   }, [isDigitalAsset, data, t]);
 
-  if (isFetching) return <PageLoader />;
+  if (isPending) return <PageLoader />;
 
   if (isError || !data) {
     return (

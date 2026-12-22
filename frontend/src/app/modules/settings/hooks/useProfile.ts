@@ -1,4 +1,5 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
+import { useAuth } from "@core/lib/auth";
 import {
   updateProfile,
   changePassword,
@@ -8,11 +9,11 @@ import {
 } from "../services/profile";
 
 export function useUpdateProfile() {
-  const queryClient = useQueryClient();
+  const setUser = useAuth((state) => state.setUser);
   return useMutation({
     mutationFn: (data: UpdateProfileRequest) => updateProfile(data),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["me"] });
+    onSuccess: (user) => {
+      setUser(user);
     },
   });
 }

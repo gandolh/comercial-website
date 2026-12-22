@@ -16,54 +16,61 @@ interface AuthState {
   user: User | null;
   isAuthenticated: boolean;
   isHydrating: boolean;
-  login: (user: User, token: string) => void;
+  /** The person could not be loaded, for a reason that says nothing about the token, which is kept. */
+  startFailed: boolean;
   logout: () => void;
   hydrate: () => Promise<void>;
   setUser: (user: User) => void;
 }
 
 const STALE = 401;
+const RETRY_DELAYS_MS = [1000, 3000];
 
 function okOrStale(status: number): boolean {
   return (status >= 200 && status < 300) || status === STALE;
 }
 
-async function signedInUser(): Promise<User | null> {
-  try {
-    const response = await axiosInstance.get<User>("/users/me", { validateStatus: okOrStale });
-    return response.status === STALE ? null : response.data;
-  } catch {
-    return null;
+async function signedInUser(): Promise<User | "stale" | "failed"> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await axiosInstance.get<User>("/users/me", { validateStatus: okOrStale });
+      return response.status === STALE ? "stale" : response.data;
+    } catch {
+      const delay = RETRY_DELAYS_MS[attempt];
+      if (delay === undefined) return "failed";
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
   }
 }
 
-export const useAuth = create<AuthState>((set) => ({
-  user: null,
-  isAuthenticated: false,
-  isHydrating: false,
-  login: (user, token) => {
-    localStorage.setItem("auth_token", token);
-    set({ user, isAuthenticated: true });
-  },
+const SIGNED_OUT = { user: null, isAuthenticated: false, isHydrating: false, startFailed: false };
+
+export const useAuth = create<AuthState>((set, get) => ({
+  ...SIGNED_OUT,
   logout: () => {
     localStorage.removeItem("auth_token");
-    set({ user: null, isAuthenticated: false });
+    set(SIGNED_OUT);
   },
   hydrate: async () => {
-    const token = localStorage.getItem("auth_token");
-    if (!token) {
-      set({ isHydrating: false });
+    if (!localStorage.getItem("auth_token")) {
+      set({ isHydrating: false, startFailed: false });
       return;
     }
 
-    set({ isHydrating: true });
-    const user = await signedInUser();
-    if (user) {
-      set({ user, isAuthenticated: true, isHydrating: false });
-      return;
+    // A reload of someone already signed in keeps the pages as they are, without a loader over them.
+    set({ isHydrating: !get().user, startFailed: false });
+    const answer = await signedInUser();
+    // Signed out while the answer was on its way.
+    if (!localStorage.getItem("auth_token")) {
+      set(SIGNED_OUT);
+    } else if (answer === "failed") {
+      set({ isHydrating: false, startFailed: true });
+    } else if (answer === "stale") {
+      localStorage.removeItem("auth_token");
+      set(SIGNED_OUT);
+    } else {
+      set({ user: answer, isAuthenticated: true, isHydrating: false, startFailed: false });
     }
-    localStorage.removeItem("auth_token");
-    set({ user: null, isAuthenticated: false, isHydrating: false });
   },
   setUser: (user) => {
     set({ user });

@@ -1,8 +1,9 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
+import { useAuth } from "@core/lib/auth";
 import { requestPhoneCode, verifyPhone } from "../services/phone";
 
 export function usePhoneVerify() {
-  const queryClient = useQueryClient();
+  const hydrate = useAuth((state) => state.hydrate);
 
   const request = useMutation({
     mutationFn: requestPhoneCode,
@@ -11,7 +12,7 @@ export function usePhoneVerify() {
   const verify = useMutation({
     mutationFn: verifyPhone,
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["me"] });
+      void hydrate();
     },
   });
 
