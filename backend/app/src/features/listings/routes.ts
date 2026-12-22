@@ -29,7 +29,7 @@ export const CreateListingRequestSchema = z
   .object({
     title: z.string().max(200),
     description: z.string(),
-    price_ron: z.number().int().nullable().optional(),
+    price_ron: z.number().int().min(0).nullable().optional(),
     category: z.string().min(1),
     active: z.boolean().default(true),
   })
@@ -58,7 +58,7 @@ export const CreateListingRequestSchema = z
 const UpdateListingRequestSchema = z.object({
   title: z.string().min(5).max(200).optional(),
   description: z.string().min(10).optional(),
-  price_ron: z.number().int().nullable().optional(),
+  price_ron: z.number().int().min(0).nullable().optional(),
   category: z.string().min(1).optional(),
 });
 
@@ -128,6 +128,16 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
     if (weeklyCount >= 5) {
       throw AppError.rateLimit();
     }
+  }
+
+  /** A draft's 30 days start when it first goes live, not when it was created. */
+  async function goLive(listing: ListingRow): Promise<ListingRow> {
+    if (listing.published_at === null) {
+      const expiresAt = new Date();
+      expiresAt.setDate(expiresAt.getDate() + 30);
+      await repo.setExpiry(listing.id, expiresAt);
+    }
+    return await repo.setActive(listing.id, true);
   }
 
   app.get(
@@ -405,7 +415,7 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
 
       await assertPublishable(listing, userId);
 
-      const updated = await repo.setActive(id, true);
+      const updated = await goLive(listing);
 
       return reply.send(toListingResponse(updated));
     },
@@ -477,17 +487,16 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
         throw AppError.forbidden();
       }
 
-      const expiresAtForActivate =
-        typeof listing.expires_at === "string" ? new Date(listing.expires_at) : listing.expires_at;
-      if (expiresAtForActivate <= new Date()) {
-        throw AppError.conflict("listing has expired");
-      }
-
       if (listing.published_at === null) {
         await assertPublishable(listing, userId);
+      } else {
+        const expiresAt = typeof listing.expires_at === "string" ? new Date(listing.expires_at) : listing.expires_at;
+        if (expiresAt <= new Date()) {
+          throw AppError.conflict("listing has expired");
+        }
       }
 
-      const updated = await repo.setActive(id, true);
+      const updated = await goLive(listing);
 
       return reply.send(toListingResponse(updated));
     },

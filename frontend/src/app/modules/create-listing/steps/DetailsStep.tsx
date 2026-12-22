@@ -1,5 +1,6 @@
 import { PAGE_TITLE } from "@core/components/brand";
 import { useForm, useWatch } from "react-hook-form";
+import { Button } from "@core/components/ui";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { detailsStepSchema, type DetailsStepInput } from "../schemas";
 
@@ -9,9 +10,10 @@ interface DetailsStepProps {
   onBack?: () => void;
   hideFooter?: boolean;
   submitLabel?: string;
+  isSaving?: boolean;
 }
 
-export function DetailsStep({ initialData, onNext, onBack, hideFooter = false, submitLabel }: DetailsStepProps) {
+export function DetailsStep({ initialData, onNext, onBack, hideFooter = false, submitLabel, isSaving = false }: DetailsStepProps) {
   const {
     register,
     handleSubmit,
@@ -104,16 +106,14 @@ export function DetailsStep({ initialData, onNext, onBack, hideFooter = false, s
           <button
             type="button"
             onClick={onBack}
-            className="flex-1 rounded-control border border-outline px-5 py-3 font-semibold transition-colors hover:bg-surface-container-low"
+            disabled={isSaving}
+            className="flex-1 rounded-control border border-outline px-5 py-3 font-semibold transition-colors hover:bg-surface-container-low disabled:opacity-50"
           >
             Înapoi
           </button>
-          <button
-            type="submit"
-            className="flex-[2] rounded-control bg-action-fill px-8 py-4 font-bold text-on-action-fill transition-all hover:bg-action-fill-hover"
-          >
+          <Button type="submit" size="lg" loading={isSaving} className="flex-[2]">
             {submitLabel || "Continuă"}
-          </button>
+          </Button>
         </div>
       )}
 

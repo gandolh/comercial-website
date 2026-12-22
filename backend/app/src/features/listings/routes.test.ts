@@ -617,6 +617,45 @@ describe("activating a listing", () => {
     const res = await activate(old, headers);
     expect([res.statusCode, res.json<{ active: boolean }>().active]).toEqual([200, true]);
   });
+
+  it("starts the 30 days at the first publish, by either route, and not again after it", async () => {
+    const headers = await seller();
+    const created32DaysAgo = new Date(Date.now() - 2 * 86_400_000).toISOString();
+    const thirtyDaysAway = (expiresAt: string) => (Date.parse(expiresAt) - Date.now()) / 86_400_000;
+
+    for (const route of ["publish", "activate"]) {
+      const draft = await create(headers, false);
+      await addFile(draft);
+      await t.ctx.db.updateTable("listings").set({ expires_at: created32DaysAgo }).where("id", "=", draft).execute();
+
+      const res = await t.app.inject({ method: "POST", url: `/listings/${draft}/${route}`, headers });
+
+      expect(res.statusCode, route).toBe(200);
+      expect(thirtyDaysAway(res.json<{ expires_at: string }>().expires_at), route).toBeCloseTo(30, 2);
+      expect((await t.app.inject({ method: "GET", url: `/listings/${draft}` })).statusCode, route).toBe(200);
+
+      const later = new Date(Date.now() + 86_400_000).toISOString();
+      await t.ctx.db.updateTable("listings").set({ expires_at: later }).where("id", "=", draft).execute();
+      const again = await t.app.inject({ method: "POST", url: `/listings/${draft}/${route}`, headers });
+      expect(again.json<{ expires_at: string }>().expires_at, route).toBe(later);
+    }
+  });
+
+  it("refuses a price below 0 on create and on edit, and keeps the old one", async () => {
+    const headers = await seller();
+    const payload = { title: "Un anunț de test", description: "O descriere destul de lungă", category: "grafica" };
+    const created = await t.app.inject({ method: "POST", url: "/listings", headers, payload: { ...payload, price_ron: -5 } });
+    expect(created.statusCode).toBe(422);
+
+    const id = await create(headers, true);
+    const patch = (price_ron: number) =>
+      t.app.inject({ method: "PATCH", url: `/listings/${id}`, headers, payload: { price_ron } });
+    expect((await patch(20)).statusCode).toBe(200);
+    expect((await patch(-5)).statusCode).toBe(422);
+    expect((await patch(0)).statusCode).toBe(200);
+    const row = await t.ctx.db.selectFrom("listings").select("price_ron").where("id", "=", id).executeTakeFirstOrThrow();
+    expect(row.price_ron).toBe(0);
+  });
 });
 
 describe("public listing reads", () => {

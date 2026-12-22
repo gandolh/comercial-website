@@ -72,3 +72,15 @@ All settled. None is open.
 - After the price goes from 50 to 10, a waiting order is paid at 10.
 - The file with no extension can be bought and downloaded.
 - `npm run check` exits 0. Deploy step: the API and the web app, the owner's.
+
+## Outcome (2026-12-22)
+
+- The wizard leaves a step only when its save is answered (category, title and description, price); a failed save keeps
+  the step and its values. Publishing with no price goes back to the price step.
+- `goLive` in `features/listings/routes.ts` starts the 30 days at a draft's first publish or activate. Activating a
+  draft no longer checks its old expiry.
+- `price_ron` below 0 is 422 on create and edit. A waiting order is repriced from the listing.
+- The listing page sells a listing that has files (`assets.length > 0`).
+- Tests: three server tests; `frontend/e2e/listing-publish.spec.ts` (needs a freshly seeded database). `npm run check`
+  ran once, after brief 59.
+- Deploy, the owner's: from vps-deploy, `node cli.ts piataro all`.

@@ -1,6 +1,6 @@
 ---
 summary: The enforced marketplace rules (listing rate limit, expiry, the publish requirement, activating a draft, deleting a sold listing, pricing, the platform fee) and where each is checked.
-updated: 2026-12-09
+updated: 2026-12-22
 ---
 
 # Business Rules
@@ -10,7 +10,11 @@ Enforced constraints that define how the marketplace operates. All violations ar
 ## Listings
 
 - **Rate limit:** Max **5 listings per 7-day rolling window** per user (free tier). Enforced in `services/listings.ts`.
-- **Expiry:** Every listing expires **30 days** after creation. Auto-set at creation time. Expired listings are invisible to buyers.
+- **Expiry:** Every listing expires **30 days** after it first goes live. A listing created live starts them at
+  creation; a draft starts them at its first publish or activate (brief 68). Expired listings are invisible to buyers.
+- **Price:** never below 0 (422 on create and edit). A missing price means free, so the wizard does not publish
+  without an answer. A waiting order takes the listing's price of the moment when the buyer presses the button again;
+  a paid order never changes (brief 68).
 - **Publish requirement:** A listing cannot be published until ≥1 downloadable asset file is attached. Preview images alone do not satisfy this.
 - **Activating a draft** (`POST /listings/:id/activate` on a listing whose `published_at` is null) runs the publish
   route's checks through one helper, `assertPublishable` in `features/listings/routes.ts`: a verified email, the

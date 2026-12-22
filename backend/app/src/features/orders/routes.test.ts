@@ -84,6 +84,33 @@ describe("the fake purchase", () => {
     expect(again.json<{ message: string }>().message).toBe("Already paid");
   });
 
+  it("pays a waiting order at the listing's price of the moment, and never reprices a paid one", async () => {
+    await seed();
+    const buy = () =>
+      t.app.inject({ method: "POST", url: "/orders", headers: t.bearer("buyer"), payload: { listing_id: "paid" } });
+    const price = (price_ron: number) =>
+      t.ctx.db.updateTable("listings").set({ price_ron }).where("id", "=", "paid").execute();
+    type Checkout = { order: { id: string; amount_ron: number } };
+
+    await price(50);
+    const first = (await buy()).json<Checkout>().order;
+    expect(first.amount_ron).toBe(50);
+
+    await price(10);
+    const second = (await buy()).json<Checkout>().order;
+    expect([second.id, second.amount_ron]).toEqual([first.id, 10]);
+
+    const paid = await t.app.inject({
+      method: "POST",
+      url: `/orders/${first.id}/mark-paid`,
+      headers: t.bearer("buyer"),
+    });
+    expect(paid.json<Checkout>().order.amount_ron).toBe(10);
+
+    await price(80);
+    expect((await buy()).json<Checkout>().order.amount_ron).toBe(10);
+  });
+
   it("names the listing on every order it returns, so the orders page can show the title", async () => {
     await seed();
     const created = await t.app.inject({

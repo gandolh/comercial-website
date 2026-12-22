@@ -183,6 +183,11 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
       let orderId: string;
       if (existingOrder && existingOrder.status === "pending") {
         orderId = existingOrder.id;
+        await ctx.db
+          .updateTable("orders")
+          .set({ amount_ron: listing.price_ron as number })
+          .where("id", "=", orderId)
+          .execute();
       } else {
         const insertResult = await ctx.db
           .insertInto("orders")

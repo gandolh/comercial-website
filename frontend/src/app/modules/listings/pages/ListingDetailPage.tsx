@@ -180,8 +180,8 @@ export function ListingDetailPage() {
   }, [expiresAt]);
 
   const isDigitalAsset = useMemo(() => {
-    return !!data?.fileFormat;
-  }, [data?.fileFormat]);
+    return (data?.assets?.length ?? 0) > 0;
+  }, [data?.assets]);
 
   const isPaidListing = useMemo(() => {
     return data?.priceRon != null && data.priceRon > 0;

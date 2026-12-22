@@ -74,9 +74,7 @@ export function CreateListingWizard({ draftId, draft, isDraftLoading, draftError
 
   const updateMutation = useMutation({
     mutationFn: ({ id, payload }: { id: string; payload: Record<string, unknown> }) => updateDraft(id, payload),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["listing", draftId] });
-    },
+    onSuccess: (saved, { id }) => queryClient.setQueryData(["listing", id], saved),
     onError: () => toast.error("Nu am putut salva modificările."),
   });
 
@@ -100,25 +98,19 @@ export function CreateListingWizard({ draftId, draft, isDraftLoading, draftError
     },
   });
 
+  // A step is left only once its save is answered; a failed one stays open with its values.
+  const saveThenGoTo = (next: Step, payload: Record<string, unknown>) => {
+    if (!draftId || updateMutation.isPending) return;
+    updateMutation.mutate({ id: draftId, payload }, { onSuccess: () => setStep(next) });
+  };
+
   const handleCategorySelect = (category: string) => {
-    if (draftId) {
-      updateMutation.mutate({ id: draftId, payload: { category } });
-      setStep("details");
-    } else {
-      createMutation.mutate(category);
-    }
+    if (draftId) saveThenGoTo("details", { category });
+    else createMutation.mutate(category);
   };
 
   const handleDetailsNext = (data: DetailsStepInput) => {
-    if (!draftId) return;
-    updateMutation.mutate({
-      id: draftId,
-      payload: {
-        title: data.title,
-        description: data.description,
-      },
-    });
-    setStep("assets");
+    saveThenGoTo("assets", { title: data.title, description: data.description });
   };
 
   const handleAssetsNext = () => setStep("photos");
@@ -126,18 +118,16 @@ export function CreateListingWizard({ draftId, draft, isDraftLoading, draftError
   const handlePhotosNext = () => setStep("price");
 
   const handlePriceNext = (data: PriceStepInput) => {
-    if (!draftId) return;
-    updateMutation.mutate({
-      id: draftId,
-      payload: {
-        price_ron: data.isFree ? 0 : data.priceRon,
-      },
-    });
-    setStep("review");
+    saveThenGoTo("review", { price_ron: data.isFree ? 0 : data.priceRon });
   };
 
   const handlePublish = () => {
     if (!draftId) return;
+    // No answer about the price is not "free": ask before the listing goes live.
+    if (draft?.priceRon == null) {
+      setStep("price");
+      return;
+    }
     publishMutation.mutate(draftId);
   };
 
@@ -221,6 +211,7 @@ export function CreateListingWizard({ draftId, draft, isDraftLoading, draftError
               }}
               onNext={handleDetailsNext}
               onBack={() => setStep("category")}
+              isSaving={updateMutation.isPending}
             />
           )}
           {step === "assets" && draftId && (
@@ -257,6 +248,7 @@ export function CreateListingWizard({ draftId, draft, isDraftLoading, draftError
               }}
               onNext={handlePriceNext}
               onBack={() => setStep("photos")}
+              isSaving={updateMutation.isPending}
             />
           )}
           {step === "review" && draft && (

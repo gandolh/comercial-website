@@ -621,7 +621,7 @@ brief. Nothing was built.
   the whole profile: saving your name no longer empties your bio, and a restart of the server no longer signs you out.
 - [Task 67](briefs/todo/67-the-search-filters-filter.md), The search filters filter: the format, licence, verified
   author and price filters show the listings they name.
-- [Task 68](briefs/todo/68-a-listing-goes-live-with-its-price-and-its-30-days.md), A listing goes live with its price
+- [Task 68](briefs/done/68-a-listing-goes-live-with-its-price-and-its-30-days.md), A listing goes live with its price
   and its 30 days: a price that wasn't saved can't become a free listing, and an old draft gets its full 30 days.
 - [Task 69](briefs/todo/69-a-conversation-opens-on-its-messages-and-times-are-local.md), A conversation opens on its
   messages, and times are local: a conversation shows its messages when it opens, and "acum" means now.
@@ -636,3 +636,8 @@ brief. Nothing was built.
 
 Tasks 57, 61, 62 and 63 were extended the same day: two more states for the model, the newest code counts the guesses,
 six components nobody shows, and four actions that fail without a word.
+
+## 2026-12-22 — Brief 68: a listing goes live with its price and its 30 days
+
+The wizard waits for each save, a draft's 30 days start at its first publish, prices below 0 are refused, a waiting
+order follows the listing's price, and a file with no extension can be bought. Needs `piataro all`.
