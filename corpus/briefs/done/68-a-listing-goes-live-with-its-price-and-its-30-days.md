@@ -81,6 +81,6 @@ All settled. None is open.
   draft no longer checks its old expiry.
 - `price_ron` below 0 is 422 on create and edit. A waiting order is repriced from the listing.
 - The listing page sells a listing that has files (`assets.length > 0`).
-- Tests: three server tests; `frontend/e2e/listing-publish.spec.ts` (needs a freshly seeded database). `npm run check`
-  ran once, after brief 59.
+- Tests: three server tests; `frontend/e2e/listing-publish.spec.ts` (needs a freshly seeded database). The full `npm run check`
+  ran after brief 59; its outcome note says how it ended.
 - Deploy, the owner's: from vps-deploy, `node cli.ts piataro all`.

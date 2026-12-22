@@ -589,7 +589,7 @@ before it became a brief. Nothing was built.
 
 - [Task 58](briefs/todo/58-a-file-with-a-romanian-name-downloads.md), A file with a Romanian name downloads: ș, ț or ă
   in a file's name gave a 500 after the download was counted.
-- [Task 59](briefs/todo/59-an-expired-listing-leaves-the-shop-at-its-hour.md), An expired listing leaves the shop at
+- [Task 59](briefs/done/59-an-expired-listing-leaves-the-shop-at-its-hour.md), An expired listing leaves the shop at
   its hour: expired listings stayed on sale until midnight UTC.
 - [Task 60](briefs/todo/60-a-listing-keeps-a-cover-when-its-first-picture-goes.md), A listing keeps a cover when its
   first picture goes: deleting the first picture left cards without one.
@@ -641,3 +641,8 @@ six components nobody shows, and four actions that fail without a word.
 
 The wizard waits for each save, a draft's 30 days start at its first publish, prices below 0 are refused, a waiting
 order follows the listing's price, and a file with no extension can be bought. Needs `piataro all`.
+
+## 2026-12-22 — Brief 59: an expired listing leaves the shop at its hour
+
+Every SQL comparison of `expires_at` goes through `expiryIs`, so a listing no longer counts as live until midnight UTC
+on its last day. Needs `piataro server`.

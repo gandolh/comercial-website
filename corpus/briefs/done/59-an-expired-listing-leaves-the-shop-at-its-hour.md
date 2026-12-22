@@ -50,3 +50,13 @@ All settled. None is open.
 - The expired one is in no public list, and the other is in all of them. The reminders pick a listing that expires in
   23 hours.
 - `npm run check` exits 0. Deploy step: the backend, the owner's.
+
+## Outcome (2026-12-22)
+
+- `expiryIs` in `db/listings-store.ts` holds the condition; every `expires_at` comparison in the store and in
+  `features/users/routes.ts` uses it, the two reminder queries included. Stored values are unchanged.
+- `db/listings-store.test.ts` checks every public list and the reminder windows with both stored forms.
+- Checks: typecheck, lint, format, conventions, 241 backend and 172 frontend tests pass. The full `npm run check` did
+  not exit 0 on the build day: backend tests passed their 5 second limit on a loaded machine, and passed with a longer
+  one.
+- Deploy, the owner's: from vps-deploy, `node cli.ts piataro server`.

@@ -64,6 +64,7 @@ updates 2026-10-23. On 2026-11-03 the owner decided it becomes a deployed demo
 - 55 (done, ready for deploy): Ward's vendored library is 1.3.0 (was 0.4.0); a sign-in cancelled at Ward shows a quiet Romanian line. Needs `piataro all`. [Brief 55](../briefs/done/55-ward-1-3-0-in-place-of-0-4-0.md).
 - 56 (done): house-style 1.10.0; `check` and `check:fast` call the vendored runner and fast check, the repo's own copies are deleted. [Brief 56](../briefs/done/56-house-style-1-10-0-the-vendored-check-and-fast-check.md).
 - 68 (done, ready for deploy): the wizard waits for each save and does not publish without a price answer; a draft's 30 days start at its first publish; no price below 0; a waiting order follows the price; a listing with files can be bought. Needs `piataro all`. [Brief 68](../briefs/done/68-a-listing-goes-live-with-its-price-and-its-30-days.md).
+- 59 (done, ready for deploy): an expired listing leaves the search, the lists and the counts at its hour, and the reminders see the last day. Needs `piataro server`. [Brief 59](../briefs/done/59-an-expired-listing-leaves-the-shop-at-its-hour.md).
 - 42 (done, dependency-only): `pino` and the router devtools leave the package files and their knip ignores go. No deploy. [Brief 42](../briefs/done/42-drop-the-two-unused-dependencies-and-their-knip-ignores.md).
 
 ## Owed by the owner
