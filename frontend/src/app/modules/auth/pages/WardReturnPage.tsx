@@ -5,7 +5,7 @@ import { AuthCardShell } from "../components/AuthCardShell";
 
 export function WardReturnPage() {
   const navigate = useNavigate();
-  const hydrate = useAuth((s) => s.hydrate);
+  const signIn = useAuth((s) => s.signIn);
 
   useEffect(() => {
     const token = new URLSearchParams(window.location.hash.slice(1)).get("token");
@@ -14,9 +14,8 @@ export function WardReturnPage() {
       navigate("/autentificare", { replace: true, search: { ward_error: "invalid_response" } });
       return;
     }
-    localStorage.setItem("auth_token", token);
-    void hydrate().then(() => navigate("/", { replace: true }));
-  }, [hydrate, navigate]);
+    void signIn(token).then(() => navigate("/", { replace: true }));
+  }, [signIn, navigate]);
 
   return (
     <AuthCardShell title="Se finalizează autentificarea" description="Intri cu Ward...">

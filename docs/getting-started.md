@@ -197,7 +197,7 @@ tests, and knip's notes on unused exports.
 The frontend's flows are Playwright specs in `frontend/e2e/`: focus rings,
 reduced motion, no overflow at 390 px, the theme switch, the filters, the
 overlays and the password form. They run against a dev server and an API on a
-scratch database seeded with `seed:dev` (run it with `PIATARO_E2E_PASSWORD` set, then give the specs the
+scratch database seeded with `seed:dev` (run it with `NODE_ENV=development` and `PIATARO_E2E_PASSWORD` set, then give the specs the
 same variable and `PIATARO_E2E_API`, the scratch API's address) and `seed:samples`;
 `frontend/playwright.config.ts` and `frontend/e2e/fixtures.ts` name the
 variables they read.

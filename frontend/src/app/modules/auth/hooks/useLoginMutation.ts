@@ -7,14 +7,13 @@ import { safeNextPath } from "@core/lib/sign-in";
 export function useLoginMutation() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const hydrate = useAuth((state) => state.hydrate);
+  const signIn = useAuth((state) => state.signIn);
 
   return useMutation({
     mutationFn: login,
     onSuccess: async (data) => {
       // The sign-in answers with part of the profile only; the store takes the whole of it from /users/me.
-      localStorage.setItem("auth_token", data.token);
-      await hydrate();
+      await signIn(data.token);
       navigate(safeNextPath(searchParams.get("next")));
     },
   });

@@ -1,4 +1,6 @@
 import Database from "better-sqlite3";
+import { mkdir } from "node:fs/promises";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it, expect } from "vitest";
 import { runMigrations } from "../../db/migrator.js";
@@ -119,6 +121,47 @@ describe("the cover repair migration", () => {
       expect(await positions(t, "bare")).toEqual([]);
     }
     sqlite.close();
+    await t.app.close();
+  });
+});
+
+describe("deleting a picture whose file can't be removed", () => {
+  it("removes the row and answers 200", async () => {
+    const t = await startTestApp();
+    await seedListings(t, { shop: [0, 1] });
+    // A folder where the file should be: it can't be removed as a file.
+    await mkdir(path.join(t.config.uploadsDir, "shop-0.png"), { recursive: true });
+    const res = await t.app.inject({
+      method: "DELETE",
+      url: "/listings/shop/images/shop-0",
+      headers: t.bearer("seller"),
+    });
+    expect(res.statusCode).toBe(200);
+    expect(await positions(t, "shop")).toEqual([["shop-1", 0]]);
+    await t.app.close();
+  });
+});
+
+describe("an order that doesn't name every picture once", () => {
+  it.each([
+    ["only some of them", ["shop-2", "shop-1"]],
+    ["one of them twice", ["shop-2", "shop-1", "shop-1"]],
+    ["all and one again", ["shop-2", "shop-1", "shop-0", "shop-0"]],
+  ])("is refused with a 422: %s", async (_name, order) => {
+    const t = await startTestApp();
+    await seedListings(t, { shop: [0, 1, 2] });
+    const res = await t.app.inject({
+      method: "PATCH",
+      url: "/listings/shop/images/reorder",
+      headers: t.bearer("seller"),
+      payload: { order },
+    });
+    expect(res.statusCode).toBe(422);
+    expect(await positions(t, "shop")).toEqual([
+      ["shop-0", 0],
+      ["shop-1", 1],
+      ["shop-2", 2],
+    ]);
     await t.app.close();
   });
 });

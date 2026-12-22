@@ -3,6 +3,7 @@ import type { AddressInfo } from "node:net";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAuth } from "./auth";
 import { axiosInstance } from "./axios";
+import { queryClient } from "./queryClient";
 
 const USER = {
   id: "u1",
@@ -15,8 +16,11 @@ const USER = {
   bio: "Fac fonturi.",
 };
 
+const OTHER = { ...USER, id: "u2", email: "other@example.com" };
+
 // The answers the server gives to the next requests, in order: a status, or a dropped connection.
 let answers: (number | "drop")[] = [];
+let onArrival: (() => void) | undefined;
 let arrivals: number[] = [];
 let server: Server;
 let storage: Map<string, string>;
@@ -24,13 +28,16 @@ let storage: Map<string, string>;
 beforeAll(async () => {
   server = createServer((req, res) => {
     arrivals.push(performance.now());
+    onArrival?.();
+    onArrival = undefined;
     const answer = answers.shift() ?? "drop";
     if (answer === "drop") {
       req.socket.destroy();
       return;
     }
     res.writeHead(answer, { "content-type": "application/json" });
-    res.end(JSON.stringify(answer === 200 ? USER : { error: "no" }));
+    const person = req.headers.authorization === "Bearer other" ? OTHER : USER;
+    res.end(JSON.stringify(answer === 200 ? person : { error: "no" }));
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   axiosInstance.defaults.baseURL = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -96,5 +103,41 @@ describe("loading the person at start", () => {
     const reload = useAuth.getState().hydrate();
     expect(useAuth.getState().isHydrating).toBe(false);
     await reload;
+  });
+});
+
+describe("changing who is signed in", () => {
+  beforeEach(() => {
+    useAuth.setState({ user: USER, isAuthenticated: true });
+    queryClient.setQueryData(["orders"], ["an order of the first person"]);
+  });
+
+  it("forgets what the cache holds on sign-out", () => {
+    useAuth.getState().logout();
+    expect(queryClient.getQueryData(["orders"])).toBeUndefined();
+  });
+
+  it(
+    "drops the old profile and its cache on a sign-in, even when the new one cannot be loaded",
+    { timeout: 20_000 },
+    async () => {
+      answers = ["drop", "drop", "drop"];
+      await useAuth.getState().signIn("other");
+      expect(storage.get("auth_token")).toBe("other");
+      expect(useAuth.getState()).toMatchObject({ user: null, isAuthenticated: false, startFailed: true });
+      expect(queryClient.getQueryData(["orders"])).toBeUndefined();
+    },
+  );
+
+  it("drops the answer for a token that another one has replaced", async () => {
+    useAuth.setState({ user: null, isAuthenticated: false });
+    const seen: (string | undefined)[] = [];
+    const stop = useAuth.subscribe((state) => seen.push(state.user?.id));
+    answers = [200, 200];
+    onArrival = () => storage.set("auth_token", "other");
+    await useAuth.getState().hydrate();
+    stop();
+    expect(seen).not.toContain("u1");
+    expect(useAuth.getState().user).toEqual(OTHER);
   });
 });

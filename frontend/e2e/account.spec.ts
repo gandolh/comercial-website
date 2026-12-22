@@ -78,3 +78,34 @@ test("a review being typed is still there six minutes later, when the page refet
   await page.waitForLoadState("networkidle");
   await expect(field).toHaveValue("Scriu o recenzie și mă întorc.");
 });
+
+test("the profile's fields can't be typed in while a save runs", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/users/me", async (route) => {
+    if (route.request().method() !== "PATCH") return route.fallback();
+    await held;
+    await route.continue();
+  });
+  await openScreen(page, { name: "settings", path: "/cont/setari", signedIn: true });
+  const name = page.getByLabel("Nume afișat");
+  await expect(name).not.toHaveValue("");
+  await page.getByRole("button", { name: "Salvează profilul" }).click();
+  await expect(name).toBeDisabled();
+  await expect(page.locator("#bio")).toBeDisabled();
+  release();
+  await expect(name).toBeEnabled();
+});
+
+test("a code that can't be asked for says so in words", async ({ page }) => {
+  await page.route("**/users/me", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...((await response.json()) as object), phone_verified: false } });
+  });
+  await page.route("**/auth/phone/**", (route) => route.fulfill({ status: 500, body: "{}" }));
+  await openScreen(page, { name: "settings", path: "/cont/setari", signedIn: true });
+  await page.getByRole("button", { name: "Verifică", exact: true }).click();
+  await page.getByLabel("Număr de telefon").fill("0712345678");
+  await page.getByRole("button", { name: "Trimite codul" }).click();
+  await expect(page.getByText("Nu am putut trimite codul. Încearcă din nou.").first()).toBeVisible();
+});

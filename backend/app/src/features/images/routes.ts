@@ -4,6 +4,7 @@ import type { FastifyPluginAsyncZod } from "@fastify/type-provider-zod";
 import { z } from "zod";
 import type { Transaction } from "kysely";
 import type { Database } from "../../db/schema.js";
+import { appendImage } from "../../db/images-store.js";
 import { AppError } from "../../lib/api-error.js";
 import { listingImageKey } from "../../lib/storage.js";
 import type { AppContext } from "../../context.js";
@@ -101,25 +102,12 @@ export const imagesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
       await mkdir(path.dirname(dest), { recursive: true });
       await pipeline(data.file, createWriteStream(dest));
 
-      const maxPos = await ctx.db
-        .selectFrom("listing_images")
-        .select(ctx.db.fn.max<number | null>("position").as("max_pos"))
-        .where("listing_id", "=", listingId)
-        .executeTakeFirstOrThrow();
-
-      const nextPosition = (maxPos.max_pos ?? -1) + 1;
-
-      const image = await ctx.db
-        .insertInto("listing_images")
-        .values({
-          listing_id: listingId,
-          s3_key: key,
-          position: nextPosition,
-          width: data.fields?.width ? Number((data.fields.width as MultipartValue).value) : undefined,
-          height: data.fields?.height ? Number((data.fields.height as MultipartValue).value) : undefined,
-        })
-        .returningAll()
-        .executeTakeFirstOrThrow();
+      const image = await appendImage(ctx.db, {
+        listing_id: listingId,
+        s3_key: key,
+        width: data.fields?.width ? Number((data.fields.width as MultipartValue).value) : undefined,
+        height: data.fields?.height ? Number((data.fields.height as MultipartValue).value) : undefined,
+      });
 
       return reply.code(200).send(toImageResponse(image, ctx.config.publicBaseUrl));
     },
@@ -158,6 +146,11 @@ export const imagesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
 
         for (const id of body.order) {
           if (!existingIds.has(id)) throw AppError.notFound();
+        }
+
+        // A part of the pictures would be renumbered onto positions the others still hold.
+        if (body.order.length !== existingIds.size || new Set(body.order).size !== existingIds.size) {
+          throw AppError.validation("order must name every picture of the listing once");
         }
 
         await renumberImages(trx, body.order);
@@ -201,8 +194,6 @@ export const imagesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
 
       if (!image) throw AppError.notFound();
 
-      await ctx.storage.deleteObject(image.s3_key);
-
       await ctx.db.transaction().execute(async (trx) => {
         await trx.deleteFrom("listing_images").where("id", "=", imageId).execute();
 
@@ -217,6 +208,13 @@ export const imagesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
           remaining.map((r) => r.id),
         );
       });
+
+      // The row goes first: a file left behind is harmless, a row without its file shows a broken picture.
+      try {
+        await ctx.storage.deleteObject(image.s3_key);
+      } catch (err) {
+        request.log.error({ err, key: image.s3_key }, "could not remove a picture's file");
+      }
 
       return reply.code(200).send({});
     },

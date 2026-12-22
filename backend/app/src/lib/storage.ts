@@ -1,6 +1,6 @@
 import { randomUUID } from "crypto";
-import { mkdir, unlink } from "node:fs/promises";
-import { createWriteStream, existsSync } from "node:fs";
+import { mkdir, rm } from "node:fs/promises";
+import { createWriteStream } from "node:fs";
 import path from "node:path";
 import type { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -43,10 +43,8 @@ export class StorageService {
   }
 
   async deleteObject(key: string): Promise<void> {
-    const filePath = this.absolutePath(key);
-    if (existsSync(filePath)) {
-      await unlink(filePath);
-    }
+    // A file that is already gone is no error.
+    await rm(this.absolutePath(key), { force: true });
   }
 }
 

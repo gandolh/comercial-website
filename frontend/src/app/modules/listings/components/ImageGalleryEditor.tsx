@@ -21,6 +21,15 @@ export function ImageGalleryEditor({ listingId, images, onImagesChange }: ImageG
   const focusAfterMove = useRef<{ id: string; move: "earlier" | "later" } | null>(null);
   const mutations = useListingImagesMutations(listingId);
 
+  // The listing's pictures win whenever they change: after an upload that failed half way, the ones that did arrive
+  // must be here too, or an order would not name them all.
+  const imagesKey = images.map((image) => `${image.id}:${image.position}`).join();
+  const [seenImagesKey, setSeenImagesKey] = useState(imagesKey);
+  if (imagesKey !== seenImagesKey) {
+    setSeenImagesKey(imagesKey);
+    setLocalImages(images);
+  }
+
   const sortedImages = useMemo(() => [...localImages].sort((a, b) => a.position - b.position), [localImages]);
 
   async function handleUpload(files: File[]) {

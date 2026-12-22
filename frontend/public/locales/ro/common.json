@@ -152,6 +152,7 @@
     "resendReady": "Retrimite codul",
     "success": "Telefon verificat.",
     "errorRateLimit": "Prea multe încercări. Așteaptă 10 minute.",
+    "errorRequest": "Nu am putut trimite codul. Încearcă din nou.",
     "errorInvalidCode": "Codul introdus este invalid.",
     "devHint": "Mod Dezvoltare: codul este în jurnalul serverului."
   },

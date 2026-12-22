@@ -3,6 +3,7 @@ import { listingImageKey, listingAssetKey, StorageService } from "./storage.js";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { existsSync } from "node:fs";
 
 describe("Storage Module", () => {
   describe("listingImageKey", () => {
@@ -49,6 +50,18 @@ describe("Storage Module", () => {
   });
 
   describe("StorageService.deleteObject", () => {
+    it("lets two deletes of one file both succeed", async () => {
+      const uploadsDir = await mkdtemp(path.join(tmpdir(), "mercatus-test-"));
+      try {
+        const service = new StorageService({ uploadsDir, publicBaseUrl: "http://localhost" });
+        await service.putObject("a.txt", Buffer.from("a"));
+        await Promise.all([service.deleteObject("a.txt"), service.deleteObject("a.txt")]);
+        expect(existsSync(path.join(uploadsDir, "a.txt"))).toBe(false);
+      } finally {
+        await rm(uploadsDir, { recursive: true });
+      }
+    });
+
     it("does not throw when file does not exist", async () => {
       const uploadsDir = await mkdtemp(path.join(tmpdir(), "mercatus-test-"));
       try {

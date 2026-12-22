@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { axiosInstance } from "./axios";
+import { queryClient } from "./queryClient";
 
 export interface User {
   id: string;
@@ -18,6 +19,8 @@ interface AuthState {
   isHydrating: boolean;
   /** The person could not be loaded, for a reason that says nothing about the token, which is kept. */
   startFailed: boolean;
+  /** Signs out whoever is signed in, then stores the token and loads its person. */
+  signIn: (token: string) => Promise<void>;
   logout: () => void;
   hydrate: () => Promise<void>;
   setUser: (user: User) => void;
@@ -47,12 +50,19 @@ const SIGNED_OUT = { user: null, isAuthenticated: false, isHydrating: false, sta
 
 export const useAuth = create<AuthState>((set, get) => ({
   ...SIGNED_OUT,
+  signIn: async (token) => {
+    get().logout();
+    localStorage.setItem("auth_token", token);
+    await get().hydrate();
+  },
   logout: () => {
     localStorage.removeItem("auth_token");
     set(SIGNED_OUT);
+    queryClient.clear();
   },
   hydrate: async () => {
-    if (!localStorage.getItem("auth_token")) {
+    const token = localStorage.getItem("auth_token");
+    if (!token) {
       set({ isHydrating: false, startFailed: false });
       return;
     }
@@ -60,12 +70,18 @@ export const useAuth = create<AuthState>((set, get) => ({
     // A reload of someone already signed in keeps the pages as they are, without a loader over them.
     set({ isHydrating: !get().user, startFailed: false });
     const answer = await signedInUser();
+    const stored = localStorage.getItem("auth_token");
     // Signed out while the answer was on its way.
-    if (!localStorage.getItem("auth_token")) {
+    if (!stored) {
       set(SIGNED_OUT);
+    } else if (stored !== token) {
+      // Another sign-in stored its token meanwhile: this answer belongs to the old one.
+      await get().hydrate();
     } else if (answer === "failed") {
       set({ isHydrating: false, startFailed: true });
     } else if (answer === "stale") {
+      // The cache is cleared only when someone was signed in: at start it holds the public pages' own requests.
+      if (get().user) get().logout();
       localStorage.removeItem("auth_token");
       set(SIGNED_OUT);
     } else {

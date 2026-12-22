@@ -91,106 +91,109 @@ export function ProfileSection() {
         <h2 className={`${PAGE_TITLE} text-xl text-on-surface`}>{t("settings.profile.title")}</h2>
       </div>
 
-      <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
-        <Input
-          label="Nume afișat"
-          id="display_name"
-          value={displayName}
-          onChange={(e) => setDisplayName(e.target.value)}
-          placeholder="Cum să te vadă ceilalți?"
-          fullWidth
-        />
+      <form onSubmit={(e) => void handleSubmit(e)}>
+        {/* Nothing can be typed while a save runs: its answer refills the fields. */}
+        <fieldset disabled={updateProfileMutation.isPending} className="min-w-0 space-y-4">
+          <Input
+            label="Nume afișat"
+            id="display_name"
+            value={displayName}
+            onChange={(e) => setDisplayName(e.target.value)}
+            placeholder="Cum să te vadă ceilalți?"
+            fullWidth
+          />
 
-        <div className="space-y-1">
-          <p className="text-sm font-medium text-on-surface">Email</p>
-          <div className="flex items-center justify-between rounded-md bg-surface-container-high p-3 text-on-surface-variant">
-            <span>{user?.email}</span>
-            <span className="text-xs italic">Email-ul nu poate fi schimbat momentan</span>
-          </div>
-        </div>
-
-        <div className="space-y-1">
-          <p className="text-sm font-medium text-on-surface">Telefon</p>
-          <div className="flex gap-2">
-            <div className="flex-1 rounded-md bg-surface-container-high p-3 text-on-surface-variant">
-              {user?.phone || "Niciun număr adăugat"}
+          <div className="space-y-1">
+            <p className="text-sm font-medium text-on-surface">Email</p>
+            <div className="flex items-center justify-between rounded-md bg-surface-container-high p-3 text-on-surface-variant">
+              <span>{user?.email}</span>
+              <span className="text-xs italic">Email-ul nu poate fi schimbat momentan</span>
             </div>
-            {!user?.phone_verified && (
-              <Button type="button" variant="secondary" size="sm" onClick={() => setIsPhoneModalOpen(true)}>
-                Verifică
-              </Button>
-            )}
-            {user?.phone_verified && (
-              <div className="flex items-center gap-1 rounded-md bg-tertiary/10 px-4 py-2 font-medium text-tertiary">
-                Verificat
-              </div>
-            )}
           </div>
-        </div>
 
-        <Textarea
-          label={t("settings.profile.bioLabel")}
-          id="bio"
-          value={bio}
-          onChange={(e) => setBio(e.target.value)}
-          placeholder={t("settings.profile.bioPlaceholder")}
-          hint={t("settings.profile.bioHint")}
-          maxLength={500}
-          rows={4}
-          fullWidth
-        />
+          <div className="space-y-1">
+            <p className="text-sm font-medium text-on-surface">Telefon</p>
+            <div className="flex gap-2">
+              <div className="flex-1 rounded-md bg-surface-container-high p-3 text-on-surface-variant">
+                {user?.phone || "Niciun număr adăugat"}
+              </div>
+              {!user?.phone_verified && (
+                <Button type="button" variant="secondary" size="sm" onClick={() => setIsPhoneModalOpen(true)}>
+                  Verifică
+                </Button>
+              )}
+              {user?.phone_verified && (
+                <div className="flex items-center gap-1 rounded-md bg-tertiary/10 px-4 py-2 font-medium text-tertiary">
+                  Verificat
+                </div>
+              )}
+            </div>
+          </div>
 
-        <Input
-          label={t("settings.profile.websiteLabel")}
-          id="website"
-          type="url"
-          value={website}
-          onChange={(e) => setWebsite(e.target.value)}
-          placeholder={t("settings.profile.websitePlaceholder")}
-          fullWidth
-        />
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <Input
-            label={t("settings.profile.twitterLabel")}
-            id="social_twitter"
-            value={socialTwitter}
-            onChange={(e) => setSocialTwitter(e.target.value)}
-            placeholder={t("settings.profile.twitterPlaceholder")}
+          <Textarea
+            label={t("settings.profile.bioLabel")}
+            id="bio"
+            value={bio}
+            onChange={(e) => setBio(e.target.value)}
+            placeholder={t("settings.profile.bioPlaceholder")}
+            hint={t("settings.profile.bioHint")}
+            maxLength={500}
+            rows={4}
             fullWidth
           />
-          <Input
-            label={t("settings.profile.instagramLabel")}
-            id="social_instagram"
-            value={socialInstagram}
-            onChange={(e) => setSocialInstagram(e.target.value)}
-            placeholder={t("settings.profile.instagramPlaceholder")}
-            fullWidth
-          />
-          <Input
-            label={t("settings.profile.githubLabel")}
-            id="social_github"
-            value={socialGithub}
-            onChange={(e) => setSocialGithub(e.target.value)}
-            placeholder={t("settings.profile.githubPlaceholder")}
-            fullWidth
-          />
-        </div>
 
-        <p role="status" className="text-sm text-tertiary empty:hidden">
-          {saveSuccess ? t("settings.profile.savedMessage") : ""}
-        </p>
-        {saveError && (
-          <p role="alert" className="text-sm text-error">
-            {t("settings.profile.errorMessage")}
+          <Input
+            label={t("settings.profile.websiteLabel")}
+            id="website"
+            type="url"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+            placeholder={t("settings.profile.websitePlaceholder")}
+            fullWidth
+          />
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <Input
+              label={t("settings.profile.twitterLabel")}
+              id="social_twitter"
+              value={socialTwitter}
+              onChange={(e) => setSocialTwitter(e.target.value)}
+              placeholder={t("settings.profile.twitterPlaceholder")}
+              fullWidth
+            />
+            <Input
+              label={t("settings.profile.instagramLabel")}
+              id="social_instagram"
+              value={socialInstagram}
+              onChange={(e) => setSocialInstagram(e.target.value)}
+              placeholder={t("settings.profile.instagramPlaceholder")}
+              fullWidth
+            />
+            <Input
+              label={t("settings.profile.githubLabel")}
+              id="social_github"
+              value={socialGithub}
+              onChange={(e) => setSocialGithub(e.target.value)}
+              placeholder={t("settings.profile.githubPlaceholder")}
+              fullWidth
+            />
+          </div>
+
+          <p role="status" className="text-sm text-tertiary empty:hidden">
+            {saveSuccess ? t("settings.profile.savedMessage") : ""}
           </p>
-        )}
+          {saveError && (
+            <p role="alert" className="text-sm text-error">
+              {t("settings.profile.errorMessage")}
+            </p>
+          )}
 
-        <div className="pt-2">
-          <Button type="submit" loading={updateProfileMutation.isPending}>
-            {t("settings.profile.saveButton")}
-          </Button>
-        </div>
+          <div className="pt-2">
+            <Button type="submit" loading={updateProfileMutation.isPending}>
+              {t("settings.profile.saveButton")}
+            </Button>
+          </div>
+        </fieldset>
       </form>
 
       {isPhoneModalOpen && <PhoneVerifyModal open={isPhoneModalOpen} onOpenChange={setIsPhoneModalOpen} />}

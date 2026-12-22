@@ -38,7 +38,7 @@ export const PhoneVerifyModal: React.FC<PhoneVerifyModalProps> = ({ open, onOpen
       if (err.response?.status === 429) {
         toast.error(t("phoneVerify.errorRateLimit"));
       } else {
-        toast.error(t("common.error"));
+        toast.error(t("phoneVerify.errorRequest"));
       }
     }
   };
