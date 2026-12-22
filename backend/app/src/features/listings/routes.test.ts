@@ -740,6 +740,24 @@ describe("public listing reads", () => {
       "live",
     ]);
   });
+
+  it.each(["true", "1"])("reads verified=%s as asked: only the sellers with a confirmed number", async (value) => {
+    await seeded();
+    expect(await ids(`/listings?verified=${value}`)).toEqual([]);
+    await t.ctx.db.updateTable("users").set({ phone_verified: 1 }).where("id", "=", "seller").execute();
+    expect(await ids(`/listings?verified=${value}`)).toEqual(["live"]);
+  });
+
+  it.each(["false", "0"])("reads verified=%s as no filter", async (value) => {
+    await seeded();
+    expect(await ids(`/listings?verified=${value}`)).toEqual(["live"]);
+  });
+
+  it.each(["yes", "False", ""])("refuses verified=%j like any other bad filter", async (value) => {
+    await seeded();
+    const res = await t.app.inject({ method: "GET", url: `/listings?verified=${value}` });
+    expect([res.statusCode, res.json()]).toEqual([422, { error: "Invalid query parameters" }]);
+  });
 });
 
 describe("the stats' weekly count", () => {

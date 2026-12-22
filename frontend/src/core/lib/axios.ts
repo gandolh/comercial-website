@@ -16,6 +16,9 @@ axiosInstance.interceptors.response.use(
   (res) => res,
   (error) => {
     if (error.response?.status === 401 && !error.config?.url?.endsWith("/auth/login")) {
+      const stored = localStorage.getItem("auth_token");
+      // A late refusal of an earlier sign-in's request says nothing about the token stored now.
+      if (stored && error.config?.headers?.Authorization !== `Bearer ${stored}`) return Promise.reject(error);
       localStorage.removeItem("auth_token");
       const base = import.meta.env.BASE_URL;
       const path = `/${window.location.pathname.slice(base.length)}`;

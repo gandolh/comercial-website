@@ -70,7 +70,11 @@ const ListingFiltersSchema = z.object({
   file_format: z.string().optional(),
   license_type: z.enum(["personal", "commercial", "extended"]).optional(),
   date: z.enum(["24h", "saptamana", "oricand"]).optional(),
-  verified: z.coerce.boolean().optional(),
+  // Not z.coerce.boolean(), which reads "false" and "0" as true.
+  verified: z
+    .enum(["true", "1", "false", "0"])
+    .transform((v) => v === "true" || v === "1")
+    .optional(),
   sort: z.enum(["noi", "pret_asc", "pret_desc", "relevanta"]).optional(),
   page: z.coerce.number().int().min(1).default(1),
   per_page: z.coerce.number().int().min(1).max(50).default(12),

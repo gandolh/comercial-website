@@ -686,3 +686,9 @@ only: `piataro deploy`.
 
 A conversation opens on its messages with the writing field in view, server times are read as UTC, one card shows one
 number of days, and a server fault no longer reads as a missing listing. Web only: `piataro deploy`.
+
+## 2026-12-22 — Six small repairs after the day's briefs
+
+A missing conversation stays said through the list's refetches, `verified=false` no longer reads as true, reviews that
+fail to load say so, the renew button says "1 zi", a late 401 leaves a newer token alone, and the orders spec no longer
+depends on when the list is asked for. `piataro all`.

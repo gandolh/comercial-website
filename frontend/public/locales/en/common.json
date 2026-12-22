@@ -261,6 +261,7 @@
   },
   "reviews": {
     "deleteError": "Could not delete the review. Try again.",
+    "loadError": "Could not load the reviews.",
     "title": "Buyer reviews",
     "noReviewsYet": "No reviews yet. Leave the first one.",
     "reviewCount_one": "1 review",

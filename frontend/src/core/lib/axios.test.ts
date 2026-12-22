@@ -98,3 +98,19 @@ describe("a 401 from any other call", () => {
     }
   });
 });
+
+describe("a late 401 of an earlier sign-in", () => {
+  it("leaves the token stored since, and the page where it is", async () => {
+    const page = openPage("/cont/anunturi");
+    let sent: () => void = () => {};
+    const arrived = new Promise<void>((resolve) => (sent = resolve));
+    server.once("request", sent);
+    const old = axiosInstance.get("/listings/mine");
+    await arrived;
+    // Another person signed in while the refused request was on its way.
+    localStorage.setItem("auth_token", "good");
+    await expect(old).rejects.toMatchObject({ response: { status: 401 } });
+    expect(page.token()).toBe("good");
+    expect(page.location.href).toBe(`${ORIGIN}/cont/anunturi`);
+  });
+});

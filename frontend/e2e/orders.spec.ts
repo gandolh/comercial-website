@@ -16,16 +16,15 @@ test("a paid order whose listing was deleted keeps its title as plain text and i
       if (route.request().method() !== "GET") return route.fallback();
       const response = await route.fetch();
       const orders = (await response.json()) as ApiOrder[];
-      const json = orders.map((order) => {
-        if (order.id !== IDS.paidOrder) return order;
-        title = order.listing_title ?? "";
-        return { ...order, listing_hidden: true };
-      });
-      await route.fulfill({ response, json });
+      // Only the seed's order: what other specs bought in the same database stays out of the page.
+      const json = orders.filter((order) => order.id === IDS.paidOrder);
+      title = json[0]?.listing_title ?? "";
+      await route.fulfill({ response, json: json.map((order) => ({ ...order, listing_hidden: true })) });
     },
   );
   await openScreen(page, { name: "orders", path: "/comenzi", signedIn: true });
-  expect(title, "the dev seed's paid order has a title").not.toBe("");
+  // The list can be asked for after the network has been quiet once, on a loaded machine.
+  await expect.poll(() => title, "the dev seed's paid order has a title").not.toBe("");
 
   const heading = page.getByRole("heading", { name: title, exact: true });
   const order = page.getByRole("listitem").filter({ has: heading });

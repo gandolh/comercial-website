@@ -7,6 +7,7 @@ import { useReviews, useSubmitReview, useDeleteReview } from "../hooks/useReview
 import type { Review } from "../types/index";
 import { Button } from "@core/components/ui/Button/Button";
 import { Textarea } from "@core/components/ui/Textarea/Textarea";
+import { ErrorCard } from "@core/components/ui/ErrorCard";
 import { Radio, RadioGroup, toast } from "@core/components/ui";
 import { useAuth } from "@core/lib/auth";
 import { serverDate } from "@core/lib/formatters";
@@ -192,11 +193,13 @@ interface ReviewsSectionProps {
 
 export function ReviewsSection({ listingId, canReview }: ReviewsSectionProps) {
   const { t } = useTranslation();
-  const { data, isLoading } = useReviews(listingId);
+  const { data, isLoading, isError, refetch } = useReviews(listingId);
   const deleteMutation = useDeleteReview(listingId);
   const [showForm, setShowForm] = useState(false);
 
   const userId = useAuth((state) => state.user?.id);
+  // Without the list it isn't known whether there are reviews, or whether one is this person's.
+  const loadFailed = isError && !data;
   const myReview = (canReview && data?.reviews.find((r) => r.buyer_user_id === userId)) || null;
 
   const handleDelete = async () => {
@@ -222,7 +225,7 @@ export function ReviewsSection({ listingId, canReview }: ReviewsSectionProps) {
         <AggregateSummary ratingAvg={data?.rating_avg ?? null} ratingCount={data?.rating_count ?? 0} />
       )}
 
-      {canReview && (
+      {canReview && !loadFailed && (
         <div className="space-y-4 rounded-xl bg-surface-container p-5">
           {myReview && !showForm ? (
             <div className="space-y-3">
@@ -269,6 +272,8 @@ export function ReviewsSection({ listingId, canReview }: ReviewsSectionProps) {
             <div key={i} className="h-20 rounded-xl bg-surface-container motion-safe:animate-pulse" />
           ))}
         </div>
+      ) : loadFailed ? (
+        <ErrorCard message={t("reviews.loadError")} onRetry={() => void refetch()} />
       ) : !data || data.reviews.length === 0 ? (
         <p className="py-4 text-sm text-on-surface-variant">{t("reviews.noReviewsYet")}</p>
       ) : (

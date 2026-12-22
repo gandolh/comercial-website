@@ -1,7 +1,22 @@
-import type { Page, Route } from "@playwright/test";
+import type { Locator, Page, Route } from "@playwright/test";
 import { test, expect, openScreen, IDS } from "./fixtures";
 
 const RETRY = "Încearcă din nou";
+const SHOTS = process.env.PIATARO_E2E_SHOTS;
+
+/** The part of the page around `at`, at a phone's size and a desktop's. */
+async function shoot(page: Page, name: string, at: Locator) {
+  const before = page.viewportSize();
+  for (const [width, height] of [
+    [390, 844],
+    [1280, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await at.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${SHOTS}/${name}-${width}.png` });
+  }
+  if (before) await page.setViewportSize(before);
+}
 
 /** The API's answers to these paths are 500 until `up()`. */
 async function down(page: Page, path: RegExp, method = "GET") {
@@ -138,4 +153,52 @@ test("a review that isn't deleted says so", async ({ page }) => {
   }
   await remove.click();
   await expect(page.getByText("Nu am putut șterge recenzia. Încearcă din nou.").first()).toBeVisible();
+});
+
+test("a conversation that doesn't exist stays said while the inbox is asked for again", async ({ page }) => {
+  await page.clock.install();
+  await openScreen(page, { name: "conversation", path: "/mesaje/nu-exista", signedIn: true });
+  const missing = page.getByText("Conversația nu a fost găsită");
+  await expect(missing).toBeVisible();
+  let answer: () => void = () => {};
+  const held = new Promise<void>((resolve) => (answer = resolve));
+  await page.route(
+    (url) => url.pathname.endsWith("/conversations"),
+    async (route: Route) => {
+      await held;
+      await route.fallback();
+    },
+  );
+  const asked = page.waitForRequest((r) => r.url().endsWith("/conversations"));
+  await page.clock.fastForward("00:31");
+  await asked;
+  // Long enough for the page to draw what it shows while the request is open.
+  await page.waitForTimeout(500);
+  expect(await missing.isVisible()).toBe(true);
+  answer();
+});
+
+test("reviews that fail to load say so, and the button loads them", async ({ page }) => {
+  const api = await down(page, /\/reviews$/);
+  await openScreen(page, { name: "detail", path: `/anunturi/${IDS.listing}`, signedIn: true });
+  await expect(page.getByText("Nu am putut încărca recenziile.")).toBeVisible();
+  await expect(page.getByText(/Nu există recenzii încă/)).toHaveCount(0);
+  if (SHOTS) await shoot(page, "reviews-failed", page.getByText("Nu am putut încărca recenziile."));
+  api.up();
+  await page.getByRole("button", { name: RETRY }).click();
+  await expect(page.getByRole("list", { name: "Recenzii cumpărători" })).toBeVisible();
+});
+
+test("a listing with a day and a half left says 1 zi", async ({ page }) => {
+  await page.route(
+    (url) => url.pathname.endsWith("/me/listings"),
+    async (route: Route) => {
+      const response = await route.fetch();
+      const body = (await response.json()) as { listings: { expires_at: string }[] };
+      const expires_at = new Date(Date.now() + 36 * 3600_000).toISOString();
+      await route.fulfill({ response, json: { ...body, listings: body.listings.map((l) => ({ ...l, expires_at })) } });
+    },
+  );
+  await openScreen(page, { name: "my-listings", path: "/cont/anunturi", signedIn: true });
+  await expect(page.getByRole("button", { name: /^Expiră în 1 zi \./ }).first()).toBeVisible();
 });

@@ -1,5 +1,5 @@
 import type React from "react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useParams, useNavigate, Link } from "@core/lib/router";
@@ -27,6 +27,9 @@ export const ConversationPage: React.FC = () => {
   const { data: messages } = messagesQuery;
 
   const currentConversation = conversations?.find((c: ConversationSummary) => c.id === conversationId);
+  const [missingId, setMissingId] = useState<string>();
+  const absent = conversations !== undefined && !currentConversation;
+  if (absent && !conversationsQuery.isFetching && missingId !== conversationId) setMissingId(conversationId);
 
   // Only the list scrolls: scrollIntoView would move the whole page with it.
   const shownId = currentConversation?.id;
@@ -71,8 +74,9 @@ export const ConversationPage: React.FC = () => {
     );
   }
 
-  // Not in the list, and the list is not on its way: it doesn't exist or isn't this person's.
-  if (conversations && !currentConversation && !conversationsQuery.isFetching) {
+  // Not in the list, and the list is not on its way: it doesn't exist or isn't this person's. Once known, that
+  // holds through the list's later refetches.
+  if (absent && missingId === conversationId) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
         <p className="font-medium text-on-surface">{t("common:messaging.not_found")}</p>

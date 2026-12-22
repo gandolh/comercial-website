@@ -7,7 +7,7 @@ import { Badge } from "@core/components/ui";
 import { differenceInDays, differenceInMinutes } from "date-fns";
 import { toast } from "@core/components/ui";
 import { renewListingDashboard } from "@app/modules/dashboard/services/dashboard";
-import { serverDate } from "@core/lib/formatters";
+import { expiryLabel, serverDate } from "@core/lib/formatters";
 
 interface RenewButtonProps {
   listingId: string;
@@ -101,10 +101,7 @@ export const RenewButton: React.FC<RenewButtonProps> = ({
         t("renew.expiresInHours", "Expiră astăzi. Reînnoiește")
       ) : (
         <>
-          {t("renew.remaining", {
-            days: daysRemaining,
-            defaultValue: `Expiră în ${daysRemaining} zile`,
-          })}
+          {expiryLabel(expiresAt)}
           <span className="sr-only">. {t("listing.actions.renew", "Reînnoiește")}</span>
         </>
       )}

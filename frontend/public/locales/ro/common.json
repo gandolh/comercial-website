@@ -74,7 +74,6 @@
   },
   "renew": {
     "button": "Reînnoiește (+30 zile)",
-    "remaining": "Expiră în {{days}} zile",
     "expired": "Expirat",
     "success": "Anunț reînnoit pentru 30 de zile"
   },
@@ -448,6 +447,7 @@
   },
   "reviews": {
     "deleteError": "Nu am putut șterge recenzia. Încearcă din nou.",
+    "loadError": "Nu am putut încărca recenziile.",
     "title": "Recenzii cumpărători",
     "noReviewsYet": "Nu există recenzii încă. Lasă prima recenzie.",
     "reviewCount_one": "1 recenzie",
