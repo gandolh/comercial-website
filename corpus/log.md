@@ -573,3 +573,7 @@ The backend's vendored Ward library is 1.3.0; a sign-in cancelled at Ward shows 
 ## [2026-12-21] done | Task 56: house-style 1.10.0, the vendored check and fast check
 
 House-style 1.10.0 synced; `npm run check` and every `check:fast` call the vendored runner and fast check, and the repo's own `scripts/check.mjs` and `scripts/check-fast.mjs` are gone. The gate's steps and result are unchanged. Tooling only, nothing to deploy. [Task 56](briefs/done/56-house-style-1-10-0-the-vendored-check-and-fast-check.md).
+
+## [2026-12-22] security | Vite 8.3.8
+
+From 8.3.5. GHSA-p4f5-76q4-ffq7 (critical): a dev server reachable from the network could be made to run code. Only the dev server and the build use Vite, so nothing needs a deploy. `npm run check` and the build pass.
