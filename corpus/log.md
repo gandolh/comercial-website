@@ -582,7 +582,7 @@ From 8.3.5. GHSA-p4f5-76q4-ffq7 (critical): a dev server reachable from the netw
 
 My-personal-skills read this repo for code whose steps can happen in more than one order. What qualifies: orders to payouts. The reading left four suspicions, none run yet. The brief also asks for `docs/user-flows.md` and takes house-style 1.11.0. See [the brief](briefs/todo/57-a-checked-model-of-orders-and-payouts.md).
 
-## [2026-12-22] todo | Tasks 58 to 62 filed: an improvements sweep
+## [2026-12-22] todo | Tasks 58 to 63 filed: an improvements sweep
 
 Agents read this repo on 2026-12-22 for faults, dead code and structure, and each finding was read again in the code
 before it became a brief. Nothing was built.
@@ -597,3 +597,5 @@ before it became a brief. Nothing was built.
   never the right one.
 - [Task 62](briefs/todo/62-exports-nobody-uses-go.md), Exports nobody uses go: ten names that appear in no other
   place.
+- [Task 63](briefs/todo/63-the-inbox-says-when-it-could-not-load.md), The inbox says when it could not load: four views
+  took a failed load for an empty one.
