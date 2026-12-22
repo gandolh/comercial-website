@@ -57,6 +57,14 @@ export interface SellerRow {
   created_at: string;
 }
 
+/**
+ * The one comparison of a listing's expiry with the clock. Both sides go through datetime(): the column holds ISO text
+ * ("…T…Z") or SQLite's own ("… …"), and compared as plain text a "T" sorts after a space until midnight UTC.
+ */
+export function expiryIs(operator: ">" | "<=", offset?: string, column = "expires_at"): string {
+  return `datetime(${column}) ${operator} datetime('now'${offset ? `, '${offset}'` : ""})`;
+}
+
 export class ListingsRepository {
   private db: Db;
 
@@ -195,9 +203,9 @@ export class ListingsRepository {
     const pageNumber = Math.max(page, 1);
     let query = this.db.selectFrom("listings").where("user_id", "=", userId).where("deleted_at", "is", null);
     if (filter.expired === true) {
-      query = query.where(sql<SqlBool>`expires_at <= datetime('now')`);
+      query = query.where(sql.raw<SqlBool>(expiryIs("<=")));
     } else if (filter.active === true) {
-      query = query.where(sql<SqlBool>`active = 1`).where(sql<SqlBool>`expires_at > datetime('now')`);
+      query = query.where(sql<SqlBool>`active = 1`).where(sql.raw<SqlBool>(expiryIs(">")));
     } else if (filter.active === false) {
       query = query.where(sql<SqlBool>`active = 0`);
     }
@@ -249,7 +257,7 @@ export class ListingsRepository {
 
     if (userId) query = query.where("user_id", "=", userId);
     if (!(userId && ownerView)) {
-      query = query.where(sql<SqlBool>`active = 1`).where(sql<SqlBool>`expires_at > datetime('now')`);
+      query = query.where(sql<SqlBool>`active = 1`).where(sql.raw<SqlBool>(expiryIs(">")));
     }
 
     if (category) {
@@ -289,7 +297,7 @@ export class ListingsRepository {
 
     if (userId) countQuery = countQuery.where("user_id", "=", userId);
     if (!(userId && ownerView)) {
-      countQuery = countQuery.where(sql<SqlBool>`active = 1`).where(sql<SqlBool>`expires_at > datetime('now')`);
+      countQuery = countQuery.where(sql<SqlBool>`active = 1`).where(sql.raw<SqlBool>(expiryIs(">")));
     }
     if (category) countQuery = countQuery.where("category", "=", category);
     if (priceMin !== undefined) {
@@ -342,7 +350,7 @@ export class ListingsRepository {
     }
     if (!(userId && ownerView)) {
       extraConditions.push("l.active = 1");
-      extraConditions.push("l.expires_at > datetime('now')");
+      extraConditions.push(expiryIs(">", undefined, "l.expires_at"));
     }
 
     if (category) {
@@ -418,7 +426,7 @@ export class ListingsRepository {
       .selectAll()
       .leftJoin("users", "listings.user_id", "users.id")
       .where(sql<SqlBool>`listings.active = 1`)
-      .where(sql<SqlBool>`listings.expires_at > datetime('now')`)
+      .where(sql.raw<SqlBool>(expiryIs(">", undefined, "listings.expires_at")))
       .orderBy("users.phone_verified", "desc")
       .orderBy("listings.created_at", "desc")
       .limit(8)
@@ -432,7 +440,7 @@ export class ListingsRepository {
       .select(sql<number | string>`count(*)`.as("count"))
       .where("user_id", "=", userId)
       .where(sql<SqlBool>`active = 1`)
-      .where(sql<SqlBool>`expires_at > datetime('now')`)
+      .where(sql.raw<SqlBool>(expiryIs(">")))
       .executeTakeFirst();
 
     return parseInt(String(result?.count ?? "0"), 10);
@@ -444,7 +452,7 @@ export class ListingsRepository {
       .select(sql<number | string>`COALESCE(SUM(download_count), 0)`.as("total"))
       .where("user_id", "=", userId)
       .where(sql<SqlBool>`active = 1`)
-      .where(sql<SqlBool>`expires_at > datetime('now')`)
+      .where(sql.raw<SqlBool>(expiryIs(">")))
       .executeTakeFirst();
 
     return parseInt(String(result?.total ?? "0"), 10);
@@ -475,7 +483,7 @@ export class ListingsRepository {
       .where("category", "=", category)
       .where("id", "!=", listingId)
       .where(sql<SqlBool>`active = 1`)
-      .where(sql<SqlBool>`expires_at > datetime('now')`)
+      .where(sql.raw<SqlBool>(expiryIs(">")))
       .orderBy("created_at", "desc")
       .limit(4)
       .execute();
@@ -525,8 +533,8 @@ export class ListingsRepository {
       INNER JOIN users u ON l.user_id = u.id
       WHERE l.active = 1
         AND l.is_sample = 0
-        AND l.expires_at > datetime('now')
-        AND l.expires_at <= datetime('now', '+3 days')
+        AND ${expiryIs(">", undefined, "l.expires_at")}
+        AND ${expiryIs("<=", "+3 days", "l.expires_at")}
         AND l.reminder_3day_sent_at IS NULL
         AND u.email_notifications = 1
 
@@ -544,8 +552,8 @@ export class ListingsRepository {
       INNER JOIN users u ON l.user_id = u.id
       WHERE l.active = 1
         AND l.is_sample = 0
-        AND l.expires_at > datetime('now')
-        AND l.expires_at <= datetime('now', '+1 day')
+        AND ${expiryIs(">", undefined, "l.expires_at")}
+        AND ${expiryIs("<=", "+1 day", "l.expires_at")}
         AND l.reminder_expiry_sent_at IS NULL
         AND u.email_notifications = 1
     `;

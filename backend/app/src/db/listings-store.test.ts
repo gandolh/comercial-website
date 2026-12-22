@@ -3,6 +3,7 @@ import Database from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
 import type { Database as DbSchema } from "./schema.js";
 import { ListingsRepository } from "./listings-store.js";
+import { startTestApp } from "../testing/test-app.js";
 
 function createInMemoryDb(): Kysely<DbSchema> {
   const sqlite = new Database(":memory:");
@@ -292,5 +293,93 @@ describe("ListingsRepository.listByOwner", () => {
     const r = await repo.listByOwner(me, {}, 2, 2);
     expect(r.listings).toHaveLength(1);
     expect(r.total).toBe(3);
+  });
+});
+
+describe("a listing's last day", () => {
+  // The routes and the seeds store expiry in two forms: ISO, and the text of SQLite's datetime().
+  const forms = [
+    ["ISO", (msAway: number) => new Date(Date.now() + msAway).toISOString()],
+    ["SQLite", (msAway: number) => new Date(Date.now() + msAway).toISOString().slice(0, 19).replace("T", " ")],
+  ] as const;
+  const HOUR = 3_600_000;
+
+  let t: Awaited<ReturnType<typeof startTestApp>>;
+  afterEach(async () => {
+    await t?.app.close();
+  });
+
+  async function seeded(listings: { id: string; expires_at: string }[]) {
+    t = await startTestApp();
+    await t.ctx.db
+      .insertInto("users")
+      .values({ id: "seller", email: "seller@test.ro", password_hash: "x", email_verified: 1 })
+      .execute();
+    for (const listing of listings) {
+      await t.ctx.db
+        .insertInto("listings")
+        .values({
+          ...listing,
+          user_id: "seller",
+          title: `Font ${listing.id}`,
+          description: "O descriere destul de lungă",
+          category: "fonturi",
+          active: 1,
+          download_count: listing.id === "live" ? 3 : 100,
+        })
+        .execute();
+    }
+  }
+
+  async function get<T>(url: string, signedIn = false): Promise<T> {
+    const headers = signedIn ? t.bearer("seller") : {};
+    const res = await t.app.inject({ method: "GET", url, headers });
+    expect(res.statusCode, url).toBe(200);
+    return res.json<T>();
+  }
+
+  type Card = { id: string };
+  const ids = (cards: Card[]) => cards.map((card) => card.id).sort();
+
+  it.each(forms)("is over at its hour, in every list (%s)", async (_, at) => {
+    await seeded([
+      { id: "gone", expires_at: at(-HOUR) },
+      { id: "live", expires_at: at(HOUR) },
+      { id: "other", expires_at: at(48 * HOUR) },
+    ]);
+
+    for (const url of ["/listings", "/listings?q=Font", "/listings?user_id=seller"]) {
+      const page = await get<{ listings: Card[]; total_count: number }>(url);
+      expect([ids(page.listings), page.total_count], url).toEqual([["live", "other"], 2]);
+    }
+    expect(ids(await get<Card[]>("/listings/featured"))).toEqual(["live", "other"]);
+    expect(ids(await get<Card[]>("/listings/other/related"))).toEqual(["live"]);
+    expect(ids(await get<Card[]>("/users/seller/listings"))).toEqual(["live", "other"]);
+    const profile = await get<{ active_listings_count: number; total_downloads: number }>("/users/seller");
+    expect([profile.active_listings_count, profile.total_downloads]).toEqual([2, 103]);
+    const detail = await get<{ seller: { active_listings_count: number; total_downloads: number } }>("/listings/other");
+    expect([detail.seller.active_listings_count, detail.seller.total_downloads]).toEqual([2, 103]);
+
+    const mine = await get<{ listings: Card[] }>("/me/listings?active=true", true);
+    expect(ids(mine.listings)).toEqual(["live", "other"]);
+    const expired = await get<{ listings: Card[] }>("/me/listings?expired=true", true);
+    expect(ids(expired.listings)).toEqual(["gone"]);
+  });
+
+  it.each(forms)("is reminded about inside its window, not after it (%s)", async (_, at) => {
+    await seeded([
+      { id: "gone", expires_at: at(-HOUR) },
+      { id: "soon", expires_at: at(23 * HOUR) },
+      { id: "days", expires_at: at(71 * HOUR) },
+      { id: "far", expires_at: at(73 * HOUR) },
+    ]);
+
+    const due = await new ListingsRepository(t.ctx.db).getDueExpiryReminders();
+
+    expect(due.map((row) => `${row.reminder_type} ${row.listing_id}`).sort()).toEqual([
+      "3zile days",
+      "3zile soon",
+      "azi soon",
+    ]);
   });
 });

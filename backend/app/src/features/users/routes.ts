@@ -10,7 +10,7 @@ import { AppError } from "../../lib/api-error.js";
 import { verifyPassword, hashPassword } from "../../lib/tokens.js";
 import type { UsersTable } from "../../db/schema.js";
 import { optionalUserId, requireUserId } from "../../plugins/auth.js";
-import { ListingsRepository } from "../../db/listings-store.js";
+import { ListingsRepository, expiryIs } from "../../db/listings-store.js";
 import { listingCardSchema } from "../listings/index.js";
 import { avatarSchema, myStatsSchema, publicUserSchema, userSummarySchema } from "./schemas.js";
 function imageUrl(s3Key: string, config: Config): string | null {
@@ -413,14 +413,14 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
           .select(ctx.db.fn.count("id").as("count"))
           .where("user_id", "=", id)
           .where(sql<SqlBool>`active = 1`)
-          .where(sql<SqlBool>`expires_at > datetime('now')`)
+          .where(sql.raw<SqlBool>(expiryIs(">")))
           .executeTakeFirst(),
         ctx.db
           .selectFrom("listings")
           .select(sql<number | string>`COALESCE(SUM(download_count), 0)`.as("total"))
           .where("user_id", "=", id)
           .where(sql<SqlBool>`active = 1`)
-          .where(sql<SqlBool>`expires_at > datetime('now')`)
+          .where(sql.raw<SqlBool>(expiryIs(">")))
           .executeTakeFirst(),
       ]);
 
@@ -467,7 +467,7 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
         .where("deleted_at", "is", null);
 
       if (!ownerView) {
-        query = query.where(sql<SqlBool>`active = 1`).where(sql<SqlBool>`expires_at > datetime('now')`);
+        query = query.where(sql<SqlBool>`active = 1`).where(sql.raw<SqlBool>(expiryIs(">")));
       } else if (active !== undefined) {
         const activeFlag = active === "true" ? 1 : 0;
         query = query.where(sql<SqlBool>`active = ${activeFlag}`);
