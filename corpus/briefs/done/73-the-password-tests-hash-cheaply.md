@@ -57,3 +57,6 @@ All settled. None is open.
 - Processor time (`user`) of the file: 95 s before; 16 s after, with `tokens.test.ts` in the same run.
 - The full `npm run check` did not exit 0 on the build day: 62 backend tests in other files passed their 5 second limit
   at a load of about 38. Run alone, all passed but one seed test, which passed with a longer limit.
+- Later the same day: after a password change that works, the test puts the cheap hash back, because the change stores a
+  full-strength one and one test still passed its limit on it. The file then takes 10 s of processor time, and
+  `npm run check` exits 0.

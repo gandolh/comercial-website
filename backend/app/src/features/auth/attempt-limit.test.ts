@@ -11,14 +11,13 @@ const stubWard = { redirectUri: "http://localhost:8080/auth/ward/callback" } as 
 
 describe("wrong password tries are limited", () => {
   let t: TestApp;
+  let cheap: string;
 
   beforeEach(async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     t = await startTestApp({}, stubWard);
-    await t.ctx.db
-      .insertInto("users")
-      .values({ id: "u1", email: "u1@test.ro", password_hash: await cheapHash(PASSWORD) })
-      .execute();
+    cheap = await cheapHash(PASSWORD);
+    await t.ctx.db.insertInto("users").values({ id: "u1", email: "u1@test.ro", password_hash: cheap }).execute();
   });
   afterEach(async () => {
     vi.useRealTimers();
@@ -27,14 +26,19 @@ describe("wrong password tries are limited", () => {
 
   const login = (password: string, address = "10.0.0.1", email = "u1@test.ro") =>
     t.app.inject({ method: "POST", url: "/auth/login", remoteAddress: address, payload: { email, password } });
-  const change = (password: string, address = "10.0.0.1") =>
-    t.app.inject({
+  const change = async (password: string, address = "10.0.0.1") => {
+    const res = await t.app.inject({
       method: "PATCH",
       url: "/users/me/password",
       remoteAddress: address,
       headers: t.bearer("u1"),
       payload: { current_password: password, new_password: PASSWORD },
     });
+    // A change that works stores a full-strength hash, which every later check of the test would pay for.
+    if (res.statusCode === 200)
+      await t.ctx.db.updateTable("users").set({ password_hash: cheap }).where("id", "=", "u1").execute();
+    return res;
+  };
   const ticket = (password: string, address = "10.0.0.1") =>
     t.app.inject({
       method: "POST",
