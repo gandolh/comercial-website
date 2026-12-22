@@ -11,7 +11,7 @@ are from that day.
 
 ## Context
 
-Ten exported names in Mercatus appear nowhere but in their own line. They go.
+Ten exported names in Mercatus appear nowhere but in their own line, and six components are never shown. They go.
 
 Found on 2026-12-22 by listing every export and searching the repo for its name, tests included:
 
@@ -21,8 +21,11 @@ Found on 2026-12-22 by listing every export and searching the repo for its name,
 - `frontend/src/app/modules/create-listing/schemas.ts`: `categoryStepSchema`, `CategorySlug`
 - `frontend/src/app/modules/settings/hooks/useProfile.ts`: `useAvatarUpload`, and `uploadAvatar`, which only it calls
 - `frontend/src/core/lib/formatters.ts`: `formatDate`
-- `frontend/src/app/apis/locationsApi.ts`: `City`
+- `frontend/src/app/apis/locationsApi.ts`: the whole file. Only `CityAutocomplete` uses it, and the server has no
+  `/locations` routes
 - `frontend/src/app/routes/index.tsx`: `AppRouter`
+- `frontend/src/core/components/ui/`: `CityAutocomplete`, `Alert`, `Avatar`, `Tooltip`, `ProgressBar` and `Pagination`,
+  which only `index.ts` names. The `Pagination` in use is the one in `modules/categories/components/`
 
 ## Decisions
 

@@ -609,3 +609,30 @@ there.
 ## [2026-12-22] done | Dependencies: faulty packages moved
 
 From a dependency audit. `semver` 7.8.1 to 7.8.6 (GHSA-rfgr-cjwv-66j6), in `backend/package-lock.json` only. It reaches the server under `fastify`, which compares plugin versions with it, not outside input, so it ships with the next deploy. The build passes, and typecheck, lint, format and the convention checks. The tests ran on a machine at load 15 to 30: with four workers, two files failed only on their 5 s limit, `backend/app/src/features/auth/attempt-limit.test.ts` and `backend/app/src/features/users/routes.test.ts`. Each passed alone with `--testTimeout=30000 --hookTimeout=30000` on the command line (23 and 5 tests), and counts as passed. The other 27 backend files passed within the limit, and the frontend's 172 tests.
+
+## [2026-12-22] todo | Tasks 65 to 73 filed: a deeper improvements sweep
+
+An agent read this repo and ran it on made-up data, and each finding was checked again in the code before it became a
+brief. Nothing was built.
+
+- [Task 65](briefs/todo/65-a-buyer-reaches-the-files-of-a-paused-listing.md), A buyer reaches the files of a paused
+  listing: a paid file stays downloadable from Comenzile mele when the seller pauses the listing or it expires.
+- [Task 66](briefs/todo/66-the-account-page-shows-and-keeps-the-whole-profile.md), The account page shows and keeps
+  the whole profile: saving your name no longer empties your bio, and a restart of the server no longer signs you out.
+- [Task 67](briefs/todo/67-the-search-filters-filter.md), The search filters filter: the format, licence, verified
+  author and price filters show the listings they name.
+- [Task 68](briefs/todo/68-a-listing-goes-live-with-its-price-and-its-30-days.md), A listing goes live with its price
+  and its 30 days: a price that wasn't saved can't become a free listing, and an old draft gets its full 30 days.
+- [Task 69](briefs/todo/69-a-conversation-opens-on-its-messages-and-times-are-local.md), A conversation opens on its
+  messages, and times are local: a conversation shows its messages when it opens, and "acum" means now.
+- [Task 70](briefs/todo/70-every-listing-of-yours-can-be-reached.md), Every listing of yours can be reached: a seller
+  with more than 12 listings can edit, renew and pause all of them.
+- [Task 71](briefs/todo/71-long-transfers-finish-or-say-so.md), Long transfers finish or say so: a download survives a
+  weak signal, and a file over the limit is refused instead of cut.
+- [Task 72](briefs/todo/72-a-table-test-over-the-routes-that-change-a-listing.md), A table test over the routes that
+  change a listing: the ownership rules of listings, files, pictures, bundles and conversations each have a test.
+- [Task 73](briefs/todo/73-the-password-tests-hash-cheaply.md), The password tests hash cheaply: the test of the wrong
+  password limit takes a ninth of the processor time.
+
+Tasks 57, 61, 62 and 63 were extended the same day: two more states for the model, the newest code counts the guesses,
+six components nobody shows, and four actions that fail without a word.

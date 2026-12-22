@@ -67,6 +67,10 @@ second. A payout asked for while an order turns paid.
    was paid meanwhile, the paid order becomes failed and the buyer loses the download.
 4. `mark-paid` refuses only an order that is already paid, so a failed one can become paid.
 
+Two states belong in the model beside the order's: a paused and an expired listing. A buyer keeps the files of both
+(task 65), and task 68 changes the price a waiting order is paid at. Build this one after those two, or model the code
+as it is that day.
+
 The payouts read well: each request carries its own id and claims its orders in one step. Rule 4 probably holds.
 
 **Where a replay gets in.** `routes.test.ts` beside the routes already drives them.
