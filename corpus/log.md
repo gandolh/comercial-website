@@ -605,3 +605,7 @@ before it became a brief. Nothing was built.
 The owner decided the question that task 62 had left open: the button that showed a seller's phone number doesn't come
 back, and its route goes. [Task 64](briefs/todo/64-the-sellers-phone-route-goes.md) removes it, and task 62 now points
 there.
+
+## [2026-12-22] done | Dependencies: faulty packages moved
+
+From a dependency audit. `semver` 7.8.1 to 7.8.6 (GHSA-rfgr-cjwv-66j6), in `backend/package-lock.json` only. It reaches the server under `fastify`, which compares plugin versions with it, not outside input, so it ships with the next deploy. The build passes, and typecheck, lint, format and the convention checks. The tests ran on a machine at load 15 to 30: with four workers, two files failed only on their 5 s limit, `backend/app/src/features/auth/attempt-limit.test.ts` and `backend/app/src/features/users/routes.test.ts`. Each passed alone with `--testTimeout=30000 --hookTimeout=30000` on the command line (23 and 5 tests), and counts as passed. The other 27 backend files passed within the limit, and the frontend's 172 tests.
