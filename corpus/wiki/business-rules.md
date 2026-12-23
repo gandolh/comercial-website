@@ -37,6 +37,10 @@ Enforced constraints that define how the marketplace operates. All violations ar
   - also hides (not deletes) a child sold only inside a bundle that has an order; leaves favourites (the stats' count
     and `/me/favorites/ids`); marks its conversation `listing_hidden: true` (no link to its page); sends no first-download
     email (brief 40).
+- **Bought files stay reachable** (brief 65). Each order carries `listing_open`: active, not expired (compared as
+  `datetime(expires_at)`) and not deleted. When it is false, Comenzile mele and the page after paying show the title as
+  plain text and list the files under the order, because the listing's page answers 404 to everyone but its seller. A
+  file list that fails to load says so and offers a retry.
 - **Public lists show published listings only** (brief 40). `GET /users/:id/listings` and `GET /listings?user_id=` give
   anyone but that seller only active, unexpired, unhidden listings, whatever `active` asks for; the seller signed in
   keeps the `active` filter. The stats' `weekly_post_count` is `countWeeklyListings`, the number the publish route enforces.

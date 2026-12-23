@@ -79,6 +79,7 @@ updates 2026-10-23. On 2026-11-03 the owner decided it becomes a deployed demo
 - 57 (done): the way from Buy to the payout is model-checked (`verify-orders`), its paths are tests on the real routes, and `docs/user-flows.md` charts the four main flows. It found two faults, filed as briefs [90](../briefs/todo/90-a-failed-checkout-leaves-the-order-waiting.md) (before a real payment provider) and [91](../briefs/todo/91-a-sold-listing-keeps-a-file.md) (can happen today). house-style 1.11.2. Nothing to deploy. [Brief 57](../briefs/done/57-a-checked-model-of-orders-and-payouts.md).
 - 42 (done, dependency-only): `pino` and the router devtools leave the package files and their knip ignores go. No deploy. [Brief 42](../briefs/done/42-drop-the-two-unused-dependencies-and-their-knip-ignores.md).
 - 72 (done): a table test holds that only the seller changes a listing and only its two people reach a conversation. No deploy. [Brief 72](../briefs/done/72-a-table-test-over-the-routes-that-change-a-listing.md).
+- 65 (done, ready for deploy): a buyer downloads bought files from Comenzile mele also when the listing is paused or expired. Needs `piataro all`. [Brief 65](../briefs/done/65-a-buyer-reaches-the-files-of-a-paused-listing.md).
 
 ## Owed by the owner
 

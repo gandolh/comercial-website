@@ -69,7 +69,6 @@ stateDiagram-v2
   s7: Plată în așteptare
   s8: Comenzile mele: Plătit
   s9: Comenzile mele: fișierele, sub comandă
-  s10: Anunțul nu a fost găsit sau a fost dezactivat.
   [*] --> s0
   [*] --> s1
   s0 --> s6: apeși butonul [neautentificat]
@@ -88,11 +87,8 @@ stateDiagram-v2
   s6 --> s0: te autentifici și deschizi anunțul
   s7 --> s2: reîncarci pagina
   s8 --> s1: apeși Descarcă
-  s8 --> s9: vânzătorul șterge anunțul
-  s8 --> s10: apeși Descarcă [anunț pauzat sau expirat]
+  s8 --> s9: vânzătorul șterge sau pune pe pauză anunțul, ori trec 30 de zile
   s9 --> s5: apeși Descarcă
-  classDef breaks fill:#ffecee,stroke:#e72e3b,stroke-width:2.5px,color:#cd2834
-  class s10 breaks
 ```
 
 The chart has two starts: a file with a price, and a free one, which has the download button at once and never becomes
@@ -100,10 +96,8 @@ an order. A file you bought before shows the download button too, instead of "Cu
 leads straight to the page that confirms it, and that page asks the server to mark the order paid. When this request is
 lost, the page says "Plată în așteptare", and reloading it asks again.
 
-The red state: the seller paused the listing, or its 30 days passed. The files are still yours and the server still
-gives them, but "Descarcă" opens the listing's page, which is closed. The link after paying does the same.
-[Task 65](../corpus/briefs/todo/65-a-buyer-reaches-the-files-of-a-paused-listing.md) lists the files under the order
-instead, as for a deleted listing.
+When the seller pauses or deletes the listing, or its 30 days pass, its page is closed to you. The order then shows
+the title as plain text and lists the files under it, on Comenzile mele and on the page after paying.
 
 Left out: the price that changes while you decide (the order takes the price of the moment when you press), a bundle,
 "Fișiere actualizate pe …", and what a payment provider that can fail does to an order

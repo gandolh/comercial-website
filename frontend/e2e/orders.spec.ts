@@ -4,6 +4,7 @@ interface ApiOrder {
   id: string;
   listing_title: string | null;
   listing_hidden: boolean;
+  listing_open: boolean;
 }
 
 test("a paid order whose listing was deleted keeps its title as plain text and its files to download", async ({
@@ -19,7 +20,9 @@ test("a paid order whose listing was deleted keeps its title as plain text and i
       // Only the seed's order: what other specs bought in the same database stays out of the page.
       const json = orders.filter((order) => order.id === IDS.paidOrder);
       title = json[0]?.listing_title ?? "";
-      await route.fulfill({ response, json: json.map((order) => ({ ...order, listing_hidden: true })) });
+      // What the API answers for a deleted listing.
+      const deleted = { listing_hidden: true, listing_open: false };
+      await route.fulfill({ response, json: json.map((order) => ({ ...order, ...deleted })) });
     },
   );
   await openScreen(page, { name: "orders", path: "/comenzi", signedIn: true });

@@ -90,7 +90,7 @@ export function MyOrdersPage() {
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0 flex-1 space-y-1">
                   <h2 className="truncate font-semibold text-on-surface">
-                    {order.listing_hidden ? (
+                    {!order.listing_open ? (
                       (order.listing_title ?? t("orders.list.listingLink"))
                     ) : (
                       <Link to={`/anunturi/${order.listing_id}`} className="text-primary hover:underline">
@@ -116,7 +116,7 @@ export function MyOrdersPage() {
                 <span className="text-lg font-bold text-gold-ink tabular-nums">
                   {order.amount_ron.toLocaleString("ro-RO")} {order.currency}
                 </span>
-                {order.status === "paid" && !order.listing_hidden && (
+                {order.status === "paid" && order.listing_open && (
                   <Link
                     to={`/anunturi/${order.listing_id}`}
                     className="flex items-center gap-1 text-sm font-medium text-primary hover:underline"
@@ -132,7 +132,7 @@ export function MyOrdersPage() {
                 )}
               </div>
 
-              {order.status === "paid" && order.listing_hidden && <HiddenListingFiles listingId={order.listing_id} />}
+              {order.status === "paid" && !order.listing_open && <HiddenListingFiles listingId={order.listing_id} />}
               {order.children.map((child) => (
                 <div key={child.listing_id} className="space-y-2 border-t border-outline-variant pt-3">
                   <p className="truncate text-sm font-semibold text-on-surface">{child.title}</p>

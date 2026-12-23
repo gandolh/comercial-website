@@ -54,3 +54,15 @@ All settled. None is open.
   mele, on a phone.
 - With the file list answering 503 the order shows the message, and the button loads the list.
 - `npm run check` exits 0. Deploy step: the API, then the web app, the owner's.
+
+## Outcome (2026-12-23)
+
+- `GET /orders`, `GET /orders/:id` and the checkout and mark-paid replies carry `listing_open`: active, not expired
+  (`datetime(expires_at)`) and not deleted. The listing's page still answers 404 to everyone but its seller.
+- When it is false, Comenzile mele and the page after paying show the title as plain text and list the files under it.
+- A file list that fails to load says "Nu am putut încărca fișierele." with "Încearcă din nou".
+- `frontend/e2e/bought-files.spec.ts` (phone size): buy, pause as the seller, fail the file list, retry, download from
+  both pages. The stub in `orders.spec.ts` now answers `listing_open: false` with `listing_hidden: true`, as the API does.
+- `verify-orders`: no action changed (the new field is read only); runs as recorded, then synced.
+- `docs/user-flows.md`: the dead end after paying is gone from the chart.
+- Deploy, the owner's: `node cli.ts piataro all` from vps-deploy.

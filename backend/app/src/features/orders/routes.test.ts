@@ -136,6 +136,39 @@ describe("the fake purchase", () => {
     expect(one.json<{ listing_title: string }>().listing_title).toBe("Pachet plătit");
   });
 
+  it("says on each order whether the listing's page can be opened", async () => {
+    await seed();
+    const created = await t.app.inject({
+      method: "POST",
+      url: "/orders",
+      headers: t.bearer("buyer"),
+      payload: { listing_id: "paid" },
+    });
+    const { order } = created.json<{ order: { id: string; listing_open: boolean } }>();
+    expect(order.listing_open).toBe(true);
+    const open = async () => {
+      const list = await t.app.inject({ method: "GET", url: "/orders", headers: t.bearer("buyer") });
+      const one = await t.app.inject({ method: "GET", url: `/orders/${order.id}`, headers: t.bearer("buyer") });
+      return [
+        list.json<{ listing_open: boolean }[]>()[0]?.listing_open,
+        one.json<{ listing_open: boolean }>().listing_open,
+      ];
+    };
+    const set = (values: Record<string, unknown>) =>
+      t.ctx.db.updateTable("listings").set(values).where("id", "=", "paid").execute();
+    const later = new Date(Date.now() + 86400_000).toISOString();
+    // An hour ago in ISO text: as text it can sort after SQLite's datetime('now') on the same day.
+    const earlier = new Date(Date.now() - 3600_000).toISOString();
+
+    expect(await open()).toEqual([true, true]);
+    await set({ active: 0 });
+    expect(await open()).toEqual([false, false]);
+    await set({ active: 1, expires_at: earlier });
+    expect(await open()).toEqual([false, false]);
+    await set({ expires_at: later, deleted_at: new Date().toISOString() });
+    expect(await open()).toEqual([false, false]);
+  });
+
   it("has no payment webhook any more", async () => {
     await seed();
     const res = await t.app.inject({ method: "POST", url: "/orders/webhook", payload: { order_id: "x", paid: true } });

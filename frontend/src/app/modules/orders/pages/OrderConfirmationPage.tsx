@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "@core/lib/router";
 import { ordersService, type Order } from "../services/orders.service";
+import { HiddenListingFiles } from "../components/HiddenListingFiles";
 import { serverDate } from "@core/lib/formatters";
 
 function useOrderIdFromUrl(): string | null {
@@ -138,7 +139,19 @@ export function OrderConfirmationPage() {
       </div>
 
       <div className="flex flex-col gap-3">
-        {isPaid && !order.listing_hidden && (
+        {isPaid && !order.listing_open && (
+          <div className="space-y-3 rounded-2xl bg-surface-container p-5">
+            {order.listing_title && <h2 className="truncate font-semibold text-on-surface">{order.listing_title}</h2>}
+            <HiddenListingFiles listingId={order.listing_id} />
+            {order.children.map((child) => (
+              <div key={child.listing_id} className="space-y-2 border-t border-outline-variant pt-3">
+                <p className="truncate text-sm font-semibold text-on-surface">{child.title}</p>
+                <HiddenListingFiles listingId={child.listing_id} />
+              </div>
+            ))}
+          </div>
+        )}
+        {isPaid && order.listing_open && (
           <Link
             to={listingHref}
             className="flex items-center justify-center gap-2 rounded-control bg-action-fill px-6 py-3 font-semibold text-on-action-fill transition-opacity hover:opacity-90"

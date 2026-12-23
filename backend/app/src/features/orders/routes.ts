@@ -2,7 +2,8 @@ import type { FastifyPluginAsyncZod } from "@fastify/type-provider-zod";
 import { z } from "zod";
 import { AppError } from "../../lib/api-error.js";
 import type { OrdersTable } from "../../db/schema.js";
-import type { Selectable } from "kysely";
+import { sql, type Selectable } from "kysely";
+import { expiryIs } from "../../db/listings-store.js";
 import { splitOrderAmount } from "../../lib/payout-fee.js";
 import type { AppContext } from "../../context.js";
 import { BundlesRepository } from "../../db/bundles-store.js";
@@ -34,6 +35,7 @@ const orderSchema = z.object({
   paid_at: z.string().nullable(),
   listing_title: z.string().nullable(),
   listing_hidden: z.boolean(),
+  listing_open: z.boolean(),
   files_updated_at: z.string().nullable(),
   children: z.array(z.object({ listing_id: z.string(), title: z.string() })),
 });
@@ -47,6 +49,8 @@ const markPaidReplySchema = z.object({ message: z.string(), order: orderSchema }
 interface OrderedListing {
   title: string;
   hidden: boolean;
+  /** Its page can be opened by others than the seller: active, not expired, not deleted. */
+  open: boolean;
   filesUpdatedAt: string | null;
 }
 
@@ -94,6 +98,7 @@ function toOrderResponse(
     paid_at: row.paid_at ?? null,
     listing_title: listing?.title ?? null,
     listing_hidden: listing?.hidden ?? false,
+    listing_open: listing?.open ?? false,
     files_updated_at: filesUpdatedAfterPaying(row, listing, children),
     children: children.map(({ listing_id, title }) => ({ listing_id, title })),
   };
@@ -103,13 +108,19 @@ async function orderedListings(ctx: AppContext, listingIds: string[]): Promise<M
   if (listingIds.length === 0) return new Map();
   const rows = await ctx.db
     .selectFrom("listings")
-    .select(["id", "title", "deleted_at", "files_updated_at"])
+    .select(["id", "title", "active", "deleted_at", "files_updated_at"])
+    .select(sql<number>`${sql.raw(expiryIs(">"))}`.as("unexpired"))
     .where("id", "in", listingIds)
     .execute();
   return new Map(
     rows.map((row) => [
       row.id,
-      { title: row.title, hidden: row.deleted_at !== null, filesUpdatedAt: row.files_updated_at },
+      {
+        title: row.title,
+        hidden: row.deleted_at !== null,
+        open: Boolean(row.active) && Boolean(row.unexpired) && row.deleted_at === null,
+        filesUpdatedAt: row.files_updated_at,
+      },
     ]),
   );
 }
@@ -145,6 +156,7 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
       const listing = await ctx.db
         .selectFrom("listings")
         .select(["id", "user_id", "title", "price_ron", "active", "files_updated_at"])
+        .select(sql<number>`${sql.raw(expiryIs(">"))}`.as("unexpired"))
         .where("id", "=", listingId)
         .where("deleted_at", "is", null)
         .executeTakeFirst();
@@ -157,7 +169,12 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
         throw AppError.validation("Nu poți cumpăra propriul anunț");
       }
 
-      const ordered = { title: listing.title, hidden: false, filesUpdatedAt: listing.files_updated_at };
+      const ordered = {
+        title: listing.title,
+        hidden: false,
+        open: Boolean(listing.unexpired),
+        filesUpdatedAt: listing.files_updated_at,
+      };
 
       const existingOrder = await ctx.db
         .selectFrom("orders")

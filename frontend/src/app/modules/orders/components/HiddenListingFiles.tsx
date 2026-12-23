@@ -13,6 +13,20 @@ export function HiddenListingFiles({ listingId }: HiddenListingFilesProps) {
   const files = useQuery({ queryKey: ["listing-assets", listingId], queryFn: () => fetchListingAssets(listingId) });
   const [savingId, setSavingId] = useState<string | null>(null);
 
+  if (files.isError && !files.data) {
+    return (
+      <div
+        role="alert"
+        className="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant pt-3 text-sm"
+      >
+        <span className="text-on-surface-variant">{t("orders.list.filesError")}</span>
+        <button type="button" onClick={() => void files.refetch()} className="font-medium text-primary hover:underline">
+          {t("orders.list.retry")}
+        </button>
+      </div>
+    );
+  }
+
   if (!files.data || files.data.length === 0) return null;
 
   const save = async (assetId: string, filename: string) => {

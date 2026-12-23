@@ -615,7 +615,7 @@ From a dependency audit. `semver` 7.8.1 to 7.8.6 (GHSA-rfgr-cjwv-66j6), in `back
 An agent read this repo and ran it on made-up data, and each finding was checked again in the code before it became a
 brief. Nothing was built.
 
-- [Task 65](briefs/todo/65-a-buyer-reaches-the-files-of-a-paused-listing.md), A buyer reaches the files of a paused
+- [Task 65](briefs/done/65-a-buyer-reaches-the-files-of-a-paused-listing.md), A buyer reaches the files of a paused
   listing: a paid file stays downloadable from Comenzile mele when the seller pauses the listing or it expires.
 - [Task 66](briefs/done/66-the-account-page-shows-and-keeps-the-whole-profile.md), The account page shows and keeps
   the whole profile: saving your name no longer empties your bio, and a restart of the server no longer signs you out.
@@ -739,3 +739,9 @@ popup stays shut until something is typed ([search](wiki/search.md)). `piataro a
 `features/ownership.test.ts` asks every route that changes a listing, or reaches into a conversation, as a stranger, and
 fails when such a route has no line ([brief 72](briefs/done/72-a-table-test-over-the-routes-that-change-a-listing.md)).
 No deploy.
+
+## 2026-12-23 — Bought files stay reachable
+
+Each order says whether its listing's page can be opened. When it can't, Comenzile mele and the page after paying list
+the files under the order, and a list that fails to load offers a retry
+([brief 65](briefs/done/65-a-buyer-reaches-the-files-of-a-paused-listing.md)). `piataro all`.

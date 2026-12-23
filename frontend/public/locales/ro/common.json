@@ -503,7 +503,9 @@
       "loading": "Se încarcă comenzile…",
       "downloadActionNamed": "Descarcă „{{title}}”",
       "filesUpdated": "Fișiere actualizate pe {{date}}",
-      "downloadError": "Nu am putut descărca fișierul. Încearcă din nou."
+      "downloadError": "Nu am putut descărca fișierul. Încearcă din nou.",
+      "filesError": "Nu am putut încărca fișierele.",
+      "retry": "Încearcă din nou"
     },
     "confirmation": {
       "loading": "Se verifică plata...",
