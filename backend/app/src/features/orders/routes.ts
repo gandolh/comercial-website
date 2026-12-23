@@ -2,12 +2,13 @@ import type { FastifyPluginAsyncZod } from "@fastify/type-provider-zod";
 import { z } from "zod";
 import { AppError } from "../../lib/api-error.js";
 import type { OrdersTable } from "../../db/schema.js";
+import { writeTransaction, type Db } from "../../db/index.js";
 import { sql, type Selectable } from "kysely";
 import { expiryIs } from "../../db/listings-store.js";
 import { splitOrderAmount } from "../../lib/payout-fee.js";
 import type { AppContext } from "../../context.js";
 import { BundlesRepository } from "../../db/bundles-store.js";
-import { FakePaymentProvider, canDownloadListing, isFree } from "./service.js";
+import { FakePaymentProvider, isFree } from "./service.js";
 import type { CheckoutResult, PaymentProvider } from "./service.js";
 import { requireUserId } from "../../plugins/auth.js";
 
@@ -125,21 +126,100 @@ async function orderedListings(ctx: AppContext, listingIds: string[]): Promise<M
   );
 }
 
-/** The children of a paid bundle order that its buyer may download, hidden bundle or not. */
-async function downloadableChildren(ctx: AppContext, row: Selectable<OrdersTable>): Promise<OrderedChild[]> {
+/** The listings that a paid order of a bundle holds, those the seller has deleted since included. */
+async function orderedChildren(ctx: AppContext, row: Selectable<OrdersTable>): Promise<OrderedChild[]> {
   if (row.status !== "paid") return [];
-  const children = await new BundlesRepository(ctx.db).getBundleChildrenIncludingHidden(row.listing_id);
-  const allowed: OrderedChild[] = [];
-  for (const child of children) {
-    if (await canDownloadListing(ctx, row.buyer_user_id, child))
-      allowed.push({ listing_id: child.id, title: child.title, filesUpdatedAt: child.files_updated_at });
-  }
-  return allowed;
+  return await ctx.db
+    .selectFrom("order_items")
+    .innerJoin("listings", "listings.id", "order_items.listing_id")
+    .select(["listings.id as listing_id", "listings.title", "listings.files_updated_at as filesUpdatedAt"])
+    .where("order_items.order_id", "=", row.id)
+    .orderBy("order_items.position")
+    .execute();
 }
 
 async function withTitle(ctx: AppContext, row: Selectable<OrdersTable>) {
   const listings = await orderedListings(ctx, [row.listing_id]);
-  return toOrderResponse(row, listings.get(row.listing_id), await downloadableChildren(ctx, row));
+  return toOrderResponse(row, listings.get(row.listing_id), await orderedChildren(ctx, row));
+}
+
+/**
+ * The buyer's order of the listing: the paid one, or the waiting one at today's price, or a new one. While it waits, its
+ * list only grows, because the payment page of an earlier press can still be open.
+ */
+async function placeOrder(trx: Db, userId: string, listingId: string) {
+  const listing = await trx
+    .selectFrom("listings")
+    .select(["id", "user_id", "title", "price_ron", "active", "is_bundle", "files_updated_at"])
+    .select(sql<number>`${sql.raw(expiryIs(">"))}`.as("unexpired"))
+    .where("id", "=", listingId)
+    .where("deleted_at", "is", null)
+    .executeTakeFirst();
+  if (!listing) throw AppError.notFound();
+  if (!listing.active) throw AppError.validation("Anunțul nu este activ");
+  if (isFree(listing.price_ron)) {
+    throw AppError.validation("Anunțul este gratuit — descărcarea nu necesită plată");
+  }
+  if (listing.user_id === userId) {
+    throw AppError.validation("Nu poți cumpăra propriul anunț");
+  }
+
+  const ordered: OrderedListing = {
+    title: listing.title,
+    hidden: false,
+    open: Boolean(listing.unexpired),
+    filesUpdatedAt: listing.files_updated_at,
+  };
+
+  const existing = await trx
+    .selectFrom("orders")
+    .selectAll()
+    .where("buyer_user_id", "=", userId)
+    .where("listing_id", "=", listingId)
+    .where("status", "in", ["pending", "paid"])
+    .orderBy("created_at", "desc")
+    .executeTakeFirst();
+  if (existing?.status === "paid") return { order: existing, ordered };
+
+  // After the paid order: its buyer keeps what they have. A waiting one is not paid for past the listing's date.
+  if (!listing.unexpired) throw AppError.validation("Anunțul nu este activ");
+
+  const amount = listing.price_ron as number;
+  const order = existing
+    ? await trx
+        .updateTable("orders")
+        .set({ amount_ron: amount })
+        .where("id", "=", existing.id)
+        .returningAll()
+        .executeTakeFirstOrThrow()
+    : await trx
+        .insertInto("orders")
+        .values({
+          buyer_user_id: userId,
+          listing_id: listingId,
+          seller_user_id: listing.user_id,
+          amount_ron: amount,
+          currency: "RON",
+          status: "pending",
+          provider: psp.name,
+        })
+        .returningAll()
+        .executeTakeFirstOrThrow();
+
+  if (listing.is_bundle) await addBundleListings(trx, order.id, listingId);
+  return { order, ordered };
+}
+
+async function addBundleListings(trx: Db, orderId: string, bundleId: string): Promise<void> {
+  const held = await trx.selectFrom("order_items").select("listing_id").where("order_id", "=", orderId).execute();
+  const heldIds = new Set(held.map((item) => item.listing_id));
+  const children = await new BundlesRepository(trx).getBundleChildren(bundleId);
+  const added = children.filter((child) => !heldIds.has(child.id));
+  if (added.length === 0) return;
+  await trx
+    .insertInto("order_items")
+    .values(added.map((child, i) => ({ order_id: orderId, listing_id: child.id, position: held.length + i })))
+    .execute();
 }
 
 export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) => {
@@ -153,102 +233,42 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
       const userId = requireUserId(request);
       const { listing_id: listingId, return_url, cancel_url } = request.body;
 
-      const listing = await ctx.db
-        .selectFrom("listings")
-        .select(["id", "user_id", "title", "price_ron", "active", "files_updated_at"])
-        .select(sql<number>`${sql.raw(expiryIs(">"))}`.as("unexpired"))
-        .where("id", "=", listingId)
-        .where("deleted_at", "is", null)
-        .executeTakeFirst();
-      if (!listing) throw AppError.notFound();
-      if (!listing.active) throw AppError.validation("Anunțul nu este activ");
-      if (isFree(listing.price_ron)) {
-        throw AppError.validation("Anunțul este gratuit — descărcarea nu necesită plată");
-      }
-      if (listing.user_id === userId) {
-        throw AppError.validation("Nu poți cumpăra propriul anunț");
-      }
-
-      const ordered = {
-        title: listing.title,
-        hidden: false,
-        open: Boolean(listing.unexpired),
-        filesUpdatedAt: listing.files_updated_at,
-      };
-
-      const existingOrder = await ctx.db
-        .selectFrom("orders")
-        .selectAll()
-        .where("buyer_user_id", "=", userId)
-        .where("listing_id", "=", listingId)
-        .where("status", "in", ["pending", "paid"])
-        .orderBy("created_at", "desc")
-        .executeTakeFirst();
-
-      if (existingOrder?.status === "paid") {
+      // The order and its listings, or neither.
+      const { order: placed, ordered } = await writeTransaction(ctx.db, (trx) => placeOrder(trx, userId, listingId));
+      if (placed.status === "paid") {
         return reply.status(200).send({
-          order: toOrderResponse(existingOrder, ordered),
+          order: toOrderResponse(placed, ordered),
           checkout_url: null,
           already_paid: true,
         });
       }
 
-      // After the paid order: its buyer keeps what they have. A waiting one is not paid for past the listing's date.
-      if (!listing.unexpired) throw AppError.validation("Anunțul nu este activ");
-
       const baseUrl = ctx.config.publicBaseUrl ?? "http://localhost:5173";
       const returnUrl = return_url ?? `${baseUrl}/comenzi/confirmare`;
       const cancelUrl = cancel_url ?? `${baseUrl}/anunturi/${listingId}`;
 
-      let orderId: string;
-      if (existingOrder && existingOrder.status === "pending") {
-        orderId = existingOrder.id;
-        await ctx.db
-          .updateTable("orders")
-          .set({ amount_ron: listing.price_ron as number })
-          .where("id", "=", orderId)
-          .execute();
-      } else {
-        const insertResult = await ctx.db
-          .insertInto("orders")
-          .values({
-            buyer_user_id: userId,
-            listing_id: listingId,
-            seller_user_id: listing.user_id,
-            amount_ron: listing.price_ron as number,
-            currency: "RON",
-            status: "pending",
-            provider: psp.name,
-          })
-          .returning("id")
-          .executeTakeFirst();
-
-        if (!insertResult?.id) throw AppError.internal();
-        orderId = insertResult.id;
-      }
-
       let checkoutResult: CheckoutResult;
       try {
         checkoutResult = await psp.createCheckout({
-          orderId,
-          amountRon: listing.price_ron as number,
-          listingTitle: listing.title,
+          orderId: placed.id,
+          amountRon: placed.amount_ron,
+          listingTitle: ordered.title,
           returnUrl,
           cancelUrl,
         });
       } catch (err) {
         // The order goes on waiting: another tab may have paid it meanwhile, and the next press finds it.
-        request.log.error({ err, orderId }, "could not open a checkout");
+        request.log.error({ err, orderId: placed.id }, "could not open a checkout");
         throw AppError.internal();
       }
 
       await ctx.db
         .updateTable("orders")
         .set({ provider_ref: checkoutResult.providerRef })
-        .where("id", "=", orderId)
+        .where("id", "=", placed.id)
         .execute();
 
-      const order = await ctx.db.selectFrom("orders").selectAll().where("id", "=", orderId).executeTakeFirstOrThrow();
+      const order = await ctx.db.selectFrom("orders").selectAll().where("id", "=", placed.id).executeTakeFirstOrThrow();
 
       return reply.status(201).send({
         order: toOrderResponse(order, ordered),
@@ -272,7 +292,7 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
       const listings = await orderedListings(ctx, [...new Set(rows.map((row) => row.listing_id))]);
       const orders = [];
       for (const row of rows) {
-        orders.push(toOrderResponse(row, listings.get(row.listing_id), await downloadableChildren(ctx, row)));
+        orders.push(toOrderResponse(row, listings.get(row.listing_id), await orderedChildren(ctx, row)));
       }
       return reply.send(orders);
     },

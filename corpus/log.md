@@ -773,3 +773,9 @@ When a payment page can't be opened, the order stays `pending` and the error is 
 An expired listing can't be bought, Activate on one says to renew it first, a price of 0 reads "Gratuit" everywhere a
 price is shown, and signing in from a listing leads back to it
 ([brief 92](briefs/done/92-buying-and-activating-look-at-the-date.md)). `piataro all`.
+
+## 2026-12-23 — An order remembers the listings it paid for
+
+An order of a bundle keeps its own list, `order_items`, written with the order in one transaction, and a buyer's access is
+read from it. It grows while the order waits and stays as it is once paid, so the seller changes the bundle freely
+([bundles](wiki/bundles.md)). `piataro all`, with a copy of the database first: it has a migration.

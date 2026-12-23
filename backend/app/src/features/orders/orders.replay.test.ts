@@ -1,6 +1,10 @@
 import { mkdirSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
+import { Worker } from "node:worker_threads";
+import { sql } from "kysely";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { buildApp } from "../../app.js";
 import { startTestApp } from "../../testing/test-app.js";
 import { FakePaymentProvider } from "./service.js";
 
@@ -89,8 +93,50 @@ async function openShop(files = 1) {
     payOut: async (request: string) =>
       (await send("seller", "POST", "/me/payouts", { request_id: `request-${request}` })).statusCode,
     balance: async () => (await read<{ balance_ron: number }>("seller", "GET", "/me/earnings")).balance_ron,
+    /** The seller's copies of the listing under these ids, sold together as this one. */
+    sellAsBundle: async (...children: string[]) => {
+      const listing = await t.ctx.db
+        .selectFrom("listings")
+        .selectAll()
+        .where("id", "=", "pack")
+        .executeTakeFirstOrThrow();
+      await t.ctx.db
+        .insertInto("listings")
+        .values(children.map((id) => ({ ...listing, id })))
+        .execute();
+      await read("seller", "POST", "/listings/pack/bundle-items", { child_listing_ids: children });
+    },
+    pressBuyIn: (app: typeof t.app) =>
+      app.inject({ method: "POST", url: "/orders", headers: t.bearer("buyer"), payload: { listing_id: "pack" } }),
+    items: () => t.ctx.db.selectFrom("order_items").select(["order_id", "listing_id"]).orderBy("position").execute(),
+    app: t.app,
+    config: t.config,
+    db: t.ctx.db,
     close: () => t.app.close(),
   };
+}
+
+/**
+ * A second process that has pressed Buy for the same buyer: it holds the write lock, with the order "first" written and
+ * not committed, and commits `ms` after this resolves.
+ */
+function anotherProcessIsPlacingTheOrder(databasePath: string, ms: number): Promise<void> {
+  const worker = new Worker(
+    `const { workerData, parentPort } = require("node:worker_threads");
+     const db = new (require(workerData.driver))(workerData.databasePath);
+     db.exec("BEGIN IMMEDIATE");
+     db.exec("INSERT INTO orders (id, buyer_user_id, listing_id, seller_user_id, amount_ron) VALUES ('first', 'buyer', 'pack', 'seller', 49)");
+     db.exec("INSERT INTO order_items (order_id, listing_id, position) VALUES ('first', 'a', 0)");
+     parentPort.postMessage("written");
+     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, workerData.ms);
+     db.exec("COMMIT");
+     db.close();`,
+    { eval: true, workerData: { databasePath, ms, driver: createRequire(import.meta.url).resolve("better-sqlite3") } },
+  );
+  return new Promise((resolve, reject) => {
+    worker.once("message", () => resolve());
+    worker.once("error", reject);
+  });
 }
 
 /** The next createCheckout waits, as with a provider on the network, until the test makes it fail. */
@@ -240,6 +286,48 @@ describe("what holds today", () => {
     const [tabA, tabB] = await Promise.all([shop.pressBuy(), shop.pressBuy()]);
     expect(tabB.order.id).toBe(tabA.order.id);
     expect(await shop.orders()).toHaveLength(1);
+  });
+
+  it("orders-in-steps: Buy pressed at once in two apps on one database makes one order, each listing in it once", async () => {
+    await shop.sellAsBundle("a", "b");
+    const { app: other } = await buildApp(shop.config, { ward: null });
+
+    const answers = await Promise.all([shop.pressBuyIn(shop.app), shop.pressBuyIn(other)]);
+
+    expect(answers.map((answer) => answer.statusCode)).toEqual([201, 201]);
+    const [order, ...more] = await shop.db.selectFrom("orders").select("id").execute();
+    expect(more).toEqual([]);
+    expect(await shop.items()).toEqual([
+      { order_id: order?.id, listing_id: "a" },
+      { order_id: order?.id, listing_id: "b" },
+    ]);
+    await other.close();
+  });
+
+  it("orders-in-steps: Buy waits for another process that is writing the order, and takes that one", async () => {
+    await shop.sellAsBundle("a", "b");
+    await anotherProcessIsPlacingTheOrder(shop.config.databasePath, 300);
+
+    expect((await shop.pressBuy()).order.id).toBe("first");
+
+    expect(await shop.orders()).toHaveLength(1);
+    expect(await shop.items()).toEqual([
+      { order_id: "first", listing_id: "a" },
+      { order_id: "first", listing_id: "b" },
+    ]);
+  });
+
+  it("listings-after: an order whose listings can't be written isn't there either", async () => {
+    await shop.sellAsBundle("a", "b");
+    await sql`create trigger refuse_b before insert on order_items when new.listing_id = 'b'
+      begin select raise(abort, 'refused'); end`.execute(shop.db);
+
+    expect(await shop.pressBuyAndFail()).toBe(500);
+
+    expect([await shop.orders(), await shop.items()]).toEqual([[], []]);
+    await sql`drop trigger refuse_b`.execute(shop.db);
+    await shop.pressBuy();
+    expect(await shop.items()).toHaveLength(2);
   });
 
   it("mark-paid-in-steps: an order paid while Buy is pressed at a new price has its fee from its own amount", async () => {

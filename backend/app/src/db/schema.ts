@@ -155,6 +155,12 @@ export interface OrdersTable {
   seller_net_ron: ColumnType<number | null, number | null | undefined, number | null>;
 }
 
+export interface OrderItemsTable {
+  order_id: string;
+  listing_id: string;
+  position: number;
+}
+
 export interface PayoutsTable {
   id: Generated<string>;
   seller_user_id: string;
@@ -187,6 +193,7 @@ export interface Database {
   conversations: ConversationsTable;
   messages: MessagesTable;
   orders: OrdersTable;
+  order_items: OrderItemsTable;
   reviews: ReviewsTable;
   bundle_items: BundleItemsTable;
   _migrations: MigrationsTable;

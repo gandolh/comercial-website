@@ -18,11 +18,10 @@ interface BundleManagerSectionProps {
   onSaved?: () => void;
 }
 
-/** The API's own sentence when it refuses the list (409, 422), or null when the save failed for another reason. */
+/** The API's own sentence when it refuses the list (422), or null when the save failed for another reason. */
 function refusalOf(error: unknown): string | null {
   if (!isAxiosError<{ error?: string }>(error)) return null;
-  const status = error.response?.status;
-  return status === 409 || status === 422 ? (error.response?.data.error ?? null) : null;
+  return error.response?.status === 422 ? (error.response.data.error ?? null) : null;
 }
 
 export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }: BundleManagerSectionProps) {
@@ -119,7 +118,7 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
           checked={localIsBundle}
           onCheckedChange={() => {
             setChoice(!localIsBundle);
-            // Back to the saved list: a sold bundle that was turned off still has one, and the API keeps it whole.
+            // Back to the saved list, so that the switch turned off and on again changes nothing.
             setLocalSelectedIds(null);
           }}
         />

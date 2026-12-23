@@ -486,10 +486,6 @@ describe("deleting a listing", () => {
     await listing("pack", "Pachet de pensule");
     await listing("child", "Pensula de acuarelă");
     await t.ctx.db.updateTable("listings").set({ is_bundle: 1 }).where("id", "=", "pack").execute();
-    await t.ctx.db
-      .insertInto("bundle_items")
-      .values({ bundle_listing_id: "pack", child_listing_id: "child", position: 0 })
-      .execute();
     const key = "listings/child/assets/brush.zip";
     await t.ctx.db
       .insertInto("listing_assets")
@@ -508,6 +504,7 @@ describe("deleting a listing", () => {
     await t.ctx.db
       .insertInto("orders")
       .values({
+        id: "order",
         buyer_user_id: "buyer",
         listing_id: "pack",
         seller_user_id: "seller",
@@ -516,6 +513,7 @@ describe("deleting a listing", () => {
         provider: "fake",
       })
       .execute();
+    await t.ctx.db.insertInto("order_items").values({ order_id: "order", listing_id: "child", position: 0 }).execute();
 
     expect((await remove("child")).statusCode).toBe(200);
 

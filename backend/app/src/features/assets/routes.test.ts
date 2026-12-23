@@ -355,11 +355,9 @@ describe("a sold listing's last file", () => {
         is_bundle: 1,
       })
       .execute();
-    await t.ctx.db
-      .insertInto("bundle_items")
-      .values({ bundle_listing_id: "bundle", child_listing_id: "paid", position: 0 })
-      .execute();
     await order("bundle", "paid");
+    const { id } = await t.ctx.db.selectFrom("orders").select("id").executeTakeFirstOrThrow();
+    await t.ctx.db.insertInto("order_items").values({ order_id: id, listing_id: "paid", position: 0 }).execute();
 
     expect((await remove(t.app, "a1")).statusCode).toBe(422);
     expect(await files()).toBe(1);

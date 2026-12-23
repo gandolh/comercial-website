@@ -59,12 +59,14 @@ async function createListing(
   return row.id;
 }
 
-async function createPaidOrder(
+async function createBundleOrder(
   db: Kysely<DbSchema>,
+  status: "pending" | "paid",
   buyerUserId: string,
   listingId: string,
   sellerUserId: string,
-): Promise<string> {
+  childListingId: string,
+): Promise<void> {
   const row = await db
     .insertInto("orders")
     .values({
@@ -73,13 +75,13 @@ async function createPaidOrder(
       seller_user_id: sellerUserId,
       amount_ron: 50,
       currency: "RON",
-      status: "paid",
+      status,
       provider: "fake",
-      paid_at: new Date().toISOString(),
+      paid_at: status === "paid" ? new Date().toISOString() : null,
     })
     .returning("id")
     .executeTakeFirstOrThrow();
-  return row.id;
+  await db.insertInto("order_items").values({ order_id: row.id, listing_id: childListingId, position: 0 }).execute();
 }
 
 describe("BundlesRepository", () => {
@@ -144,35 +146,22 @@ describe("BundlesRepository", () => {
   });
 
   describe("hasBundlePurchaseForChild", () => {
-    beforeEach(async () => {
-      await bundlesRepo.setBundleItems(bundleListingId, [childListingId]);
-    });
-
     it("returns true when the buyer has a paid order for the bundle containing the child", async () => {
-      await createPaidOrder(db, buyerUserId, bundleListingId, sellerUserId);
+      await createBundleOrder(db, "paid", buyerUserId, bundleListingId, sellerUserId, childListingId);
 
       const hasAccess = await bundlesRepo.hasBundlePurchaseForChild(buyerUserId, childListingId);
       expect(hasAccess).toBe(true);
     });
 
     it("returns false when the user has NOT purchased the bundle", async () => {
+      await createBundleOrder(db, "paid", buyerUserId, bundleListingId, sellerUserId, childListingId);
+
       const hasAccess = await bundlesRepo.hasBundlePurchaseForChild(nonBuyerUserId, childListingId);
       expect(hasAccess).toBe(false);
     });
 
     it("returns false when the order exists but is only pending (not paid)", async () => {
-      await db
-        .insertInto("orders")
-        .values({
-          buyer_user_id: buyerUserId,
-          listing_id: bundleListingId,
-          seller_user_id: sellerUserId,
-          amount_ron: 200,
-          currency: "RON",
-          status: "pending",
-          provider: "fake",
-        })
-        .execute();
+      await createBundleOrder(db, "pending", buyerUserId, bundleListingId, sellerUserId, childListingId);
 
       const hasAccess = await bundlesRepo.hasBundlePurchaseForChild(buyerUserId, childListingId);
       expect(hasAccess).toBe(false);
@@ -230,7 +219,7 @@ describe("saving a bundle", () => {
     await t.ctx.db
       .insertInto("users")
       .values(
-        ["seller", "stranger", "buyer"].map((id) => ({
+        ["seller", "stranger", "buyer", "second"].map((id) => ({
           id,
           email: `${id}@test.ro`,
           password_hash: "x",
@@ -300,44 +289,52 @@ describe("saving a bundle", () => {
     };
   }
 
-  async function buy(id: string) {
-    const headers = t.bearer("buyer");
+  async function pressBuy(id: string, who = "buyer"): Promise<string> {
+    const headers = t.bearer(who);
     const created = await t.app.inject({ method: "POST", url: "/orders", headers, payload: { listing_id: id } });
-    const orderId = created.json<{ order: { id: string } }>().order.id;
-    const paid = await t.app.inject({ method: "POST", url: `/orders/${orderId}/mark-paid`, headers });
-    expect(paid.statusCode).toBe(200);
+    expect(created.statusCode).toBe(201);
+    return created.json<{ order: { id: string } }>().order.id;
   }
 
-  async function download(id: string): Promise<[number, string]> {
+  async function pay(orderId: string, who = "buyer") {
+    const url = `/orders/${orderId}/mark-paid`;
+    expect((await t.app.inject({ method: "POST", url, headers: t.bearer(who) })).statusCode).toBe(200);
+  }
+
+  async function buy(id: string, who = "buyer") {
+    await pay(await pressBuy(id, who), who);
+  }
+
+  async function download(id: string, who = "buyer"): Promise<[number, string]> {
     const url = `/listings/${id}/assets/file-${id}/download`;
-    const res = await t.app.inject({ method: "GET", url, headers: t.bearer("buyer") });
+    const res = await t.app.inject({ method: "GET", url, headers: t.bearer(who) });
     return [res.statusCode, res.body];
   }
 
+  /** The listings among a, b and c whose file the buyer gets. */
+  async function has(who = "buyer"): Promise<string[]> {
+    const got = [];
+    for (const id of ["a", "b", "c"]) if ((await download(id, who))[0] === 200) got.push(id);
+    return got;
+  }
+
+  const remove = (id: string) =>
+    t.app.inject({ method: "DELETE", url: `/listings/${id}`, headers: t.bearer("seller") });
+
+  /** What is left of a listing: its row, a row marked deleted, or nothing. */
+  async function rowOf(id: string): Promise<"shown" | "hidden" | "gone"> {
+    const row = await t.ctx.db.selectFrom("listings").select("deleted_at").where("id", "=", id).executeTakeFirst();
+    return row === undefined ? "gone" : row.deleted_at === null ? "shown" : "hidden";
+  }
+
   /** A row written straight into the database. */
-  async function storedRow(bundle: string, child: string, position: number) {
-    await t.ctx.db.updateTable("listings").set({ is_bundle: 1 }).where("id", "=", bundle).execute();
+  async function storedRow(bundle: string, child: string, position: number, is_bundle = 1) {
+    await t.ctx.db.updateTable("listings").set({ is_bundle }).where("id", "=", bundle).execute();
     await t.ctx.db
       .insertInto("bundle_items")
       .values({ bundle_listing_id: bundle, child_listing_id: child, position })
       .execute();
   }
-
-  it("refuses to take a listing out once somebody paid, and says why", async () => {
-    await save("pack", ["a", "b"]);
-    await buy("pack");
-
-    expect(await save("pack", ["a"])).toEqual([
-      409,
-      {
-        error:
-          "Pachetul a fost cumpărat, așa că nu mai poți scoate anunțuri din el: cumpărătorii au plătit și pentru ele. " +
-          "Poți adăuga altele.",
-      },
-    ]);
-    expect(await shown("pack")).toEqual({ isBundle: true, children: ["a", "b"] });
-    expect(await download("b")).toEqual([200, "b"]);
-  });
 
   it("answers another seller's listing as it answers an unknown one, and saves nothing", async () => {
     await save("pack", ["a"]);
@@ -353,10 +350,15 @@ describe("saving a bundle", () => {
     expect(await shown("pack")).toEqual({ isBundle: true, children: ["a"] });
   });
 
-  it("turns the bundle off on an empty list, and forgets its listings while nobody has paid", async () => {
+  it("turns the bundle off on an empty list, and forgets its listings, sold or not", async () => {
     await save("pack", ["a", "b"]);
 
     expect(await save("pack", [])).toEqual([200, { bundle_listing_id: "pack", child_listing_ids: [] }]);
+    expect(await shown("pack")).toEqual({ isBundle: false, children: [] });
+
+    await save("pack", ["a", "b"]);
+    await buy("pack");
+    expect((await save("pack", []))[0]).toBe(200);
     expect(await shown("pack")).toEqual({ isBundle: false, children: [] });
   });
 
@@ -367,11 +369,12 @@ describe("saving a bundle", () => {
     expect(await shown("pack")).toEqual({ isBundle: true, children: ["a", "b"] });
   });
 
-  it("leaves the buyer every file after a refused edit and after the bundle is turned off", async () => {
+  it("leaves the buyer every file after a listing is taken out and after the bundle is turned off", async () => {
     await save("pack", ["a", "b"]);
     await buy("pack");
 
-    expect((await save("pack", ["a"]))[0]).toBe(409);
+    expect((await save("pack", ["a"]))[0]).toBe(200);
+    expect(await shown("pack")).toEqual({ isBundle: true, children: ["a"] });
     expect(await download("b")).toEqual([200, "b"]);
     expect((await save("pack", []))[0]).toBe(200);
     expect((await shown("pack")).isBundle).toBe(false);
@@ -381,7 +384,7 @@ describe("saving a bundle", () => {
     ]);
   });
 
-  it("takes one more listing after a payment, and keeps the ones the seller deleted since", async () => {
+  it("takes one more listing after a payment for the buyers to come, and the first one keeps what the seller deleted since", async () => {
     await save("pack", ["a", "b"]);
     await buy("pack");
     await t.app.inject({ method: "DELETE", url: "/listings/a", headers: t.bearer("seller") });
@@ -391,7 +394,7 @@ describe("saving a bundle", () => {
     expect([await download("a"), await download("b"), await download("c")]).toEqual([
       [200, "a"],
       [200, "b"],
-      [200, "c"],
+      [403, expect.any(String)],
     ]);
   });
 
@@ -419,6 +422,114 @@ describe("saving a bundle", () => {
       { error: "Anunțul face parte din pachetul „Anunț pack”, deci nu poate fi și el pachet" },
     ]);
     expect([(await shown("pack")).children, (await shown("c")).isBundle]).toEqual([["c"], false]);
+  });
+
+  it("sells a listing that is no bundle any more by itself, and the bundle's buyers keep theirs", async () => {
+    await save("pack", ["a", "b"]);
+    await buy("pack");
+    expect((await save("pack", []))[0]).toBe(200);
+
+    await buy("pack", "second");
+
+    expect(await download("pack", "second")).toEqual([200, "pack"]);
+    expect([await has("buyer"), await has("second")]).toEqual([["a", "b"], []]);
+  });
+
+  it("sells a listing that is no bundle by itself, whatever rows the database holds", async () => {
+    await storedRow("pack", "a", 0, 0);
+
+    await buy("pack");
+
+    expect([(await download("pack"))[0], await has()]).toEqual([200, []]);
+  });
+
+  it("gives a buyer who pays later the listings of the moment they pressed Buy", async () => {
+    await save("pack", ["a", "b"]);
+    const orderId = await pressBuy("pack");
+    expect((await save("pack", ["a"]))[0]).toBe(200);
+    expect(await has()).toEqual([]);
+
+    await pay(orderId);
+
+    expect(await has()).toEqual(["a", "b"]);
+  });
+
+  it("adds what the bundle holds now when Buy is pressed again on a waiting order, and takes nothing away", async () => {
+    await save("pack", ["a", "b"]);
+    const orderId = await pressBuy("pack");
+    await save("pack", ["c", "b"]);
+    expect(await pressBuy("pack")).toBe(orderId);
+
+    await pay(orderId);
+
+    expect(await has()).toEqual(["a", "b", "c"]);
+    const list = await t.app.inject({ method: "GET", url: "/orders", headers: t.bearer("buyer") });
+    const [order] = list.json<{ children: { listing_id: string }[] }[]>();
+    expect(order?.children.map((child) => child.listing_id)).toEqual(["a", "b", "c"]);
+  });
+
+  it("leaves a paid order as it is when the seller changes the bundle, and sells the new list to the next buyer", async () => {
+    await save("pack", ["a", "b"]);
+    await buy("pack");
+
+    expect((await save("pack", ["b", "c"]))[0]).toBe(200);
+    expect(await shown("pack")).toEqual({ isBundle: true, children: ["b", "c"] });
+    await buy("pack", "second");
+
+    expect([await has("buyer"), await has("second")]).toEqual([
+      ["a", "b"],
+      ["b", "c"],
+    ]);
+  });
+
+  it("hides a listing that is in an order when its seller deletes it, paid or waiting, in the bundle or not", async () => {
+    await save("pack", ["a", "b"]);
+    await buy("pack");
+    await save("pack", ["c"]);
+    await pressBuy("pack", "second");
+    await save("pack", []);
+
+    for (const id of ["a", "b", "c"]) expect((await remove(id)).statusCode).toBe(200);
+
+    expect([await rowOf("a"), await rowOf("b"), await rowOf("c")]).toEqual(["hidden", "hidden", "hidden"]);
+    expect(await has()).toEqual(["a", "b"]);
+  });
+
+  it("deletes a listing for good when it joined the bundle after the only order", async () => {
+    await save("pack", ["a"]);
+    await buy("pack");
+    await save("pack", ["a", "c"]);
+
+    expect((await remove("c")).statusCode).toBe(200);
+
+    expect([await rowOf("c"), (await shown("pack")).children]).toEqual(["gone", ["a"]]);
+  });
+
+  it("sells no listing the seller has deleted, though the bundle still names it", async () => {
+    await save("pack", ["a", "b"]);
+    await buy("pack");
+    await remove("a");
+
+    await buy("pack", "second");
+
+    expect([await has("buyer"), await has("second")]).toEqual([["a", "b"], ["b"]]);
+  });
+
+  it("keeps the last file of a listing that is in an order and no longer in the bundle", async () => {
+    await save("pack", ["a", "b"]);
+    const orderId = await pressBuy("pack");
+    expect((await save("pack", ["b"]))[0]).toBe(200);
+    await t.app.inject({ method: "POST", url: "/listings/a/deactivate", headers: t.bearer("seller") });
+
+    const refused = await t.app.inject({
+      method: "DELETE",
+      url: "/listings/a/assets/file-a",
+      headers: t.bearer("seller"),
+    });
+
+    expect(refused.statusCode).toBe(422);
+    await pay(orderId);
+    expect(await download("a")).toEqual([200, "a"]);
   });
 
   it("keeps the old list whole when the database refuses a row of the new one", async () => {

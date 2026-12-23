@@ -34,8 +34,8 @@ Enforced constraints that define how the marketplace operates. All violations ar
   - keeps its orders (`listing_hidden: true` on each, so Comenzile mele shows the title as plain text and lists the
     files with a download button each), its reviews, its files on disk, the seller's sales and balance, and its
     `published_at`, so it still counts toward that week's limit;
-  - lets only a buyer with a paid order on it, or on a bundle holding it, list (`GET /listings/:id/assets`) and
-    download its files; everyone else, the owner included, gets 404.
+  - lets only a buyer with a paid order on it, or a paid order of a bundle with it in the order's list, list
+    (`GET /listings/:id/assets`) and download its files; everyone else, the owner included, gets 404.
   - `getById` in `db/listings-store.ts` leaves hidden rows out; `getByIdIncludingHidden` is for the buyer's files.
   - also hides (not deletes) a child sold only inside a bundle that has an order; leaves favourites (the stats' count
     and `/me/favorites/ids`); marks its conversation `listing_hidden: true` (no link to its page); sends no first-download

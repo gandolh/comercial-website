@@ -1,5 +1,5 @@
 ---
-summary: Event-template bundles: a listing that sells several child listings at one price, and how buying it grants their downloads, and what a seller may change once it is sold.
+summary: Event-template bundles: a listing that sells several child listings at one price, how an order keeps its own list of them, and what that opens for the buyer.
 updated: 2026-12-23
 ---
 
@@ -19,32 +19,42 @@ machinery instead of duplicating it.
   and creates `bundle_items` (bundle_listing_id, child_listing_id, position; PK on the pair; FKs
   ON DELETE CASCADE). Kysely: `is_bundle` on `ListingsTable`, new `BundleItemsTable`.
 - `db/bundles-store.ts`: `setBundleItems` (checks and saves the list in one transaction), `getBundleChildren` (as
-  listing cards), `hasBundlePurchaseForChild` (JOIN `bundle_items` → `orders` WHERE status='paid'). All of them count
-  only children of the bundle's own seller.
+  listing cards), both only for listings of the bundle's own seller, and `hasBundlePurchaseForChild` (JOIN
+  `order_items` → `orders` WHERE status='paid').
+- Migration `20261223010000_order_items.sql`: `order_items` (order_id, listing_id, position; PK on the first two), the
+  listings that an order of a bundle pays for. It filled the rows of every order there was, whatever its status, from
+  the bundle's list of that day.
 
-## What a bundle may hold, and when it may change
+## What a bundle may hold
 
-`bundle_items` is also the record of what was sold: a buyer's access is read from it, so the list only grows once
-somebody has paid.
-
-| The seller saves | Nobody has paid | Somebody has paid |
-|---|---|---|
-| a longer list | saved | saved; earlier buyers get the new files too |
-| a list without a child it had | saved | 409, with a Romanian sentence the page shows |
-| an empty list | the bundle is off (`is_bundle = 0`), the rows go | the bundle is off, the rows stay |
+`bundle_items` is what the seller sells now. The seller changes it freely, sold or not, and an empty list turns the
+bundle off (`is_bundle = 0`) and removes its rows.
 
 - The children are the seller's own listings, each named once, at most 50. An id that is unknown and an id of somebody
   else's listing get the same 422.
 - A bundle can't be inside a bundle: 422, whether the child is a bundle or the listing itself is in one.
-- A child the seller deleted after the sale stays in the bundle for its buyers. The seller no longer sees it, so a list
-  without it is not a removal.
+
+## What an order of a bundle holds
+
+`order_items` is what a buyer paid for, and the only thing their access is read from.
+
+- Pressing Buy writes the order and the bundle's listings of that moment in one transaction. An order of a single
+  listing has no rows: its own `listing_id` is enough.
+- **While the order waits, its list only grows.** Another press of Buy adds what the bundle holds now and takes nothing
+  away, because the payment page of the first press can still be open.
+- **Once it is paid, the list stays as it is.** A listing that joins the bundle later belongs to later orders. The buyer
+  goes on getting the newer files of the listings they have.
+- **A listing in anybody's order is hidden, never deleted**, whatever the order's status, and keeps its last file
+  (`wasOrdered` in `db/listings-store.ts`).
+- The [verify-orders skill](../../.claude/skills/verify-orders/SKILL.md) checks these rules in every order of steps
+  (`today-bundle`).
 
 ## Download access (the key wiring)
 
 The download-access check in `features/assets/routes.ts` was extended (via a `canDownloadListing()` helper) to
 grant access when, **in order**: the listing is free → the user owns it → the user has a direct paid
-order → the user purchased a **bundle** of the same seller that contains this listing as a child. Additive — direct
-purchases behave exactly as before. See [digital-asset-commerce](digital-asset-commerce.md) for the order/download base.
+order → the listing is in the list of a **bundle** order the user has paid. Additive — direct purchases behave exactly
+as before. See [digital-asset-commerce](digital-asset-commerce.md) for the order/download base.
 
 ## Endpoints
 
@@ -67,8 +77,8 @@ from their own active listings (reuses `useMyListings`, 50 a page with page butt
 and saves via a new `useSetBundleItems` mutation hook wrapping the existing `setBundleItems` service. A
 **price-comparison helper** sums the selected children's prices ("Preț individual total") against the
 bundle's own price and shows the discount % (warns if the bundle price ≥ the sum). i18n `bundles.edit.*`.
-A refused save (409, 422) shows the API's sentence. Switching the bundle on shows the list the API holds, so a sold
-bundle that was turned off comes back with its listings ticked, and Save waits until that list has loaded.
+A refused save (422) shows the API's sentence. Switching the bundle on shows the list the API holds, and Save waits until
+that list has loaded, because an empty list turns the bundle off.
 The bundle's own listings come first, paused and expired ones marked so, and what is ticked stays ticked, and in the
 sum, from one page to the next.
 

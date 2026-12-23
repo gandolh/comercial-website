@@ -293,14 +293,8 @@ describe("a bundle order's files", () => {
         listing("c2", 40, { deleted_at: gone, active: 0 }),
       ])
       .execute();
-    await t.ctx.db
-      .insertInto("bundle_items")
-      .values([
-        { bundle_listing_id: "bundle", child_listing_id: "c1", position: 0 },
-        { bundle_listing_id: "bundle", child_listing_id: "c2", position: 1 },
-      ])
-      .execute();
     const order = (buyer: string, status: string) => ({
+      id: `order-${buyer}`,
       buyer_user_id: buyer,
       listing_id: "bundle",
       seller_user_id: "seller",
@@ -311,6 +305,15 @@ describe("a bundle order's files", () => {
     await t.ctx.db
       .insertInto("orders")
       .values([order("buyer", "paid"), order("other", "pending")])
+      .execute();
+    await t.ctx.db
+      .insertInto("order_items")
+      .values(
+        ["order-buyer", "order-other"].flatMap((order_id) => [
+          { order_id, listing_id: "c1", position: 0 },
+          { order_id, listing_id: "c2", position: 1 },
+        ]),
+      )
       .execute();
 
     const bought = await t.app.inject({ method: "GET", url: "/orders", headers: t.bearer("buyer") });
@@ -365,15 +368,10 @@ describe("an order's files_updated_at", () => {
       .insertInto("listings")
       .values([listing("bought", files.own ?? null), ...children.map((date, i) => listing(`child${i}`, date))])
       .execute();
-    if (children.length > 0) {
-      await t.ctx.db
-        .insertInto("bundle_items")
-        .values(children.map((_, i) => ({ bundle_listing_id: "bought", child_listing_id: `child${i}`, position: i })))
-        .execute();
-    }
     await t.ctx.db
       .insertInto("orders")
       .values({
+        id: "order",
         buyer_user_id: "buyer",
         listing_id: "bought",
         seller_user_id: "seller",
@@ -382,6 +380,12 @@ describe("an order's files_updated_at", () => {
         ...order,
       })
       .execute();
+    if (children.length > 0) {
+      await t.ctx.db
+        .insertInto("order_items")
+        .values(children.map((_, i) => ({ order_id: "order", listing_id: `child${i}`, position: i })))
+        .execute();
+    }
     const res = await t.app.inject({ method: "GET", url: "/orders", headers: t.bearer("buyer") });
     expect(res.statusCode).toBe(200);
     return res.json<{ files_updated_at: string | null }[]>()[0]?.files_updated_at;

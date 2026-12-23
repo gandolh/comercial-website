@@ -70,13 +70,7 @@ export function wasOrdered(listingId: string) {
   const eb = expressionBuilder<Database, never>();
   return eb.or([
     eb.exists(eb.selectFrom("orders").select("orders.id").where("orders.listing_id", "=", listingId)),
-    eb.exists(
-      eb
-        .selectFrom("bundle_items")
-        .innerJoin("orders", "orders.listing_id", "bundle_items.bundle_listing_id")
-        .select("orders.id")
-        .where("bundle_items.child_listing_id", "=", listingId),
-    ),
+    eb.exists(eb.selectFrom("order_items").select("order_id").where("order_items.listing_id", "=", listingId)),
   ]);
 }
 

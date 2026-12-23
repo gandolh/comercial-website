@@ -9,34 +9,12 @@ export class BundlesRepository {
     this.db = db;
   }
 
-  /**
-   * Replaces the bundle's listings; an empty list turns the bundle off. The rows are what its buyers paid for, so after
-   * the first paid order a row may join them and none may leave.
-   */
+  /** Replaces the bundle's listings, and an empty list turns the bundle off. What was sold stays in `order_items`. */
   async setBundleItems(bundleListingId: string, childIds: string[]): Promise<void> {
     await this.db.transaction().execute(async (trx) => {
-      const within = new BundlesRepository(trx);
-      if (childIds.length > 0) await within.assertCanHold(bundleListingId, childIds);
+      if (childIds.length > 0) await new BundlesRepository(trx).assertCanHold(bundleListingId, childIds);
 
-      const paidOrder = await trx
-        .selectFrom("orders")
-        .select("id")
-        .where("listing_id", "=", bundleListingId)
-        .where("status", "=", "paid")
-        .executeTakeFirst();
-
-      if (!paidOrder) {
-        await trx.deleteFrom("bundle_items").where("bundle_listing_id", "=", bundleListingId).execute();
-      } else if (childIds.length > 0) {
-        // The seller no longer sees a deleted listing, so a list without it is not a removal: its row just stays.
-        const current = await within.getBundleChildren(bundleListingId);
-        if (current.some((child) => !childIds.includes(child.id))) {
-          throw AppError.conflict(
-            "Pachetul a fost cumpărat, așa că nu mai poți scoate anunțuri din el: cumpărătorii au plătit și pentru ele. " +
-              "Poți adăuga altele.",
-          );
-        }
-      }
+      await trx.deleteFrom("bundle_items").where("bundle_listing_id", "=", bundleListingId).execute();
 
       await trx
         .updateTable("listings")
@@ -54,11 +32,6 @@ export class BundlesRepository {
             child_listing_id: childId,
             position: idx,
           })),
-        )
-        .onConflict((oc) =>
-          oc
-            .columns(["bundle_listing_id", "child_listing_id"])
-            .doUpdateSet((eb) => ({ position: eb.ref("excluded.position") })),
         )
         .execute();
     });
@@ -96,36 +69,26 @@ export class BundlesRepository {
     }
   }
 
+  /** What the seller sells now: a row that names a deleted listing, or another seller's, counts for nothing. */
   async getBundleChildren(bundleListingId: string): Promise<ListingRow[]> {
-    return await this.children(bundleListingId).where("listings.deleted_at", "is", null).execute();
-  }
-
-  /** Like `getBundleChildren`, but with the children the seller later hid, which a buyer keeps. */
-  async getBundleChildrenIncludingHidden(bundleListingId: string): Promise<ListingRow[]> {
-    return await this.children(bundleListingId).execute();
-  }
-
-  /** A bundle holds its seller's listings only: a row that names another seller's listing counts for nothing. */
-  private children(bundleListingId: string) {
-    return this.db
+    return await this.db
       .selectFrom("bundle_items")
       .innerJoin("listings", "listings.id", "bundle_items.child_listing_id")
       .innerJoin("listings as bundle", "bundle.id", "bundle_items.bundle_listing_id")
       .selectAll("listings")
       .where("bundle_items.bundle_listing_id", "=", bundleListingId)
       .whereRef("listings.user_id", "=", "bundle.user_id")
-      .orderBy("bundle_items.position", "asc");
+      .where("listings.deleted_at", "is", null)
+      .orderBy("bundle_items.position", "asc")
+      .execute();
   }
 
   async hasBundlePurchaseForChild(userId: string, childListingId: string): Promise<boolean> {
     const row = await this.db
-      .selectFrom("bundle_items")
-      .innerJoin("orders", "orders.listing_id", "bundle_items.bundle_listing_id")
-      .innerJoin("listings as bundle", "bundle.id", "bundle_items.bundle_listing_id")
-      .innerJoin("listings as child", "child.id", "bundle_items.child_listing_id")
+      .selectFrom("order_items")
+      .innerJoin("orders", "orders.id", "order_items.order_id")
       .select("orders.id")
-      .where("bundle_items.child_listing_id", "=", childListingId)
-      .whereRef("child.user_id", "=", "bundle.user_id")
+      .where("order_items.listing_id", "=", childListingId)
       .where("orders.buyer_user_id", "=", userId)
       .where("orders.status", "=", "paid")
       .executeTakeFirst();

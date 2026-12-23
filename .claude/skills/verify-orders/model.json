@@ -5,7 +5,8 @@
     "backend/app/src/features/payouts/routes.ts",
     "backend/app/src/features/assets/routes.ts",
     "backend/app/src/features/listings/routes.ts",
-    "backend/app/src/db/listings-store.ts"
+    "backend/app/src/db/listings-store.ts",
+    "backend/app/src/db/bundles-store.ts"
   ],
   "runs": {
     "Orders.today.cfg": "holds",
@@ -16,29 +17,36 @@
     "Orders.today-fake-provider.cfg": "holds",
     "Orders.today-one-tab.cfg": "holds",
     "Orders.today-listing.cfg": "holds",
+    "Orders.today-bundle.cfg": "holds",
     "Orders.orders-in-steps.cfg": "PaysOnce",
+    "Orders.listings-after.cfg": "NothingElseOpens",
     "Orders.mark-paid-in-steps.cfg": "FeeFromTheAmount",
     "Orders.payout-in-steps.cfg": "OnePayoutPerOrder",
     "Orders.old-price.cfg": "AskedIsTheAmount",
     "Orders.old-delete.cfg": "BuyerCanDownload",
     "Orders.old-file.cfg": "BuyerCanDownload",
     "Orders.old-failure.cfg": "PaidStaysPaid",
+    "Orders.bundle-shared-list.cfg": "BuyerHasTheBundle",
+    "Orders.bundle-shared-list-grows.cfg": "NothingElseOpens",
     "Orders.fix-failure.cfg": "holds",
     "Orders.fix-file.cfg": "holds",
     "Orders.fixed.cfg": "holds",
     "Orders.half-waiting-fails.cfg": "PaysOnce",
     "Orders.half-refuse-failed.cfg": "BuyerCanDownload",
-    "Orders.half-file.cfg": "BuyerCanDownload"
+    "Orders.half-file.cfg": "BuyerCanDownload",
+    "Orders.bundle-replaces.cfg": "BuyerHasTheBundle",
+    "Orders.bundle-keeps.cfg": "BuyerHasTheBundle"
   },
   "confirmed": {
     "code": {
-      "backend/app/src/features/orders/routes.ts": "364c3f6e25ce4627eeec5a3cafcad0a4a1c6e8bc",
+      "backend/app/src/features/orders/routes.ts": "ab1b3079ed48c49afb3ce4bca0286a5a8db9ac47",
       "backend/app/src/features/orders/service.ts": "b83fdfcc8b37f97519f5f958218e601335812365",
       "backend/app/src/features/payouts/routes.ts": "6baa05e23e59ec652903982b3cd34151a920008d",
       "backend/app/src/features/assets/routes.ts": "dbe583370beb0dc193a27ade914aba64157f04ad",
       "backend/app/src/features/listings/routes.ts": "3eb112b8624689cebd32e90a8bb3959e5f59fbd1",
-      "backend/app/src/db/listings-store.ts": "d308fd81ab644083ce1bc2ba2af9907aa78f5d7b"
+      "backend/app/src/db/listings-store.ts": "50a9f01ee889aa7ef9f515893479c45b5d8e1c84",
+      "backend/app/src/db/bundles-store.ts": "b156ae39bcdd78d56719c550247a83ea6d8c20d7"
     },
-    "model": "14f26c680613232e49fae7eb849da73c9f8568d934ca14e03ce3048adb66aad1"
+    "model": "8524ebeb0a685dd924172e8d4b9d8398e1b3cfcb3120f83f65b8dad638a875c4"
   }
 }
