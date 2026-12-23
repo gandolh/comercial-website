@@ -51,3 +51,14 @@ All settled. None is open.
 - Removing any one of the 16 checks makes the table fail.
 - A new route that changes a listing fails the test until it has a line.
 - `npm run check` exits 0. Nothing to deploy.
+
+## Outcome (2026-12-23)
+
+- `backend/app/src/features/ownership.test.ts`: 16 lines, each sent by a verified account that is neither the seller nor
+  in the conversation, expecting 403 and unchanged rows. A second test compares the table with the routes the app
+  registers. The two tests that compared two constants are gone from the bundles' test file.
+- Open to every signed-in account, each with its reason in the file: writing to a seller, and posting or deleting one's
+  own review.
+- Each of the 16 checks was taken out once, and the table failed each time. Publishing has a second guard behind its
+  ownership check (the unverified-email one), so the test's accounts are verified.
+- No product code changed. Nothing to deploy.

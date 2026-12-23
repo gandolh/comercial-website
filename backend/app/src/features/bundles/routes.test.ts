@@ -198,24 +198,6 @@ describe("BundlesRepository", () => {
   });
 });
 
-describe("Bundle ownership enforcement (simulated)", () => {
-  it("rejects a caller who does not own the bundle listing", () => {
-    const listing = { user_id: "seller-123" };
-    const callerUserId = "other-user-456";
-
-    const isOwner = listing.user_id === callerUserId;
-    expect(isOwner).toBe(false);
-  });
-
-  it("allows the owner to set bundle items", () => {
-    const listing = { user_id: "seller-123" };
-    const callerUserId = "seller-123";
-
-    const isOwner = listing.user_id === callerUserId;
-    expect(isOwner).toBe(true);
-  });
-});
-
 describe("the bundle items' schema", () => {
   it("answers a repeated listing 422 with its message, before it asks for a session (validation runs first)", async () => {
     const t = await startTestApp();

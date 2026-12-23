@@ -629,7 +629,7 @@ brief. Nothing was built.
   with more than 12 listings can edit, renew and pause all of them.
 - [Task 71](briefs/done/71-long-transfers-finish-or-say-so.md), Long transfers finish or say so: a download survives a
   weak signal, and a file over the limit is refused instead of cut.
-- [Task 72](briefs/todo/72-a-table-test-over-the-routes-that-change-a-listing.md), A table test over the routes that
+- [Task 72](briefs/done/72-a-table-test-over-the-routes-that-change-a-listing.md), A table test over the routes that
   change a listing: the ownership rules of listings, files, pictures, bundles and conversations each have a test.
 - [Task 73](briefs/done/73-the-password-tests-hash-cheaply.md), The password tests hash cheaply: the test of the wrong
   password limit takes a ninth of the processor time.
@@ -733,3 +733,9 @@ The list is checked and saved in one transaction ([bundles](wiki/bundles.md)). `
 
 `GET /listings/suggest` gives the titles of published, unexpired listings, 20 at most, and nothing for an empty `q`; the
 popup stays shut until something is typed ([search](wiki/search.md)). `piataro all`.
+
+## 2026-12-23 — One table test over who may change what
+
+`features/ownership.test.ts` asks every route that changes a listing, or reaches into a conversation, as a stranger, and
+fails when such a route has no line ([brief 72](briefs/done/72-a-table-test-over-the-routes-that-change-a-listing.md)).
+No deploy.
