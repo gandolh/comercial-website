@@ -32,7 +32,7 @@ Start here. Triage on the summary lines; open at most 2–3 pages.
 - [product-ideas](wiki/product-ideas.md) — A brainstorm of product categories and platform features for a Romania-focused digital marketplace.
 - [reviews-ratings](wiki/reviews-ratings.md) — Verified-purchase reviews: a 1-5 star rating plus text, one per buyer per listing, and the average on the listing page.
 - [roman-identity](wiki/roman-identity.md) — The Roman identity since 2026-11-21 (briefs 21-25) — colour roles in both themes (porphyry shell, vexillum red, gold and bronze), the two faces (Cinzel capitals, Alegreya Sans), lining figures, stone-cut radii, porphyry shadows, the primitives' looks, and where the tokens live.
-- [search](wiki/search.md) — Listing search on SQLite FTS5 with diacritics folding ("sablon" matches "șablon").
+- [search](wiki/search.md) — Listing search on SQLite FTS5 with diacritics folding ("sablon" matches "șablon"), and which titles the search box suggests while someone types.
 - [social-media-templates](wiki/social-media-templates.md) — Market research: social-media template packs for Romanian SMBs (platform reach, the price gap between packs and agencies, what to sell).
 - [stack](wiki/stack.md) — The tech stack: the Fastify, Kysely and SQLite backend workspace, the React and Vite frontend, auth and storage, and how they fit.
 - [status](wiki/status.md) — Dated snapshot (2026-11-23) — Mercatus (PiațăRo until 2026-11-21) as a deployed demo; briefs 01-30 are done (one line each), 10-27 wait for a deploy (21-27: the Roman identity and the rename), and the owner's steps.

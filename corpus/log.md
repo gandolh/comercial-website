@@ -728,3 +728,8 @@ sign in: a new password signs out the other devices.
 After the first paid order a seller can add listings to a bundle but not take them out, and an empty list turns the
 bundle off while its buyers keep their files. A bundle holds its seller's own listings, each once, and no other bundle.
 The list is checked and saved in one transaction ([bundles](wiki/bundles.md)). `piataro all`.
+
+## 2026-12-23 — The search box suggests what the search finds
+
+`GET /listings/suggest` gives the titles of published, unexpired listings, 20 at most, and nothing for an empty `q`; the
+popup stays shut until something is typed ([search](wiki/search.md)). `piataro all`.

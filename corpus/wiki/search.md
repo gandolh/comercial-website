@@ -1,6 +1,6 @@
 ---
-summary: Listing search on SQLite FTS5 with diacritics folding ("sablon" matches "șablon").
-updated: 2026-05-29
+summary: Listing search on SQLite FTS5 with diacritics folding ("sablon" matches "șablon"), and which titles the search box suggests while someone types.
+updated: 2026-12-23
 ---
 
 # Search (FTS5, diacritics-folding)
@@ -18,6 +18,16 @@ Listing search uses SQLite **FTS5** with diacritics folding, so `"sablon"` match
   FTS-backed path (when `q` is present) joined back to `listings` with BM25 relevance ranking.
 - Category/price filters and pagination work in both paths; `sort=relevanta` surfaces ranked results.
 - Filter-only browse (no text query) keeps the original query path — no performance regression.
+
+## Suggestions
+
+`GET /listings/suggest?q=&limit=` gives the search box on the home page its titles, through `getSuggestTitles` in
+`db/listings-store.ts`:
+
+- It follows the search's rule: active, not expired (`expiryIs`), not hidden. That holds for the seller too.
+- `limit` is 1 to 20, 20 when it is left out; anything else is 422.
+- An empty `q` gives `[]`, and the popup stays shut until something is typed.
+- It matches the start of the title as typed (`LIKE 'q%'`), without the diacritics folding above.
 
 ## Open questions
 

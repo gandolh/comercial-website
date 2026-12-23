@@ -39,6 +39,7 @@ export function SearchAutocomplete({
   className = "",
 }: SearchAutocompleteProps) {
   const [inputValue, setInputValue] = useState(value ?? "");
+  const [open, setOpen] = useState(false);
   const debouncedQ = useDebouncedValue(inputValue, DEBOUNCE_MS);
 
   const { data, isFetching } = useQuery(titleSuggestQuery(debouncedQ));
@@ -61,6 +62,9 @@ export function SearchAutocomplete({
       onValueChange={(val, details) => (details.reason === "item-press" ? handleSelect(val) : handleChange(val))}
       items={suggestions}
       itemToStringValue={(s) => s}
+      // With nothing typed there is nothing to suggest, so no popup says "Niciun rezultat".
+      open={open && inputValue.trim() !== ""}
+      onOpenChange={setOpen}
       openOnInputClick
     >
       <Autocomplete.InputGroup className={`relative flex items-center gap-2 ${className}`}>

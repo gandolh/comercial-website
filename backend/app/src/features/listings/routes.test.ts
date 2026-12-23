@@ -840,6 +840,43 @@ describe("public listing reads", () => {
     expect(await ids(`/listings?verified=${value}`)).toEqual(["live"]);
   });
 
+  it("suggests the titles of published, unexpired listings only", async () => {
+    await seeded();
+    const aMinuteAgo = new Date(Date.now() - 60_000).toISOString();
+    await t.ctx.db.updateTable("listings").set({ expires_at: aMinuteAgo }).where("id", "=", "expired").execute();
+    await t.ctx.db
+      .insertInto("listings")
+      .values({
+        id: "deactivated",
+        user_id: "seller",
+        title: "Pensule deactivated",
+        description: "Treizeci de pensule de acuarelă, pentru Procreate",
+        price_ron: 50,
+        category: "grafica",
+        expires_at: new Date(Date.now() + 30 * 86400_000).toISOString(),
+        active: 0,
+        published_at: "2026-01-01 10:00:00",
+      })
+      .execute();
+
+    for (const headers of [{}, t.bearer("seller")]) {
+      const res = await t.app.inject({ method: "GET", url: "/listings/suggest?q=pens", headers });
+      expect([res.statusCode, res.json()]).toEqual([200, ["Pensule live"]]);
+    }
+  });
+
+  it("suggests at most 20 titles, and none before a letter is typed", async () => {
+    await seeded();
+    const suggest = async (query: string) => {
+      const res = await t.app.inject({ method: "GET", url: `/listings/suggest?${query}` });
+      return [res.statusCode, res.json()];
+    };
+    expect(await suggest("q=Pens&limit=20")).toEqual([200, ["Pensule live"]]);
+    expect(await suggest("q=Pens&limit=21")).toEqual([422, { error: "Invalid query parameters" }]);
+    expect(await suggest("q=")).toEqual([200, []]);
+    expect(await suggest("q=%20&limit=20")).toEqual([200, []]);
+  });
+
   it.each(["yes", "False", ""])("refuses verified=%j like any other bad filter", async (value) => {
     await seeded();
     const res = await t.app.inject({ method: "GET", url: `/listings?verified=${value}` });
