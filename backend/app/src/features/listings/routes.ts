@@ -17,13 +17,7 @@ import {
 import { AppError } from "../../lib/api-error.js";
 import { canDownloadListing } from "../orders/index.js";
 import { optionalUserId, requireUserId } from "../../plugins/auth.js";
-import {
-  listingCardSchema,
-  listingDetailSchema,
-  listingSchema,
-  listingsPageSchema,
-  sellerPhoneSchema,
-} from "./schemas.js";
+import { listingCardSchema, listingDetailSchema, listingSchema, listingsPageSchema } from "./schemas.js";
 
 export const CreateListingRequestSchema = z
   .object({
@@ -551,34 +545,6 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
       }
 
       return reply.send(cards);
-    },
-  );
-
-  app.get(
-    "/listings/:id/seller-phone",
-    { preHandler: app.authenticate, schema: { params: idParamsSchema, response: { 200: sellerPhoneSchema } } },
-    async (request, reply) => {
-      const userId = requireUserId(request);
-      const { id } = request.params;
-
-      const listing = await repo.getById(id);
-      if (!listing) throw AppError.notFound();
-
-      if (listing.user_id === userId) {
-        throw AppError.forbidden();
-      }
-
-      const seller = await ctx.db
-        .selectFrom("users")
-        .select("phone")
-        .where("id", "=", listing.user_id)
-        .executeTakeFirst();
-
-      if (!seller || !seller.phone) {
-        throw AppError.notFound();
-      }
-
-      return reply.send({ phone: seller.phone });
     },
   );
 };

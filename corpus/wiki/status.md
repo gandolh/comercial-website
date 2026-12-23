@@ -1,6 +1,6 @@
 ---
 summary: Dated snapshot (2026-11-23) — Mercatus (PiațăRo until 2026-11-21) as a deployed demo; briefs 01-30 are done (one line each), 10-27 wait for a deploy (21-27: the Roman identity and the rename), and the owner's steps.
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Status — 2026-11-13
@@ -75,6 +75,7 @@ updates 2026-10-23. On 2026-11-03 the owner decided it becomes a deployed demo
 - 59 (done, ready for deploy): an expired listing leaves the search, the lists and the counts at its hour, and the reminders see the last day. Needs `piataro server`. [Brief 59](../briefs/done/59-an-expired-listing-leaves-the-shop-at-its-hour.md).
 - 73 (done): the password limit tests check a cheap hash, so they take a fraction of the processor time; production hashing is unchanged. No deploy. [Brief 73](../briefs/done/73-the-password-tests-hash-cheaply.md).
 - 58 (done, ready for deploy): a file named with ș, ț or ă downloads, and a missing file counts no download. Needs `piataro server`. [Brief 58](../briefs/done/58-a-file-with-a-romanian-name-downloads.md).
+- 64 (done, ready for deploy): the route that showed a seller's phone number is gone, and tests hold that no reply about a seller carries it. Needs `piataro all`. [Brief 64](../briefs/done/64-the-sellers-phone-route-goes.md)
 - 42 (done, dependency-only): `pino` and the router devtools leave the package files and their knip ignores go. No deploy. [Brief 42](../briefs/done/42-drop-the-two-unused-dependencies-and-their-knip-ignores.md).
 
 ## Owed by the owner

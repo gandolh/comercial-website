@@ -603,7 +603,7 @@ before it became a brief. Nothing was built.
 ## [2026-12-22] todo | Task 64 filed: the seller's phone route goes
 
 The owner decided the question that task 62 had left open: the button that showed a seller's phone number doesn't come
-back, and its route goes. [Task 64](briefs/todo/64-the-sellers-phone-route-goes.md) removes it, and task 62 now points
+back, and its route goes. [Task 64](briefs/done/64-the-sellers-phone-route-goes.md) removes it, and task 62 now points
 there.
 
 ## [2026-12-22] done | Dependencies: faulty packages moved
@@ -701,3 +701,8 @@ and deleting an unsold listing removes its files. `piataro all`.
 ## 2026-12-22 — Brief 62: exports nobody uses go
 
 Ten unused names and six components that were never shown are deleted. Nothing to deploy on its own.
+
+## 2026-12-23 — Brief 64: the seller's phone route goes
+
+The route that answered a seller's number is deleted with its schema and client function; no page called it. Tests hold
+that the listing, the public profile and the conversation replies carry no seller's number. `piataro all`.

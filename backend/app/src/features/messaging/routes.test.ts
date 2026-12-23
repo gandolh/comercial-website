@@ -19,7 +19,7 @@ describe("the message body's schema", () => {
 });
 
 describe("the conversation summary", () => {
-  it("shows the other party's name and avatar only, with the flags as booleans", async () => {
+  it("shows the other party's name and avatar only, never the number, with the flags as booleans", async () => {
     const t = await startTestApp();
     await t.ctx.db
       .insertInto("users")
@@ -68,9 +68,15 @@ describe("the conversation summary", () => {
     expect(Object.keys(summary.counterparty).sort()).toEqual(["avatar_url", "display_name", "id"]);
     expect(summary.counterparty).toMatchObject({ id: "seller", display_name: "Vânzător" });
     expect(JSON.stringify(summary)).not.toContain("seller@test.ro");
-    expect(JSON.stringify(summary)).not.toContain("+40700000000");
+    expect(res.body).not.toContain("700000000");
     expect(summary.listing.seller_verified).toBe(true);
     expect(summary.listing.active).toBe(true);
+    for (const url of ["/conversations", `/conversations/${summary.id}`, `/conversations/${summary.id}/messages`]) {
+      const read = await t.app.inject({ method: "GET", url, headers: t.bearer("buyer") });
+      expect([url, read.statusCode]).toEqual([url, 200]);
+      expect(read.body).toContain(summary.id);
+      expect(read.body).not.toContain("700000000");
+    }
     await t.app.close();
   });
 });

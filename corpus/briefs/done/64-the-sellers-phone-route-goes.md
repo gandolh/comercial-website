@@ -46,3 +46,14 @@ All settled. None is open.
 - `grep -rniE "seller-?phone" backend frontend docs` finds nothing outside `node_modules`.
 - The old address answers 404 to a signed-in buyer.
 - `npm run check` exits 0. Deploy step: `all`, the owner's.
+
+## Outcome (2026-12-23)
+
+- `GET /listings/:id/seller-phone`, `sellerPhoneSchema`, `fetchSellerPhone` and the route's row in the hidden-listings
+  test are gone. No page called them, so nothing looks different.
+- A test holds that no seller's number is in the listing's reply (signed out and signed in), the public profile (the
+  same two) or the conversation (the opening reply, the list, the one conversation and its messages).
+- A one-off test, not kept, got 404 from the old address as a signed-in buyer. A kept one would name the route, which
+  the first acceptance line rules out.
+- `grep -rniE "seller-?phone" backend frontend docs` finds nothing outside `node_modules`, and `npm run check` exits 0.
+  Deploy: `piataro all`.

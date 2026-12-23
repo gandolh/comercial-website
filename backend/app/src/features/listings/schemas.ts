@@ -72,5 +72,3 @@ export const listingDetailSchema = z.object({
   is_bundle: z.boolean(),
   can_download: z.boolean(),
 });
-
-export const sellerPhoneSchema = z.object({ phone: z.string() });

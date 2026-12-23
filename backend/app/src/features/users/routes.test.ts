@@ -103,3 +103,31 @@ describe("the avatar upload", () => {
     await t.app.close();
   });
 });
+
+describe("the public profile", () => {
+  it("does not hold the person's phone number, signed out or signed in", async () => {
+    const t = await startTestApp();
+    await t.ctx.db
+      .insertInto("users")
+      .values([
+        {
+          id: "seller",
+          email: "seller@test.ro",
+          password_hash: "x",
+          email_verified: 1,
+          phone: "+40712345678",
+          phone_verified: 1,
+          display_name: "Vânzător",
+        },
+        { id: "buyer", email: "buyer@test.ro", password_hash: "x", email_verified: 1, phone_verified: 0 },
+      ])
+      .execute();
+
+    for (const headers of [{}, t.bearer("buyer")]) {
+      const res = await t.app.inject({ method: "GET", url: "/users/seller", headers });
+      expect([res.statusCode, res.json().display_name]).toEqual([200, "Vânzător"]);
+      expect(res.body).not.toContain("712345678");
+    }
+    await t.app.close();
+  });
+});

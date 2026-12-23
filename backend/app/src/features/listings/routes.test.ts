@@ -138,6 +138,47 @@ describe("the weekly limit on published listings", () => {
   });
 });
 
+describe("the listing's reply", () => {
+  it("does not hold the seller's phone number, signed out or signed in", async () => {
+    const t = await startTestApp();
+    await t.ctx.db
+      .insertInto("users")
+      .values([
+        {
+          id: "seller",
+          email: "seller@test.ro",
+          password_hash: "x",
+          email_verified: 1,
+          phone: "+40712345678",
+          phone_verified: 1,
+          display_name: "Vânzător",
+        },
+        { id: "buyer", email: "buyer@test.ro", password_hash: "x", email_verified: 1, phone_verified: 0 },
+      ])
+      .execute();
+    await t.ctx.db
+      .insertInto("listings")
+      .values({
+        id: "l1",
+        user_id: "seller",
+        title: "Pensule acuarelă pentru Procreate",
+        description: "Treizeci de pensule de acuarelă",
+        category: "grafica",
+        expires_at: new Date(Date.now() + 86400_000).toISOString(),
+        active: 1,
+      })
+      .execute();
+
+    for (const headers of [{}, t.bearer("buyer")]) {
+      const res = await t.app.inject({ method: "GET", url: "/listings/l1", headers });
+      expect([res.statusCode, res.json().seller.display_name]).toEqual([200, "Vânzător"]);
+      // Without the prefix, so a number rewritten as 07... is caught too.
+      expect(res.body).not.toContain("712345678");
+    }
+    await t.app.close();
+  });
+});
+
 function multipart(filename: string, mime: string, content: string) {
   const boundary = "----mercatus-test";
   const payload = `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${filename}"\r\nContent-Type: ${mime}\r\n\r\n${content}\r\n--${boundary}--\r\n`;
@@ -381,7 +422,6 @@ describe("deleting a listing", () => {
       ["GET", "/listings/sold", buyer],
       ["GET", "/listings/sold", seller],
       ["GET", "/listings/sold/related", {}],
-      ["GET", "/listings/sold/seller-phone", buyer],
       ["GET", "/listings/sold/reviews", {}],
       ["GET", "/listings/sold/bundle-items", {}],
       ["PATCH", "/listings/sold", seller, { title: "Un titlu nou și bun" }],
