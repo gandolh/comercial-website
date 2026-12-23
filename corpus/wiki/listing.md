@@ -42,7 +42,7 @@ A listing is immediately active when created; it becomes invisible to buyers onc
 
 ## Search
 
-Full-text search via `LIKE %q%` on `title` and `description` (no tsvector — SQLite limitation). Category, price range, and date filters applied as SQL WHERE clauses in `ListingsRepository.search()`.
+Full-text search over `title` and `description` through the SQLite FTS5 table `listings_fts`, ranked by BM25 (see [search.md](search.md)). Category, price range, and date filters applied as SQL WHERE clauses in `ListingsRepository.search()`.
 
 ## Endpoints
 

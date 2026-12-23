@@ -43,6 +43,11 @@ export function CookiesPage() {
               purpose="Ține minte că ai răspuns la bannerul de cookie-uri"
               duration="Până ștergi datele site-ului"
             />
+            <CookieRow
+              name="Locul din pagină (în browser)"
+              purpose="Te duce înapoi unde erai când revii la o pagină"
+              duration="Până închizi fila"
+            />
           </div>
           <p className="mt-4">
             Nu folosim cookie-uri de analiză sau de publicitate, așa că alegerea din bannerul de la prima vizită nu
@@ -67,8 +72,8 @@ export function CookiesPage() {
             </li>
           </ul>
           <p className="mt-3">
-            Reține că blocarea cookie-urilor esențiale poate afecta funcționalitatea platformei (de ex., nu te vei putea
-            autentifica).
+            Reține că blocarea cookie-urilor și a datelor de site poate afecta funcționalitatea platformei (de ex., nu
+            te vei putea autentifica).
           </p>
         </Section>
 

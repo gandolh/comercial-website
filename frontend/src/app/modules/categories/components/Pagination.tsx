@@ -19,7 +19,7 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
   }
 
   return (
-    <nav aria-label="Paginare" className="mt-10 flex items-center justify-center gap-4">
+    <nav aria-label="Paginare" className="mt-10 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
       <button
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
@@ -31,7 +31,8 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
         </span>
       </button>
 
-      <div className="flex items-center gap-2">
+      {/* On a phone the numbers take a row of their own, above the two arrows. */}
+      <div className="flex flex-wrap items-center justify-center gap-2 max-md:order-first max-md:basis-full max-md:gap-1">
         {pages.map((p, i) =>
           p === "..." ? (
             <span key={`ellipsis-${i}`} className="px-2 text-on-surface-variant" aria-hidden="true">
@@ -44,7 +45,7 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
               onClick={() => onPageChange(p)}
               aria-label={`Pagina ${p}`}
               aria-current={p === currentPage ? "page" : undefined}
-              className={`h-12 w-12 rounded-full font-semibold transition-colors ${
+              className={`h-12 w-12 rounded-full font-semibold transition-colors max-md:size-11 ${
                 p === currentPage
                   ? "bg-primary-fixed text-on-primary-fixed ring-1 ring-primary ring-inset"
                   : "text-on-surface-variant hover:bg-surface-container"

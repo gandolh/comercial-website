@@ -158,4 +158,30 @@ describe("signing in", () => {
     expect((await signIn("alta-parola")).statusCode).toBe(401);
     await t.app.close();
   });
+
+  it("signs in the account spelled as typed when two differ only in capitals", async () => {
+    const t = await startTestApp();
+    const password_hash = await hashPassword("parola-anei");
+    await t.ctx.db
+      .insertInto("users")
+      .values([
+        { id: "mic", email: "ana@example.com", password_hash, email_verified: 1 },
+        { id: "mare", email: "Ana@example.com", password_hash, email_verified: 1 },
+      ])
+      .execute();
+    const signedIn = async (email: string) => {
+      const answer = await t.app.inject({
+        method: "POST",
+        url: "/auth/login",
+        payload: { email, password: "parola-anei" },
+      });
+      return answer.json<{ user?: { id: string } }>().user?.id;
+    };
+
+    expect(await signedIn("Ana@example.com")).toBe("mare");
+    expect(await signedIn("ana@example.com")).toBe("mic");
+    // Neither is spelled so: the one with the first id, each time.
+    expect([await signedIn("ANA@example.com"), await signedIn("aNa@example.com")]).toEqual(["mare", "mare"]);
+    await t.app.close();
+  });
 });

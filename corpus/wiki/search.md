@@ -14,7 +14,7 @@ Listing search uses SQLite **FTS5** with diacritics folding, so `"sablon"` match
   title + description with tokenizer `unicode61 remove_diacritics 2`, seeds it from existing listings,
   and installs INSERT/UPDATE/DELETE triggers so the index stays in sync automatically — no other module
   needs to know about it.
-- `listings.repo.ts` `search()` splits into two paths: a filter-only Kysely query (no `q`) and an
+- `ListingsRepository.search()` in `db/listings-store.ts` splits into two paths: a filter-only Kysely query (no `q`) and an
   FTS-backed path (when `q` is present) joined back to `listings` with BM25 relevance ranking.
 - Category/price filters and pagination work in both paths; `sort=relevanta` surfaces ranked results.
 - Filter-only browse (no text query) keeps the original query path — no performance regression.
@@ -27,7 +27,7 @@ Listing search uses SQLite **FTS5** with diacritics folding, so `"sablon"` match
 - It follows the search's rule: active, not expired (`expiryIs`), not hidden. That holds for the seller too.
 - `limit` is 1 to 20, 20 when it is left out; anything else is 422.
 - An empty `q` gives `[]`, and the popup stays shut until something is typed.
-- It matches the start of the title as typed (`LIKE 'q%'`), without the diacritics folding above.
+- It matches the start of the title as typed (`LIKE 'q%'`, with `%` and `_` taken as typed), without the diacritics folding above.
 
 ## Open questions
 

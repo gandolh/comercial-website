@@ -519,10 +519,12 @@ export class ListingsRepository {
 
   async getSuggestTitles(q: string, limit: number = 20): Promise<string[]> {
     if (!q.trim()) return [];
+    // `%` and `_` are searched for as typed.
+    const prefix = `${q.replace(/[\\%_]/g, "\\$&")}%`;
     const results = (await this.db
       .selectFrom("listings")
       .select("title")
-      .where("title", "like", `${q}%`)
+      .where(sql<SqlBool>`title LIKE ${prefix} ESCAPE '\\'`)
       .where("deleted_at", "is", null)
       .where(sql<SqlBool>`active = 1`)
       .where(sql.raw<SqlBool>(expiryIs(">")))

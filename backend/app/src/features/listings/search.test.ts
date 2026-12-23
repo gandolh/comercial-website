@@ -125,3 +125,29 @@ describe("GET /listings with a licence that doesn't exist", () => {
     expect(res.statusCode).toBe(422);
   });
 });
+
+describe("the suggestions", () => {
+  it("take % and _ as typed, not as wildcards", async () => {
+    const shop = await startTestApp();
+    await shop.ctx.db.insertInto("users").values({ id: "semne", email: "semne@test.ro", password_hash: "x" }).execute();
+    for (const title of ["50% reducere", "500 de icoane", "a_b fonturi", "axb fonturi", "c\\d pachet"]) {
+      await shop.ctx.db
+        .insertInto("listings")
+        .values({
+          user_id: "semne",
+          title,
+          description: "Un anunț de test pentru sugestii",
+          category: "grafica",
+          expires_at: new Date(Date.now() + 24 * HOUR).toISOString(),
+        })
+        .execute();
+    }
+    const suggest = async (q: string) =>
+      (await shop.app.inject({ url: `/listings/suggest?q=${encodeURIComponent(q)}` })).json<string[]>();
+
+    expect(await suggest("50%")).toEqual(["50% reducere"]);
+    expect(await suggest("a_b")).toEqual(["a_b fonturi"]);
+    expect(await suggest("c\\d")).toEqual(["c\\d pachet"]);
+    await shop.app.close();
+  });
+});

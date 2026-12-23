@@ -50,11 +50,16 @@ export class UsersAuthRepository {
 
   async findByEmail(email: string): Promise<UserRow | undefined> {
     // Capitals don't tell two addresses apart; the index on the column is of this kind.
-    return this.db
-      .selectFrom("users")
-      .selectAll()
-      .where(sql<SqlBool>`email = ${email} COLLATE NOCASE`)
-      .executeTakeFirst();
+    return (
+      this.db
+        .selectFrom("users")
+        .selectAll()
+        .where(sql<SqlBool>`email = ${email} COLLATE NOCASE`)
+        // Should two rows differ only in capitals: the one spelled as typed, else always the same one.
+        .orderBy(sql`email = ${email}`, "desc")
+        .orderBy("id")
+        .executeTakeFirst()
+    );
   }
 
   async findById(id: string): Promise<UserRow | undefined> {

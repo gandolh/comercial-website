@@ -99,9 +99,9 @@ export function SearchAutocomplete({
       </Autocomplete.InputGroup>
 
       <Autocomplete.Portal>
-        <Autocomplete.Positioner sideOffset={8} align="start">
+        <Autocomplete.Positioner sideOffset={8} align="start" className="z-popup">
           <Autocomplete.Popup className="max-h-72 min-w-[320px] overflow-hidden overflow-y-auto rounded-xl border border-outline-variant bg-surface-container-lowest p-1.5 shadow-popup outline-none">
-            <Autocomplete.Empty className="px-4 py-3 text-sm text-on-surface-variant">
+            <Autocomplete.Empty className="px-4 py-3 text-sm text-on-surface-variant empty:p-0">
               {isFetching ? "Se caută..." : "Niciun rezultat"}
             </Autocomplete.Empty>
             <Autocomplete.List>

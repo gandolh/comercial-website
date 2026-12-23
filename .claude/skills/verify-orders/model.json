@@ -35,7 +35,7 @@
       "backend/app/src/features/payouts/routes.ts": "6baa05e23e59ec652903982b3cd34151a920008d",
       "backend/app/src/features/assets/routes.ts": "699792fa0d7c7111d6b82519527a4d4c68ce6974",
       "backend/app/src/features/listings/routes.ts": "4f7c379ba7947963b69c7f0b74de6ec831987c96",
-      "backend/app/src/db/listings-store.ts": "202f5e4a804d5a4fcbf86f39b311b48409b9423c"
+      "backend/app/src/db/listings-store.ts": "a7b01c0f8cc879770ef814e79e160fc5ae64432c"
     },
     "model": "1f9c605870989e72e401bbea2a4df2104ff4f186353a6ff7754d8465158e2ef5"
   }

@@ -207,7 +207,9 @@ export function MyListingsPage() {
                 <div className="flex min-w-0 flex-1 flex-col justify-between py-1">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-on-surface-variant">
-                      <span className="rounded-sm bg-surface-container-high px-2 py-0.5">{listing.category}</span>
+                      <span className="rounded-sm bg-surface-container-high px-2 py-0.5">
+                        {t(`categories.${listing.category}`, listing.category)}
+                      </span>
                     </div>
                     <h2 className="truncate text-lg font-bold text-on-surface">{listing.title}</h2>
                     <div className="text-xl font-extrabold text-gold-ink tabular-nums">

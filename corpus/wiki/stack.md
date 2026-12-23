@@ -34,7 +34,7 @@ plugins; `close-with-grace` 2.5.0 ends the process on SIGTERM.
 - Timestamps: TEXT (ISO 8601 strings)
 - Booleans: INTEGER (0 or 1)
 - UUIDs: TEXT (generated in app code)
-- No partial indexes, no full-text `tsvector` — search done via `LIKE %q%` in repo
+- No partial indexes. No `tsvector`: full-text search is the FTS5 table `listings_fts` ([search.md](search.md))
 
 **Auth:** JWT + Argon2. `core/auth/`. Token carries `user_id`.
 
