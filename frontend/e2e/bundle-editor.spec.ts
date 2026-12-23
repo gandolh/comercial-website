@@ -20,7 +20,11 @@ async function asBundle(page: Page, flag: () => boolean) {
 async function openEditor(page: Page) {
   await openScreen(page, { name: "edit", path: `/anunturi/${IDS.ownListing}/editeaza`, signedIn: true });
   const section = page.locator("section", { has: page.getByRole("button", { name: SAVE }) });
-  return { section, save: section.getByRole("button", { name: SAVE }), toggle: page.getByRole("switch", { name: TOGGLE }) };
+  return {
+    section,
+    save: section.getByRole("button", { name: SAVE }),
+    toggle: page.getByRole("switch", { name: TOGGLE }),
+  };
 }
 
 test("Save stays off until the bundle's list has loaded", async ({ page }) => {

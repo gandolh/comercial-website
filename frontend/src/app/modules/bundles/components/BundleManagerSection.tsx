@@ -31,10 +31,7 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
   const localIsBundle = choice ?? isBundle;
   const [localSelectedIds, setLocalSelectedIds] = useState<string[] | null>(null);
 
-  const {
-    data: existingChildren,
-    isError: childrenFailed,
-  } = useBundleItems(listingId, localIsBundle);
+  const { data: existingChildren, isError: childrenFailed } = useBundleItems(listingId, localIsBundle);
   // An empty list turns the bundle off, so a list that isn't here yet must not be saved as an empty one.
   const listUnknown = localIsBundle && existingChildren === undefined;
 
