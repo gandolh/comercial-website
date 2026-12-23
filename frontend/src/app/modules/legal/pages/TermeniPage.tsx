@@ -1,4 +1,5 @@
 import { PAGE_TITLE } from "@core/components/brand";
+import { DemoNote } from "../components/DemoNote";
 
 export function TermeniPage() {
   return (
@@ -9,6 +10,7 @@ export function TermeniPage() {
             Termeni și condiții
           </h1>
           <p className="text-sm text-on-surface-variant">Ultima actualizare: 1 mai 2026</p>
+          <DemoNote />
         </header>
 
         <Section title="1. Despre Mercatus">

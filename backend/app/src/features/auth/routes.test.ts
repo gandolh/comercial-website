@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { startTestApp } from "../../testing/test-app.js";
 import { buildApp } from "../../app.js";
 import { UsersAuthRepository } from "./store.js";
+import { hashPassword } from "../../lib/tokens.js";
 
 describe("the auth bodies' schemas", () => {
   it("answer a malformed login 422 with the schema's own message", async () => {
@@ -134,5 +135,27 @@ describe("verifying a phone number", () => {
     expect(await p.guess(first.code)).toBe(404);
     expect(await p.guess(second.code)).toBe(200);
     await p.close();
+  });
+});
+
+describe("signing in", () => {
+  it("takes the address in any capitals, and still asks for the right password", async () => {
+    const t = await startTestApp();
+    await t.ctx.db
+      .insertInto("users")
+      .values({
+        id: "ana",
+        email: "ana@example.com",
+        password_hash: await hashPassword("parola-anei"),
+        email_verified: 1,
+      })
+      .execute();
+    const signIn = (password: string) =>
+      t.app.inject({ method: "POST", url: "/auth/login", payload: { email: "Ana@Example.com", password } });
+
+    const right = await signIn("parola-anei");
+    expect([right.statusCode, right.json<{ user?: { id: string } }>().user?.id]).toEqual([200, "ana"]);
+    expect((await signIn("alta-parola")).statusCode).toBe(401);
+    await t.app.close();
   });
 });

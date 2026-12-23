@@ -130,7 +130,7 @@ export function AjutorPage() {
           </span>
           <h2 className={`${PAGE_TITLE} text-xl text-on-secondary-container`}>Nu ai găsit răspunsul?</h2>
           <p className="text-sm text-on-secondary-container/80">
-            Echipa noastră de suport răspunde în 2 zile lucrătoare.
+            Mercatus este o demonstrație, așa că adresa este un exemplu: nu primește e-mailuri.
           </p>
           <a
             href="mailto:suport@mercatus.example"

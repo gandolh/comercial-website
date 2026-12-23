@@ -1,4 +1,5 @@
 import { PAGE_TITLE } from "@core/components/brand";
+import { DemoNote } from "../components/DemoNote";
 
 export function CookiesPage() {
   return (
@@ -8,7 +9,8 @@ export function CookiesPage() {
           <h1 className={`${PAGE_TITLE} text-4xl text-on-surface max-md:text-[28px] max-md:leading-9`}>
             Politică de cookies
           </h1>
-          <p className="text-sm text-on-surface-variant">Ultima actualizare: 1 mai 2026</p>
+          <p className="text-sm text-on-surface-variant">Ultima actualizare: 23 decembrie 2026</p>
+          <DemoNote />
         </header>
 
         <Section title="Ce sunt cookie-urile?">
@@ -19,37 +21,33 @@ export function CookiesPage() {
         </Section>
 
         <Section title="Ce cookie-uri folosim">
-          <div className="space-y-4">
+          <p>Mercatus pune un singur cookie. Restul sunt date pe care site-ul le păstrează în browserul tău.</p>
+          <div className="mt-4 space-y-4">
             <CookieRow
-              name="Esențiale (obligatorii)"
-              purpose="Autentificare, sesiune, securitate CSRF"
-              duration="Sesiune / 30 de zile"
-              canReject={false}
+              name="Conectarea cu Ward (cookie)"
+              purpose="Leagă întoarcerea de pe pagina Ward de conectarea începută aici"
+              duration="Cel mult 10 minute"
             />
             <CookieRow
-              name="Funcționale"
-              purpose="Preferințe UI (limbă, temă), istoricul căutărilor recente"
-              duration="1 an"
-              canReject={true}
+              name="Contul conectat (în browser)"
+              purpose="Te ține conectat între vizite"
+              duration="Până te deconectezi sau până expiră conectarea"
             />
             <CookieRow
-              name="Analitice"
-              purpose="Statistici de trafic anonimizate (pagini vizitate, timp pe site)"
-              duration="90 de zile"
-              canReject={true}
+              name="Tema (în browser)"
+              purpose="Ține minte tema aleasă"
+              duration="Până ștergi datele site-ului"
+            />
+            <CookieRow
+              name="Răspunsul la banner (în browser)"
+              purpose="Ține minte că ai răspuns la bannerul de cookie-uri"
+              duration="Până ștergi datele site-ului"
             />
           </div>
-        </Section>
-
-        <Section title="Cum gestionezi preferințele">
-          <p>
-            La prima vizită pe site, vei vedea un banner de consimțământ care îți permite să accepți sau să respingi
-            cookie-urile opționale. Poți modifica această alegere oricând:
+          <p className="mt-4">
+            Nu folosim cookie-uri de analiză sau de publicitate, așa că alegerea din bannerul de la prima vizită nu
+            schimbă nimic deocamdată.
           </p>
-          <ul className="mt-3 list-inside list-disc space-y-1">
-            <li>Prin butonul „Gestionează cookie-urile" din subsolul paginii</li>
-            <li>Prin setările browserului tău (instrucțiuni mai jos)</li>
-          </ul>
         </Section>
 
         <Section title="Setări browser">
@@ -108,31 +106,10 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function CookieRow({
-  name,
-  purpose,
-  duration,
-  canReject,
-}: {
-  name: string;
-  purpose: string;
-  duration: string;
-  canReject: boolean;
-}) {
+function CookieRow({ name, purpose, duration }: { name: string; purpose: string; duration: string }) {
   return (
     <div className="space-y-1 rounded-xl bg-surface-container p-4">
-      <div className="flex items-center justify-between gap-2">
-        <p className="font-semibold text-on-surface">{name}</p>
-        <span
-          className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-            canReject
-              ? "bg-tertiary-container text-on-tertiary-container"
-              : "bg-secondary-container text-on-secondary-container"
-          }`}
-        >
-          {canReject ? "Opțional" : "Necesar"}
-        </span>
-      </div>
+      <p className="font-semibold text-on-surface">{name}</p>
       <p className="text-sm">
         <span className="text-on-surface-variant">Scop: </span>
         {purpose}

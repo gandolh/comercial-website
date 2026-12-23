@@ -106,3 +106,16 @@ All settled. None is open.
 - On a page with cleared storage, after a visit and an answer to the banner, the browser's own list of cookies is empty
   and its storage holds nothing that the cookie page doesn't name.
 - `npm run check` exits 0. Deploy step: the API and the web app (`piataro all`), the owner's.
+
+## Outcome (2026-12-23)
+
+- `findByEmail` compares with `COLLATE NOCASE`. The test signs in as `Ana@Example.com`: 200 with the right password, 401
+  with a wrong one.
+- The five pages carry the words written above. `legal/components/DemoNote.tsx` is the demo line on Termeni,
+  Confidențialitate and Cookies; the last two are dated 23 decembrie 2026.
+- `e2e/legal-demo.spec.ts` covers the demo line and what the pages no longer say.
+- On a cleared browser, after a visit and an answer to the banner, there is no cookie, and `localStorage` holds only the
+  banner's answer. `sessionStorage` holds `tsr-scroll-restoration-v1_3`, the router's scroll positions for the tab, which
+  the cookie page doesn't name: the acceptance's last storage line is met for everything but that key. The page's text was
+  given letter for letter, so it was left as written.
+- Deploy, the owner's: `node cli.ts piataro all` from vps-deploy.

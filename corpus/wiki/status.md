@@ -81,6 +81,7 @@ updates 2026-10-23. On 2026-11-03 the owner decided it becomes a deployed demo
 - 72 (done): a table test holds that only the seller changes a listing and only its two people reach a conversation. No deploy. [Brief 72](../briefs/done/72-a-table-test-over-the-routes-that-change-a-listing.md).
 - 65 (done, ready for deploy): a buyer downloads bought files from Comenzile mele also when the listing is paused or expired. Needs `piataro all`. [Brief 65](../briefs/done/65-a-buyer-reaches-the-files-of-a-paused-listing.md).
 - 70 (done, ready for deploy): a seller reaches every listing of theirs: page buttons on "Anunțurile mele" and in the bundle editor, and a dashboard section with all that expire within 7 days. Needs `piataro all`. [Brief 70](../briefs/done/70-every-listing-of-yours-can-be-reached.md).
+- 74 (done, ready for deploy): the legal pages say what the demo does, three of them say that it is a demo, and sign-in takes an email in any capitals. Needs `piataro all`. [Brief 74](../briefs/done/74-the-legal-pages-say-less-and-sign-in-ignores-capitals.md).
 
 ## Owed by the owner
 

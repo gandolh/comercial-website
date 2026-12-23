@@ -716,7 +716,7 @@ file (task 91). house-style 1.11.2. Nothing to deploy.
 
 ## 2026-12-23 — Briefs 74, 75 and 92 filed
 
-[74](briefs/todo/74-the-legal-pages-say-less-and-sign-in-ignores-capitals.md): the legal pages say only what is true and
+[74](briefs/done/74-the-legal-pages-say-less-and-sign-in-ignores-capitals.md): the legal pages say only what is true and
 that this is a demo, and sign-in ignores capitals in the address.
 [92](briefs/todo/92-buying-and-activating-look-at-the-date.md): buying and activating look at the listing's date, a price of 0
 reads "Gratuit", and signing in from a listing leads back to it.
@@ -751,3 +751,9 @@ the files under the order, and a list that fails to load offers a retry
 "Anunțurile mele" and the bundle editor have page buttons, the dashboard asks for the listings that expire within 7 days
 (`GET /me/listings?expiring_days=`), the editor shows a bundle's paused and expired listings, and a published listing is
 in the list at once ([brief 70](briefs/done/70-every-listing-of-yours-can-be-reached.md)). `piataro all`.
+
+## 2026-12-23 — The legal pages say less, and sign-in ignores capitals
+
+Confidențialitate, Cookies, Contact and Ajutor lose the retention and answer times and list only what the app keeps,
+Termeni, Confidențialitate and Cookies say that this is a demo, and sign-in takes an email in any capitals
+([brief 74](briefs/done/74-the-legal-pages-say-less-and-sign-in-ignores-capitals.md)). `piataro all`.

@@ -64,15 +64,6 @@ export function ContactPage() {
             Informații obligatorii conform ANSPDCP și legislației privind comerțul electronic (Legea nr. 365/2002).
           </p>
         </section>
-
-        <section className="space-y-3">
-          <h2 className={`${PAGE_TITLE} text-xl text-on-surface`}>Timp de răspuns</h2>
-          <p className="leading-relaxed text-on-surface-variant">
-            Răspundem la toate solicitările în cel mult <strong className="text-on-surface">2 zile lucrătoare</strong>.
-            Solicitările GDPR sunt procesate în termenul legal de 30 de zile. Program suport: Luni–Vineri, 09:00–18:00
-            (EET).
-          </p>
-        </section>
       </div>
     </main>
   );
