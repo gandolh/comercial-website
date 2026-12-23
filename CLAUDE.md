@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Knowledge Base
 
 The project corpus is at `corpus/`. Read `corpus/index.md` first, and `corpus/CLAUDE.md` for its rules: the
-wiki, the numbered briefs (`todo/`, `done/`, `superseded/`) and the immutable sources in `raw/`.
+wiki, the numbered briefs (`todo/`, `blocked/`, `done/`, `superseded/`) and the immutable sources in `raw/`.
 
 ## Project Overview
 
@@ -33,6 +33,8 @@ From the repo root:
 - `npm run check` keeps going after a failing step and prints one line per step, then the end of each failure. The whole
   output stays in `node_modules/.cache/check/last.log`, so read that log rather than running the gate again. While you
   work, `npm run check:fast` and any test file you touched are enough; run the full gate once, after your last change.
+- `.claude/skills/verify-orders/` model-checks orders and payouts. `check:conventions` fails when a file it covers changes:
+  follow its `SKILL.md`, then `node vendor/house-style/bin/check-models.mjs sync verify-orders` (Java 11 or later).
 - `npm run check:fast`: both typechecks, then ESLint on the changed files. The Stop hook runs it from the
   folder of the file you saved, so `backend/` or `frontend/` alone has the same script.
 - `npm run format`: Prettier writes every file it covers (Markdown stays out).

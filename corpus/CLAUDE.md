@@ -16,7 +16,7 @@ corpus/
   lint.sh        health check; --index regenerates the catalog
   log.md         chronological record, newest last, absolute dates
   todos/         captured ideas as prose (pre-spec)
-  briefs/        numbered, immutable work specs: todo/ done/ superseded/
+  briefs/        numbered, immutable work specs: todo/ blocked/ done/ superseded/
   wiki/          the synthesis pages, the actual knowledge base (flat)
   raw/           immutable source documents; read, never edited
   orchestration/ the plan and prompt of the 2026-05-29 build swarm (history)

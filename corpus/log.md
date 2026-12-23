@@ -713,3 +713,12 @@ that the listing, the public profile and the conversation replies carry no selle
 `docs/user-flows.md` charts selling, buying, reviewing and the payout. Two presses of Buy at once make one order. A
 failed checkout can take a paid order with it once the provider can fail (task 90), and a sold listing can lose its last
 file (task 91). house-style 1.11.2. Nothing to deploy.
+
+## 2026-12-23 — Briefs 74, 75 and 92 filed
+
+[74](briefs/todo/74-the-legal-pages-say-less-and-sign-in-ignores-capitals.md): the legal pages say only what is true and
+that this is a demo, and sign-in ignores capitals in the address.
+[92](briefs/todo/92-buying-and-activating-look-at-the-date.md): buying and activating look at the listing's date, a price of 0
+reads "Gratuit", and signing in from a listing leads back to it.
+[75](briefs/blocked/75-a-new-password-signs-out-the-other-devices.md) waits in `blocked/` until somebody besides the owner can
+sign in: a new password signs out the other devices.
