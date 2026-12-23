@@ -943,3 +943,65 @@ describe("the stats' weekly count", () => {
     await t.app.close();
   });
 });
+
+describe("GET /me/listings?expiring_days", () => {
+  let t: TestApp;
+  afterEach(async () => {
+    await t?.app.close();
+  });
+
+  it("lists the live listings that expire within the days asked, soonest first", async () => {
+    t = await startTestApp();
+    for (const id of ["seller", "other"]) {
+      await t.ctx.db
+        .insertInto("users")
+        .values({ id, email: `${id}@test.ro`, password_hash: "x", email_verified: 1 })
+        .execute();
+    }
+    const inHours = (hours: number) => new Date(Date.now() + hours * 60 * 60 * 1000).toISOString();
+    const add = (title: string, expiresAt: string, extra: { user_id?: string; active?: number } = {}) =>
+      t.ctx.db
+        .insertInto("listings")
+        .values({
+          user_id: "seller",
+          title,
+          description: "O descriere destul de lungă",
+          category: "grafica",
+          active: 1,
+          expires_at: expiresAt,
+          ...extra,
+        })
+        .execute();
+    await add("in twenty days", inHours(20 * 24));
+    // SQLite's own form and the ISO form an hour earlier on the same day: as text they sort the other way round.
+    await add("in five days", sql<string>`datetime('now', '+5 days')` as unknown as string);
+    await add("in under five days", inHours(5 * 24 - 1));
+    await add("in an hour", inHours(1));
+    await add("expired an hour ago", inHours(-1));
+    await add("paused", inHours(48), { active: 0 });
+    await add("another seller's", inHours(48), { user_id: "other" });
+    await add("deleted", inHours(48));
+    await t.ctx.db
+      .updateTable("listings")
+      .set({ deleted_at: inHours(0) })
+      .where("title", "=", "deleted")
+      .execute();
+
+    const get = async (query: string) => {
+      const res = await t.app.inject({ method: "GET", url: `/me/listings?${query}`, headers: t.bearer("seller") });
+      return res.json<{ listings: { title: string }[]; total_count: number }>();
+    };
+    const week = await get("expiring_days=7");
+    expect(week.listings.map((l) => l.title)).toEqual(["in an hour", "in under five days", "in five days"]);
+    expect(week.total_count).toBe(3);
+    expect((await get("expiring_days=1")).listings.map((l) => l.title)).toEqual(["in an hour"]);
+    for (const bad of ["0", "31", "soon"]) {
+      const res = await t.app.inject({
+        method: "GET",
+        url: `/me/listings?expiring_days=${bad}`,
+        headers: t.bearer("seller"),
+      });
+      expect([bad, res.statusCode]).toEqual([bad, 422]);
+    }
+  });
+});

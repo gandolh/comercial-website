@@ -67,3 +67,20 @@ All settled. None is open.
 - A paused item can be seen in its bundle, and taken out while the bundle's rules allow it.
 - A published listing is in the list at once.
 - `npm run check` exits 0. Deploy step: the API and the web app, the owner's.
+
+## Outcome (2026-12-23)
+
+- `GET /me/listings` takes `expiring_days` (1 to 30): live listings that expire within that many days, soonest first,
+  compared through `expiryIs`. It sets `active` and `expired` aside.
+- "Anunțurile mele" has the search page's page buttons, 12 to a page. When a page empties (delete, pause, renew) it goes
+  to the page before. A page that waits for the network shows placeholders.
+- The dashboard asks for 7 days, 50 at most, so what the red line counts (3 days) is under it. The line has Romanian and
+  English plural forms.
+- The bundle editor shows the bundle's own listings first, paused and expired ones marked, then those ticked on another
+  page, then 50 live ones to a page. What is ticked stays ticked and stays in the sum. Categories show their names. A
+  page that waits for the network shows placeholders, and one that fails says so.
+- Publishing refreshes everything under `["me"]`.
+- Tests: the route's in `listings/routes.test.ts`, and `e2e/my-listings.spec.ts` on a 390 px screen. The spec stands in
+  for `/me/listings` to have 24 listings, because the weekly limit keeps a seller from publishing that many at once; a
+  walk with 24 rows in a scratch database opened each one's editor.
+- Deploy, the owner's: `node cli.ts piataro all` from vps-deploy.

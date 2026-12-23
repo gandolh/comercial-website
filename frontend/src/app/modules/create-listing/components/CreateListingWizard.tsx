@@ -82,6 +82,8 @@ export function CreateListingWizard({ draftId, draft, isDraftLoading, draftError
     mutationFn: publishDraft,
     onSuccess: (finalListing: ListingDraft) => {
       toast.success("Anunțul a fost publicat.");
+      // The seller's lists, counts and weekly quota all changed.
+      void queryClient.invalidateQueries({ queryKey: ["me"] });
       navigate(`/anunturi/${finalListing.id}`);
     },
     onError: (error: Error) => {

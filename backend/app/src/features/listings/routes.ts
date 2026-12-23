@@ -89,6 +89,8 @@ const MyListingsQuerySchema = z.object({
     .enum(["true", "false"])
     .transform((v) => v === "true")
     .optional(),
+  // Live listings that expire within this many days, soonest first; `active` and `expired` are then left aside.
+  expiring_days: z.coerce.number().int().min(1).max(30).optional(),
   page: z.coerce.number().int().min(1).default(1),
   per_page: z.coerce.number().int().min(1).max(50).default(12),
 });
@@ -203,6 +205,7 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
         {
           ...(query.active !== undefined ? { active: query.active } : {}),
           ...(query.expired !== undefined ? { expired: query.expired } : {}),
+          ...(query.expiring_days !== undefined ? { expiringDays: query.expiring_days } : {}),
         },
         query.page,
         query.per_page,

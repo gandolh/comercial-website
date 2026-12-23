@@ -86,7 +86,8 @@
       "expiresInDays": "Expires in {{count}} days",
       "expiresInDays_0": "Expires today",
       "renewAction": "Renew now",
-      "banner": "You have {{count}} listing expiring soon. Renew it before it disappears.",
+      "banner_one": "You have {{count}} listing expiring soon. Renew it before it disappears.",
+      "banner_other": "You have {{count}} listings expiring soon. Renew them before they disappear.",
       "bannerAction": "View listings"
     },
     "renew": {
@@ -358,7 +359,9 @@
       "selectedCount_other": "{{count}} assets selected",
       "saved": "Bundle saved.",
       "saveError": "Could not save the bundle. Please try again.",
-      "saveButton": "Save bundle"
+      "saveButton": "Save bundle",
+      "paused": "Paused",
+      "expired": "Expired"
     }
   },
   "filters": {

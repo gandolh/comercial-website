@@ -63,12 +63,14 @@ purchases behave exactly as before. See [digital-asset-commerce](digital-asset-c
 
 Children are no longer API-only. `bundles/components/BundleManagerSection.tsx` renders on the listing
 **edit page** (`EditListingPage`): the owner toggles "this listing is a bundle", picks child listings
-from their own active listings (reuses `useMyListings({active:true})`, excludes the current listing),
+from their own active listings (reuses `useMyListings`, 50 a page with page buttons, excludes the current listing),
 and saves via a new `useSetBundleItems` mutation hook wrapping the existing `setBundleItems` service. A
 **price-comparison helper** sums the selected children's prices ("Preț individual total") against the
 bundle's own price and shows the discount % (warns if the bundle price ≥ the sum). i18n `bundles.edit.*`.
 A refused save (409, 422) shows the API's sentence. Switching the bundle on shows the list the API holds, so a sold
 bundle that was turned off comes back with its listings ticked, and Save waits until that list has loaded.
+The bundle's own listings come first, paused and expired ones marked so, and what is ticked stays ticked, and in the
+sum, from one page to the next.
 
 > Integrated manually onto `main` rather than merged: the rebuild branch had forked from a stale base
 > and would have reverted the `city`/`is_negotiable` removal. Only the genuinely-new files were taken.

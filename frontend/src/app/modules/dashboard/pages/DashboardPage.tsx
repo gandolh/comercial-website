@@ -10,13 +10,13 @@ import { ErrorCard } from "@core/components/ui/ErrorCard";
 import { useMyListings } from "../hooks/useMyListings";
 import { Link } from "@core/lib/router";
 import { useLogoutMutation } from "@app/modules/auth/hooks/useLogoutMutation";
-import { serverDate } from "@core/lib/formatters";
 
 export function DashboardPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { data: stats, isLoading: statsLoading, isError: statsError, refetch: refetchStats } = useMyStats();
-  const { data: activeListings } = useMyListings({ active: true });
+  // A week ahead, soonest first, so that everything the red line counts (3 days) is here.
+  const { data: expiring } = useMyListings({ expiring_days: 7, per_page: 50 });
   const logout = useLogoutMutation();
 
   const displayName = user?.display_name || user?.email?.split("@")[0] || "Utilizator";
@@ -45,14 +45,6 @@ export function DashboardPage() {
     );
   }
 
-  const filteredExpiring =
-    activeListings?.listings?.filter((l: { expiresAt: string }) => {
-      const expiresAt = serverDate(l.expiresAt);
-      const now = new Date();
-      const diff = expiresAt.getTime() - now.getTime();
-      return diff > 0 && diff < 7 * 24 * 60 * 60 * 1000;
-    }) || [];
-
   const expiringSoonCount = stats?.listings.expiringSoon ?? 0;
 
   return (
@@ -72,12 +64,7 @@ export function DashboardPage() {
           <span className="material-symbols-outlined shrink-0 text-2xl" aria-hidden="true">
             warning
           </span>
-          <p className="font-semibold">
-            {t("dashboard.expiringSoon.banner", {
-              count: expiringSoonCount,
-              defaultValue: `Ai ${expiringSoonCount} anunț care expiră în curând. Reînnoiește-l înainte să dispară.`,
-            })}
-          </p>
+          <p className="font-semibold">{t("dashboard.expiringSoon.banner", { count: expiringSoonCount })}</p>
           <Link
             to="/cont/anunturi"
             className="ml-auto shrink-0 font-bold underline transition-opacity hover:opacity-80"
@@ -124,7 +111,7 @@ export function DashboardPage() {
 
           <EarningsSection />
 
-          <ExpiringSection listings={filteredExpiring} />
+          <ExpiringSection listings={expiring?.listings ?? []} />
         </div>
 
         <div className="space-y-8">

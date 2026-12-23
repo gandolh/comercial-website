@@ -2,6 +2,7 @@ import { PAGE_TITLE } from "@core/components/brand";
 import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useMyListings } from "../hooks/useMyListings";
+import { Pagination } from "@app/modules/categories/components/Pagination";
 import { useListingMutations } from "@app/modules/listings/hooks/useListingMutations";
 import { RenewButton } from "@app/modules/listings/components/RenewButton";
 import { differenceInDays, format } from "date-fns";
@@ -52,11 +53,14 @@ export function MyListingsPage() {
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const now = useMemo(() => new Date().getTime(), []);
 
-  const { data, isLoading, isError, refetch } = useMyListings({
+  const { data, isPending, isFetching, isError, refetch } = useMyListings({
     active: activeTab === "active",
     expired: activeTab === "expired",
     page,
   });
+
+  // The last listing of this page left it (deleted, paused or renewed): go to the page before.
+  if (data && !isFetching && page > 1 && page > data.totalPages) setPage(Math.max(data.totalPages, 1));
 
   const { deactivate, activate, remove } = useListingMutations();
 
@@ -135,7 +139,7 @@ export function MyListingsPage() {
         </div>
       )}
 
-      {isLoading ? (
+      {isPending ? (
         <div className="space-y-4">
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="h-32 rounded-2xl bg-surface-container-low motion-safe:animate-pulse" />
@@ -286,6 +290,8 @@ export function MyListingsPage() {
           })}
         </div>
       )}
+
+      {data && <Pagination currentPage={page} totalPages={data.totalPages} onPageChange={setPage} />}
 
       <ConfirmDialog
         open={deleteTarget !== null}

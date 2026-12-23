@@ -625,7 +625,7 @@ brief. Nothing was built.
   and its 30 days: a price that wasn't saved can't become a free listing, and an old draft gets its full 30 days.
 - [Task 69](briefs/done/69-a-conversation-opens-on-its-messages-and-times-are-local.md), A conversation opens on its
   messages, and times are local: a conversation shows its messages when it opens, and "acum" means now.
-- [Task 70](briefs/todo/70-every-listing-of-yours-can-be-reached.md), Every listing of yours can be reached: a seller
+- [Task 70](briefs/done/70-every-listing-of-yours-can-be-reached.md), Every listing of yours can be reached: a seller
   with more than 12 listings can edit, renew and pause all of them.
 - [Task 71](briefs/done/71-long-transfers-finish-or-say-so.md), Long transfers finish or say so: a download survives a
   weak signal, and a file over the limit is refused instead of cut.
@@ -745,3 +745,9 @@ No deploy.
 Each order says whether its listing's page can be opened. When it can't, Comenzile mele and the page after paying list
 the files under the order, and a list that fails to load offers a retry
 ([brief 65](briefs/done/65-a-buyer-reaches-the-files-of-a-paused-listing.md)). `piataro all`.
+
+## 2026-12-23 — Every listing of yours can be reached
+
+"Anunțurile mele" and the bundle editor have page buttons, the dashboard asks for the listings that expire within 7 days
+(`GET /me/listings?expiring_days=`), the editor shows a bundle's paused and expired listings, and a published listing is
+in the list at once ([brief 70](briefs/done/70-every-listing-of-yours-can-be-reached.md)). `piataro all`.

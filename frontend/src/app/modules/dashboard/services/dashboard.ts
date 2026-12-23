@@ -61,7 +61,16 @@ export async function fetchMyStats(): Promise<MyStatsResponse> {
   };
 }
 
-export async function fetchMyListings(params: { active?: boolean; expired?: boolean; page?: number }) {
+/** The query of `GET /me/listings`, under the API's names. */
+export interface MyListingsParams {
+  active?: boolean;
+  expired?: boolean;
+  page?: number;
+  per_page?: number;
+  expiring_days?: number;
+}
+
+export async function fetchMyListings(params: MyListingsParams) {
   const { data } = await axiosInstance.get<ListingsPageApi>("/me/listings", { params });
   return mapListingsPage(data);
 }

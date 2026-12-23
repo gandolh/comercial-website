@@ -5,8 +5,11 @@ import { useTranslation } from "react-i18next";
 import { toast } from "@core/components/ui";
 import { useBundleItems, useSetBundleItems } from "../hooks/useBundleItems";
 import { useMyListings } from "@app/modules/dashboard/hooks/useMyListings";
+import { Pagination } from "@app/modules/categories/components/Pagination";
+import { mapListingCard } from "@app/modules/categories/services/listings";
+import { serverDate } from "@core/lib/formatters";
 import type { ListingCard } from "@app/types/listing";
-import { Checkbox, Switch } from "@core/components/ui";
+import { Badge, Checkbox, Switch } from "@core/components/ui";
 
 interface BundleManagerSectionProps {
   listingId: string;
@@ -42,23 +45,33 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
 
   const selectedSet = useMemo(() => new Set(effectiveSelectedIds), [effectiveSelectedIds]);
 
-  const { data: myListingsData, isLoading: pickListLoading } = useMyListings({
-    active: true,
-  });
+  const [page, setPage] = useState(1);
+  // What was ticked here, so that a listing stays in sight and in the sum when its page is left.
+  const [ticked, setTicked] = useState<ListingCard[]>([]);
+  const {
+    data: pickList,
+    isPending: pickListPending,
+    isError: pickListFailed,
+  } = useMyListings({ active: true, per_page: 50, page });
 
-  const candidateListings: ListingCard[] = useMemo(() => {
-    const items: ListingCard[] = myListingsData?.listings ?? [];
-    return items.filter((l) => l.id !== listingId);
-  }, [myListingsData, listingId]);
+  // The chosen ones first: the bundle's own, paused and expired ones too, then those ticked on another page.
+  const saved = (existingChildren ?? []).map(mapListingCard);
+  const savedIds = new Set(saved.map((l) => l.id));
+  const onPage = (pickList?.listings ?? []).filter((l) => l.id !== listingId && !savedIds.has(l.id));
+  const onPageIds = new Set(onPage.map((l) => l.id));
+  const tickedElsewhere = ticked.filter((l) => selectedSet.has(l.id) && !savedIds.has(l.id) && !onPageIds.has(l.id));
+  const rows = [...saved, ...tickedElsewhere, ...onPage];
 
   const setItems = useSetBundleItems(listingId);
 
-  const handleToggleChild = (id: string) => {
+  const handleToggleChild = (listing: ListingCard) => {
+    const { id } = listing;
     const next = new Set(selectedSet);
     if (next.has(id)) {
       next.delete(id);
     } else {
       next.add(id);
+      setTicked((before) => [...before.filter((l) => l.id !== id), listing]);
     }
     setLocalSelectedIds(Array.from(next));
   };
@@ -75,7 +88,7 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
     }
   };
 
-  const selectedListings = candidateListings.filter((l) => selectedSet.has(l.id));
+  const selectedListings = rows.filter((l) => selectedSet.has(l.id));
   const allFreeOrNone =
     selectedListings.length === 0 || selectedListings.every((l) => l.priceRon == null || l.priceRon === 0);
 
@@ -118,17 +131,19 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
 
           {childrenFailed && listUnknown ? (
             <p className="text-sm text-on-surface-variant">{t("bundles.loadError")}</p>
-          ) : pickListLoading || listUnknown ? (
+          ) : pickListFailed && !pickList ? (
+            <p className="text-sm text-on-surface-variant">{t("dashboard.listings.error")}</p>
+          ) : pickListPending || listUnknown ? (
             <div className="space-y-2">
               {Array.from({ length: 3 }).map((_, i) => (
                 <div key={i} className="h-14 rounded-xl bg-surface-container-low motion-safe:animate-pulse" />
               ))}
             </div>
-          ) : candidateListings.length === 0 ? (
+          ) : rows.length === 0 ? (
             <p className="text-sm text-on-surface-variant italic">{t("bundles.edit.noOtherListings")}</p>
           ) : (
             <ul className="max-h-80 divide-y divide-outline-variant overflow-hidden overflow-y-auto rounded-xl border border-outline-variant">
-              {candidateListings.map((listing) => {
+              {rows.map((listing) => {
                 const checked = selectedSet.has(listing.id);
                 const priceLabel =
                   listing.priceRon != null ? `${listing.priceRon.toLocaleString("ro-RO")} RON` : t("bundles.free");
@@ -143,7 +158,7 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
                     >
                       <Checkbox
                         checked={checked}
-                        onCheckedChange={() => handleToggleChild(listing.id)}
+                        onCheckedChange={() => handleToggleChild(listing)}
                         aria-label={listing.title}
                       />
                       {listing.coverUrl ? (
@@ -159,7 +174,14 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
                       )}
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold text-on-surface">{listing.title}</p>
-                        <p className="mt-0.5 text-xs text-on-surface-variant capitalize">{listing.category}</p>
+                        <p className="mt-0.5 text-xs text-on-surface-variant">
+                          {t(`categories.${listing.category}`, listing.category)}
+                        </p>
+                        {!listing.active ? (
+                          <Badge variant="surface">{t("bundles.edit.paused")}</Badge>
+                        ) : serverDate(listing.expiresAt) <= new Date() ? (
+                          <Badge variant="error">{t("bundles.edit.expired")}</Badge>
+                        ) : null}
                       </div>
                       <span className="text-sm font-bold whitespace-nowrap text-primary">{priceLabel}</span>
                     </label>
@@ -168,6 +190,8 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
               })}
             </ul>
           )}
+
+          {pickList && <Pagination currentPage={page} totalPages={pickList.totalPages} onPageChange={setPage} />}
 
           {showPriceHelper && (
             <div

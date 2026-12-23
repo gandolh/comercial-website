@@ -200,14 +200,19 @@ export class ListingsRepository {
 
   async listByOwner(
     userId: string,
-    filter: { active?: boolean; expired?: boolean },
+    filter: { active?: boolean; expired?: boolean; expiringDays?: number },
     page: number = 1,
     perPage: number = 12,
   ): Promise<{ listings: ListingRow[]; total: number }> {
     const perPageClamped = Math.min(Math.max(perPage, 1), 50);
     const pageNumber = Math.max(page, 1);
     let query = this.db.selectFrom("listings").where("user_id", "=", userId).where("deleted_at", "is", null);
-    if (filter.expired === true) {
+    if (filter.expiringDays !== undefined) {
+      query = query
+        .where(sql<SqlBool>`active = 1`)
+        .where(sql.raw<SqlBool>(expiryIs(">")))
+        .where(sql.raw<SqlBool>(expiryIs("<=", `+${filter.expiringDays} days`)));
+    } else if (filter.expired === true) {
       query = query.where(sql.raw<SqlBool>(expiryIs("<=")));
     } else if (filter.active === true) {
       query = query.where(sql<SqlBool>`active = 1`).where(sql.raw<SqlBool>(expiryIs(">")));
@@ -217,7 +222,11 @@ export class ListingsRepository {
     const countRow = await query.select(sql<number>`count(*)`.as("count")).executeTakeFirst();
     const listings = await query
       .selectAll()
-      .orderBy("created_at", "desc")
+      // Through datetime() for the same reason as in expiryIs.
+      .orderBy(
+        filter.expiringDays !== undefined ? sql`datetime(expires_at)` : sql`created_at`,
+        filter.expiringDays !== undefined ? "asc" : "desc",
+      )
       .limit(perPageClamped)
       .offset((pageNumber - 1) * perPageClamped)
       .execute();

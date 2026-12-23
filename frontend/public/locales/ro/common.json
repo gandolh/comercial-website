@@ -234,7 +234,9 @@
     "expiringSoon": {
       "title": "Anunțuri care expiră curând",
       "renewAction": "Reînnoiește acum",
-      "banner": "Ai {{count}} anunț care expiră în curând. Reînnoiește-l înainte să dispară.",
+      "banner_one": "Ai {{count}} anunț care expiră în curând. Reînnoiește-l înainte să dispară.",
+      "banner_few": "Ai {{count}} anunțuri care expiră în curând. Reînnoiește-le înainte să dispară.",
+      "banner_other": "Ai {{count}} de anunțuri care expiră în curând. Reînnoiește-le înainte să dispară.",
       "bannerAction": "Vezi anunțurile"
     },
     "renew": {
@@ -549,7 +551,9 @@
       "selectedCount_other": "{{count}} active selectate",
       "saved": "Pachetul a fost salvat.",
       "saveError": "Nu am putut salva pachetul. Încearcă din nou.",
-      "saveButton": "Salvează pachetul"
+      "saveButton": "Salvează pachetul",
+      "paused": "Pus pe pauză",
+      "expired": "Expirat"
     }
   }
 }
