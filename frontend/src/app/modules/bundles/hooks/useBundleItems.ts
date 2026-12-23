@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchBundleItems, setBundleItems } from "../services/bundles.service";
+import type { ListingDetail } from "@app/types/listing";
 import type { BundleChildCard } from "../types/bundle";
 
 export function useBundleItems(listingId: string, isBundle: boolean) {
@@ -16,7 +17,12 @@ export function useSetBundleItems(listingId: string) {
 
   return useMutation({
     mutationFn: (childIds: string[]) => setBundleItems(listingId, childIds),
-    onSuccess: () => {
+    onSuccess: (_saved, childIds) => {
+      // The API's rule: a list turns the bundle on, an empty one turns it off.
+      queryClient.setQueryData<ListingDetail>(
+        ["listing", listingId],
+        (listing) => listing && { ...listing, isBundle: childIds.length > 0 },
+      );
       void queryClient.invalidateQueries({ queryKey: ["bundle-items", listingId] });
     },
   });

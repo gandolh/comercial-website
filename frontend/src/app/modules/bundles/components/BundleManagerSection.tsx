@@ -26,12 +26,13 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
   const { t } = useTranslation();
   const toggleLabelId = useId();
 
-  const [localIsBundle, setLocalIsBundle] = useState(isBundle);
+  // What the seller's flip of the switch asks for. Until then the switch follows the listing.
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const localIsBundle = choice ?? isBundle;
   const [localSelectedIds, setLocalSelectedIds] = useState<string[] | null>(null);
 
   const {
     data: existingChildren,
-    isLoading: childrenLoading,
     isError: childrenFailed,
   } = useBundleItems(listingId, localIsBundle);
   // An empty list turns the bundle off, so a list that isn't here yet must not be saved as an empty one.
@@ -69,7 +70,7 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
     const childIds = localIsBundle ? effectiveSelectedIds : [];
     try {
       await setItems.mutateAsync(childIds);
-      setLocalIsBundle(childIds.length > 0);
+      setChoice(null);
       toast.success(t("bundles.edit.saved"));
       onSaved?.();
     } catch (error) {
@@ -107,7 +108,7 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
           aria-labelledby={toggleLabelId}
           checked={localIsBundle}
           onCheckedChange={() => {
-            setLocalIsBundle((v) => !v);
+            setChoice(!localIsBundle);
             // Back to the saved list: a sold bundle that was turned off still has one, and the API keeps it whole.
             setLocalSelectedIds(null);
           }}
@@ -118,14 +119,14 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
         <div className="space-y-4">
           <p className="text-sm font-medium text-on-surface">{t("bundles.edit.childPickerLabel")}</p>
 
-          {pickListLoading || childrenLoading ? (
+          {childrenFailed && listUnknown ? (
+            <p className="text-sm text-on-surface-variant">{t("bundles.loadError")}</p>
+          ) : pickListLoading || listUnknown ? (
             <div className="space-y-2">
               {Array.from({ length: 3 }).map((_, i) => (
                 <div key={i} className="h-14 rounded-xl bg-surface-container-low motion-safe:animate-pulse" />
               ))}
             </div>
-          ) : childrenFailed && listUnknown ? (
-            <p className="text-sm text-on-surface-variant">{t("bundles.loadError")}</p>
           ) : candidateListings.length === 0 ? (
             <p className="text-sm text-on-surface-variant italic">{t("bundles.edit.noOtherListings")}</p>
           ) : (
@@ -206,7 +207,7 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
         <button
           type="button"
           onClick={() => void handleSave()}
-          disabled={setItems.isPending || listUnknown}
+          disabled={setItems.isPending || listUnknown || (!localIsBundle && !isBundle)}
           className="inline-flex items-center gap-2 rounded-control bg-action-fill px-6 py-2.5 text-base font-semibold text-on-action-fill transition-all outline-none hover:bg-action-fill-hover focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {setItems.isPending && (
