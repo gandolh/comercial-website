@@ -722,3 +722,9 @@ that this is a demo, and sign-in ignores capitals in the address.
 reads "Gratuit", and signing in from a listing leads back to it.
 [75](briefs/blocked/75-a-new-password-signs-out-the-other-devices.md) waits in `blocked/` until somebody besides the owner can
 sign in: a new password signs out the other devices.
+
+## 2026-12-23 — A bundle's list follows its sales
+
+After the first paid order a seller can add listings to a bundle but not take them out, and an empty list turns the
+bundle off while its buyers keep their files. A bundle holds its seller's own listings, each once, and no other bundle.
+The list is checked and saved in one transaction ([bundles](wiki/bundles.md)). `piataro all`.

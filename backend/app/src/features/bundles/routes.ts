@@ -10,8 +10,8 @@ import { requireUserId } from "../../plugins/auth.js";
 const SetBundleItemsSchema = z.object({
   child_listing_ids: z
     .array(z.string().min(1))
-    .min(1, "Pachetul trebuie să conțină cel puțin un anunț copil")
-    .max(50, "Pachetul poate conține cel mult 50 de anunțuri"),
+    .max(50, "Pachetul poate conține cel mult 50 de anunțuri")
+    .refine((ids) => new Set(ids).size === ids.length, "Un anunț apare de două ori în pachet"),
 });
 
 const bundleParamsSchema = z.object({ id: z.string() });
@@ -43,12 +43,6 @@ export const bundlesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx)
 
       if (childIds.includes(bundleId)) {
         throw AppError.validation("Un pachet nu poate conține propriul anunț");
-      }
-
-      const childRows = await Promise.all(childIds.map((id) => listingsRepo.getById(id)));
-      const missingIdx = childRows.findIndex((r) => !r);
-      if (missingIdx !== -1) {
-        throw AppError.validation(`Anunțul copil cu ID-ul '${childIds[missingIdx]}' nu a fost găsit`);
       }
 
       await bundlesRepo.setBundleItems(bundleId, childIds);

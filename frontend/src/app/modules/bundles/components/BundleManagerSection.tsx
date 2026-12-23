@@ -1,5 +1,6 @@
 import { SECTION_RULE, SECTION_TITLE } from "@core/components/brand";
 import { useId, useState, useMemo } from "react";
+import { isAxiosError } from "axios";
 import { useTranslation } from "react-i18next";
 import { toast } from "@core/components/ui";
 import { useBundleItems, useSetBundleItems } from "../hooks/useBundleItems";
@@ -14,6 +15,13 @@ interface BundleManagerSectionProps {
   onSaved?: () => void;
 }
 
+/** The API's own sentence when it refuses the list (409, 422), or null when the save failed for another reason. */
+function refusalOf(error: unknown): string | null {
+  if (!isAxiosError<{ error?: string }>(error)) return null;
+  const status = error.response?.status;
+  return status === 409 || status === 422 ? (error.response?.data.error ?? null) : null;
+}
+
 export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }: BundleManagerSectionProps) {
   const { t } = useTranslation();
   const toggleLabelId = useId();
@@ -21,7 +29,13 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
   const [localIsBundle, setLocalIsBundle] = useState(isBundle);
   const [localSelectedIds, setLocalSelectedIds] = useState<string[] | null>(null);
 
-  const { data: existingChildren, isLoading: childrenLoading } = useBundleItems(listingId, localIsBundle);
+  const {
+    data: existingChildren,
+    isLoading: childrenLoading,
+    isError: childrenFailed,
+  } = useBundleItems(listingId, localIsBundle);
+  // An empty list turns the bundle off, so a list that isn't here yet must not be saved as an empty one.
+  const listUnknown = localIsBundle && existingChildren === undefined;
 
   const effectiveSelectedIds: string[] = useMemo(() => {
     if (localSelectedIds !== null) return localSelectedIds;
@@ -52,12 +66,14 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
   };
 
   const handleSave = async () => {
+    const childIds = localIsBundle ? effectiveSelectedIds : [];
     try {
-      await setItems.mutateAsync(localIsBundle ? effectiveSelectedIds : []);
+      await setItems.mutateAsync(childIds);
+      setLocalIsBundle(childIds.length > 0);
       toast.success(t("bundles.edit.saved"));
       onSaved?.();
-    } catch {
-      toast.error(t("bundles.edit.saveError"));
+    } catch (error) {
+      toast.error(refusalOf(error) ?? t("bundles.edit.saveError"));
     }
   };
 
@@ -92,11 +108,8 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
           checked={localIsBundle}
           onCheckedChange={() => {
             setLocalIsBundle((v) => !v);
-            if (!localIsBundle) {
-              setLocalSelectedIds([]);
-            } else {
-              setLocalSelectedIds(null);
-            }
+            // Back to the saved list: a sold bundle that was turned off still has one, and the API keeps it whole.
+            setLocalSelectedIds(null);
           }}
         />
       </div>
@@ -111,6 +124,8 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
                 <div key={i} className="h-14 rounded-xl bg-surface-container-low motion-safe:animate-pulse" />
               ))}
             </div>
+          ) : childrenFailed && listUnknown ? (
+            <p className="text-sm text-on-surface-variant">{t("bundles.loadError")}</p>
           ) : candidateListings.length === 0 ? (
             <p className="text-sm text-on-surface-variant italic">{t("bundles.edit.noOtherListings")}</p>
           ) : (
@@ -191,7 +206,7 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
         <button
           type="button"
           onClick={() => void handleSave()}
-          disabled={setItems.isPending}
+          disabled={setItems.isPending || listUnknown}
           className="inline-flex items-center gap-2 rounded-control bg-action-fill px-6 py-2.5 text-base font-semibold text-on-action-fill transition-all outline-none hover:bg-action-fill-hover focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {setItems.isPending && (
