@@ -11,7 +11,7 @@ import { ErrorCard } from "@core/components/ui/ErrorCard";
 import { Tabs, ConfirmDialog, Badge, toast } from "@core/components/ui";
 import { Link } from "@core/lib/router";
 import type { ListingCard as ListingCardType } from "@app/types/listing";
-import { expiryLabel, serverDate } from "@core/lib/formatters";
+import { isFree, expiryLabel, serverDate } from "@core/lib/formatters";
 
 type TabType = "active" | "inactive" | "expired";
 
@@ -74,6 +74,12 @@ export function MyListingsPage() {
       return t(
         "dashboard.listings.activateNeedsFile",
         "Adaugă cel puțin un fișier descărcabil înainte să activezi anunțul.",
+      );
+    }
+    if (status === 409) {
+      return t(
+        "dashboard.listings.activateExpired",
+        "Cele 30 de zile ale anunțului au trecut. Reînnoiește-l din Expirate, apoi activează-l.",
       );
     }
     return actionError();
@@ -228,7 +234,7 @@ export function MyListingsPage() {
                     </div>
                     <h2 className="truncate text-lg font-bold text-on-surface">{listing.title}</h2>
                     <div className="text-xl font-extrabold text-gold-ink tabular-nums">
-                      {listing.priceRon ? `${listing.priceRon} RON` : t("listing.free")}
+                      {isFree(listing.priceRon) ? t("listing.free") : `${listing.priceRon} RON`}
                     </div>
                   </div>
 

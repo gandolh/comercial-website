@@ -193,6 +193,9 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
         });
       }
 
+      // After the paid order: its buyer keeps what they have. A waiting one is not paid for past the listing's date.
+      if (!listing.unexpired) throw AppError.validation("Anunțul nu este activ");
+
       const baseUrl = ctx.config.publicBaseUrl ?? "http://localhost:5173";
       const returnUrl = return_url ?? `${baseUrl}/comenzi/confirmare`;
       const cancelUrl = cancel_url ?? `${baseUrl}/anunturi/${listingId}`;

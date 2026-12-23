@@ -1,8 +1,10 @@
+import { isFree } from "@core/lib/formatters";
 import { FavoriteToggle } from "@app/modules/favorites/components/FavoriteToggle";
 import { Link } from "@core/lib/router";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@core/lib/auth";
 import { useNavigate } from "@core/lib/router";
+import { signInPath } from "@app/routes/RequireSignIn";
 import { useState } from "react";
 import { savePrimaryFile } from "@app/modules/listings/services/listings";
 import { Button, toast } from "@core/components/ui";
@@ -41,7 +43,7 @@ export function PricingCard({
 
   const handleDownload = async () => {
     if (!user) {
-      navigate("/autentificare");
+      navigate(signInPath(`/anunturi/${listingId}`));
       return;
     }
     setIsDownloading(true);
@@ -58,7 +60,7 @@ export function PricingCard({
 
   const contact = () => {
     if (!user) {
-      navigate("/autentificare");
+      navigate(signInPath(`/anunturi/${listingId}`));
       return;
     }
     setIsContactModalOpen(true);
@@ -73,7 +75,7 @@ export function PricingCard({
         <FavoriteToggle listingId={listingId} className="size-11 flex-none bg-surface-container-low shadow-none" />
       </div>
       <p className="text-3xl leading-9 font-extrabold text-gold-ink tabular-nums">
-        {priceRon != null ? (
+        {!isFree(priceRon) ? (
           <>
             {priceRon.toLocaleString("ro-RO")}
             <small className="ml-1.5 text-lg font-bold tracking-[0.04em]">RON</small>

@@ -11,7 +11,7 @@ import { MessageComposer } from "../components/MessageComposer";
 import { messagingService } from "../services/messaging";
 import type { ConversationSummary, MessageResponse } from "../services/messaging";
 import { useAuth } from "@core/lib/auth";
-import { formatPrice } from "@core/lib/formatters";
+import { isFree, formatPrice } from "@core/lib/formatters";
 
 export const ConversationPage: React.FC = () => {
   const { t } = useTranslation();
@@ -130,9 +130,9 @@ export const ConversationPage: React.FC = () => {
             <span className="truncate">{currentConversation.listing.title}</span>
             <span aria-hidden="true">·</span>
             <span className="shrink-0 font-semibold text-gold-ink tabular-nums">
-              {currentConversation.listing.price_ron
-                ? formatPrice(currentConversation.listing.price_ron)
-                : t("common:listing.free")}
+              {isFree(currentConversation.listing.price_ron)
+                ? t("common:listing.free")
+                : formatPrice(currentConversation.listing.price_ron)}
             </span>
           </div>
         </div>

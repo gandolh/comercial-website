@@ -5,12 +5,12 @@ import type { ListingCard as ListingCardItem } from "@app/types/listing";
 import { FavoriteToggle } from "@app/modules/favorites/components/FavoriteToggle";
 import { PreviewImage } from "@app/modules/listings/components/PreviewImage";
 import { Badge } from "@core/components/ui";
-import { serverDate } from "@core/lib/formatters";
+import { isFree, serverDate } from "@core/lib/formatters";
 
 export function CardPrice({ priceRon }: { priceRon: number | null | undefined }) {
   return (
     <span className="text-price font-extrabold text-gold-ink tabular-nums">
-      {priceRon != null ? (
+      {!isFree(priceRon) ? (
         <>
           {priceRon.toLocaleString("ro-RO")}
           <small className="ml-1 text-sm font-bold tracking-[0.04em]">RON</small>

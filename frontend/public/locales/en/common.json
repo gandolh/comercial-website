@@ -115,7 +115,8 @@
         "subtitle": "Get inspired and post your first listing right now!"
       },
       "actionError": "Could not update the listing. Try again.",
-      "activateNeedsFile": "Add at least one downloadable file before you activate the listing."
+      "activateNeedsFile": "Add at least one downloadable file before you activate the listing.",
+      "activateExpired": "This listing's 30 days are over. Renew it from Expired, then activate it."
     },
     "quickActions": {
       "orders": "My orders",

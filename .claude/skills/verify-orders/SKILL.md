@@ -78,6 +78,4 @@ The first needs Java 11 or later and takes under a minute. It downloads TLC once
 - `Files` counts the rows. The seller may replace a file for every buyer (the decision of brief 49), and uploads are
   left out, because they only add.
 - Bundles are left out: their orders, and who may download what is in one.
-- `POST /orders` doesn't look at `expires_at`, so a page that was open when the 30 days passed still sells. The model
-  has it so, and no rule here speaks of it.
 - A server that stops between two steps is left out: an order that waits is found again by the next press.

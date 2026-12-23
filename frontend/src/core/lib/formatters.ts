@@ -4,6 +4,11 @@ export function formatPrice(ron: number): string {
   return new Intl.NumberFormat("ro-RO").format(ron) + " RON";
 }
 
+/** No price and 0 both mean free, as on the server. */
+export function isFree(priceRon: number | null | undefined): priceRon is 0 | null | undefined {
+  return priceRon === null || priceRon === undefined || priceRon === 0;
+}
+
 /** A time from the server. SQLite's "2026-12-22 12:18:33" names no zone and is UTC; any other form says its own. */
 export function serverDate(value: string): Date {
   const zoneless = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(value);

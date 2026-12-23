@@ -273,7 +273,8 @@
         "subtitle": "Postează un anunț ca să apară aici."
       },
       "actionError": "Nu am putut actualiza anunțul. Încearcă din nou.",
-      "activateNeedsFile": "Adaugă cel puțin un fișier descărcabil înainte să activezi anunțul."
+      "activateNeedsFile": "Adaugă cel puțin un fișier descărcabil înainte să activezi anunțul.",
+      "activateExpired": "Cele 30 de zile ale anunțului au trecut. Reînnoiește-l din Expirate, apoi activează-l."
     }
   },
   "comingSoon": {

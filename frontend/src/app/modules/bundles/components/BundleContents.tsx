@@ -1,3 +1,4 @@
+import { isFree } from "@core/lib/formatters";
 import { SECTION_RULE, SECTION_TITLE } from "@core/components/brand";
 import { Link } from "@core/lib/router";
 import { useTranslation } from "react-i18next";
@@ -10,7 +11,9 @@ interface BundleChildRowProps {
 
 function BundleChildRow({ child }: BundleChildRowProps) {
   const { t } = useTranslation();
-  const formattedPrice = child.price_ron != null ? `${child.price_ron.toLocaleString("ro-RO")} RON` : t("bundles.free");
+  const formattedPrice = !isFree(child.price_ron)
+    ? `${child.price_ron.toLocaleString("ro-RO")} RON`
+    : t("bundles.free");
 
   return (
     <li className="flex items-center gap-4 bg-surface-container-lowest px-5 py-4 transition-colors hover:bg-surface-container">

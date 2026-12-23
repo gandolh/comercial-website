@@ -73,6 +73,42 @@ describe("the fake purchase", () => {
     await app.close();
   });
 
+  const buy = () =>
+    t.app.inject({ method: "POST", url: "/orders", headers: t.bearer("buyer"), payload: { listing_id: "paid" } });
+  const expireAnHourAgo = () =>
+    t.ctx.db
+      .updateTable("listings")
+      .set({ expires_at: new Date(Date.now() - 3600_000).toISOString() })
+      .where("id", "=", "paid")
+      .execute();
+  const orders = () => t.ctx.db.selectFrom("orders").select(["status", "amount_ron"]).execute();
+
+  it("sells no listing whose 30 days have passed", async () => {
+    await seed();
+    await expireAnHourAgo();
+    const answer = await buy();
+    expect([answer.statusCode, answer.json()]).toEqual([422, { error: "Anunțul nu este activ" }]);
+    expect(await orders()).toEqual([]);
+  });
+
+  it("leaves a waiting order as it was when the listing has expired", async () => {
+    await seed();
+    expect((await buy()).statusCode).toBe(201);
+    await t.ctx.db.updateTable("listings").set({ price_ron: 80 }).where("id", "=", "paid").execute();
+    await expireAnHourAgo();
+    expect((await buy()).statusCode).toBe(422);
+    expect(await orders()).toEqual([{ status: "pending", amount_ron: 49 }]);
+  });
+
+  it("still tells a buyer who paid that they have an expired listing", async () => {
+    await seed();
+    const { order } = (await buy()).json<{ order: { id: string } }>();
+    await t.app.inject({ method: "POST", url: `/orders/${order.id}/mark-paid`, headers: t.bearer("buyer") });
+    await expireAnHourAgo();
+    const answer = await buy();
+    expect([answer.statusCode, answer.json<{ already_paid: boolean }>().already_paid]).toEqual([200, true]);
+  });
+
   it("creates an order, lets only the buyer mark it paid, and is idempotent", async () => {
     await seed();
     const created = await t.app.inject({

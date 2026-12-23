@@ -1,3 +1,4 @@
+import { isFree } from "@core/lib/formatters";
 import { PAGE_TITLE } from "@core/components/brand";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -52,10 +53,9 @@ export function ReviewStep({ draft, onPublish, onBack, isPublishing }: ReviewSte
     ? t(`createListing.preview.license_${draft.licenseType}`, draft.licenseType)
     : null;
 
-  const priceDisplay =
-    draft.priceRon != null && draft.priceRon > 0
-      ? `${draft.priceRon.toLocaleString("ro-RO")} RON`
-      : t("createListing.preview.free");
+  const priceDisplay = !isFree(draft.priceRon)
+    ? `${draft.priceRon.toLocaleString("ro-RO")} RON`
+    : t("createListing.preview.free");
 
   return (
     <div className="space-y-8 duration-500">

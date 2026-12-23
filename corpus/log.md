@@ -718,7 +718,7 @@ file (task 91). house-style 1.11.2. Nothing to deploy.
 
 [74](briefs/done/74-the-legal-pages-say-less-and-sign-in-ignores-capitals.md): the legal pages say only what is true and
 that this is a demo, and sign-in ignores capitals in the address.
-[92](briefs/todo/92-buying-and-activating-look-at-the-date.md): buying and activating look at the listing's date, a price of 0
+[92](briefs/done/92-buying-and-activating-look-at-the-date.md): buying and activating look at the listing's date, a price of 0
 reads "Gratuit", and signing in from a listing leads back to it.
 [75](briefs/blocked/75-a-new-password-signs-out-the-other-devices.md) waits in `blocked/` until somebody besides the owner can
 sign in: a new password signs out the other devices.
@@ -767,3 +767,9 @@ needs a file ([brief 91](briefs/done/91-a-sold-listing-keeps-a-file.md)). `piata
 
 When a payment page can't be opened, the order stays `pending` and the error is logged with the order's id
 ([brief 90](briefs/done/90-a-failed-checkout-leaves-the-order-waiting.md)). `piataro server`.
+
+## 2026-12-23 — Buying and activating look at the date
+
+An expired listing can't be bought, Activate on one says to renew it first, a price of 0 reads "Gratuit" everywhere a
+price is shown, and signing in from a listing leads back to it
+([brief 92](briefs/done/92-buying-and-activating-look-at-the-date.md)). `piataro all`.

@@ -257,3 +257,10 @@ test("activating a listing with no file says to add one", async ({ page }) => {
     page.getByText("Adaugă cel puțin un fișier descărcabil înainte să activezi anunțul.").first(),
   ).toBeVisible();
 });
+
+test("activating a listing whose 30 days are over says to renew it", async ({ page }) => {
+  await refusedActivation(page, 409);
+  await expect(
+    page.getByText("Cele 30 de zile ale anunțului au trecut. Reînnoiește-l din Expirate, apoi activează-l.").first(),
+  ).toBeVisible();
+});

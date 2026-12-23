@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { expiryLabel, serverDate } from "./formatters";
+import { isFree, expiryLabel, serverDate } from "./formatters";
 
 const before = process.env.TZ;
 afterEach(() => {
@@ -38,5 +38,11 @@ describe("the days left on a listing", () => {
     ["2026-12-31 12:00:00", "Expiră în 30 de zile"],
   ])("counts whole days to %s", (expiresAt, label) => {
     expect(expiryLabel(expiresAt)).toBe(label);
+  });
+});
+
+describe("isFree", () => {
+  it("takes no price and 0 for free, as the server does, and any other price for one to show", () => {
+    expect([null, undefined, 0, 1, 49].map((price) => isFree(price))).toEqual([true, true, true, false, false]);
   });
 });

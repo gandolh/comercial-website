@@ -19,6 +19,7 @@ import { useNavigate } from "@core/lib/router";
 import { saveAssetFile } from "../services/listings";
 import type { ListingAsset } from "@app/types/listing";
 import { BuyButton } from "@app/modules/orders/components/BuyButton";
+import { signInPath } from "@app/routes/RequireSignIn";
 import { ordersService } from "@app/modules/orders/services/orders.service";
 import { ReviewsSection } from "@app/modules/reviews/components/ReviewsSection";
 import { BundleContents } from "@app/modules/bundles/components/BundleContents";
@@ -43,7 +44,7 @@ function AssetFileList({ listingId, assets, isPaidListing = false, canDownload =
 
   const handleDownload = async (assetId: string, filename: string) => {
     if (!user) {
-      navigate("/autentificare");
+      navigate(signInPath(`/anunturi/${listingId}`));
       return;
     }
     if (isPaidListing && !canDownload) {

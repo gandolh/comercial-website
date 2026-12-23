@@ -69,7 +69,10 @@ Init ==
   /\ request = [r \in Requests |-> [at |-> "ready", for |-> {}, amount |-> 0]]
 
 Ids == 1..Len(orders)
-Active == listing \in {"on", "expired"}   \* listings.active; POST /orders does not look at expires_at
+Active == listing \in {"on", "expired"}   \* listings.active
+(* POST /orders asks for an active listing inside its 30 days. On an expired one, a buyer who paid is told so and
+   nothing changes, so that is no step. *)
+Buyable == listing = "on"
 RowExists == listing # "gone"
 WithStatus(s) == {o \in Ids : orders[o].status = s}
 
@@ -93,7 +96,7 @@ PressBuy(t) ==
   /\ PostOrders = "one turn"
   /\ tab[t].at = "listing page"
   /\ pressed < Presses
-  /\ Active
+  /\ Buyable
   /\ pressed' = pressed + 1
   /\ IF Live = {} THEN InsertOrder(t, price)
      ELSE \E o \in Live : IF orders[o].status = "paid" THEN UNCHANGED <<orders, tab>> ELSE RepriceOrder(t, o, price)
@@ -104,7 +107,7 @@ ReadListing(t) ==
   /\ PostOrders = "steps"
   /\ tab[t].at = "listing page"
   /\ pressed < Presses
-  /\ Active
+  /\ Buyable
   /\ pressed' = pressed + 1
   /\ tab' = [tab EXCEPT ![t] = [OnListingPage EXCEPT !.at = "listing read", !.price = price]]
   /\ UNCHANGED <<shop, orders, request>>

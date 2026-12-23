@@ -57,3 +57,14 @@ All settled. None is open.
 - A buyer who paid still gets the files.
 - After signing in from a listing, the person is on that listing again.
 - `npm run check` exits 0. Deploy step: `piataro all`, the owner's.
+
+## Outcome (2026-12-23)
+
+- `POST /orders` refuses an expired listing with 422 "Anunțul nu este activ", after the lookup of a paid order. The
+  model buys only from a listing inside its 30 days, and every config gave its recorded result.
+- `isFree` (`core/lib/formatters.ts`) decides "Gratuit" on the price card, the listing cards, the bundle contents and
+  editor, the wizard's review, the conversation's header and Anunțurile mele. An order's amount and the earnings are
+  sums paid, so they stay as numbers.
+- The price card, the author card and the file list send a visitor to sign in with `?next=`, through `signInPath`.
+- A 409 from Activate shows the sentence above. `e2e/listing-buy.spec.ts` and `e2e/my-listings.spec.ts` cover the pages.
+- Deploy, the owner's: `node cli.ts piataro all` from vps-deploy.

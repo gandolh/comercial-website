@@ -16,6 +16,9 @@ Enforced constraints that define how the marketplace operates. All violations ar
 - **Price:** never below 0 (422 on create and edit). A missing price means free, so the wizard does not publish
   without an answer. A waiting order takes the listing's price of the moment when the buyer presses the button again;
   a paid order never changes (brief 68).
+- **An expired listing sells nothing** (brief 92): `POST /orders` answers as for one that isn't active (422), also for an
+  order that waits, unless the buyer has paid already. Activating a paused one whose 30 days are over answers 409, and
+  "Anunțurile mele" says to renew it first.
 - **Publish requirement:** A listing cannot be published until ≥1 downloadable asset file is attached. Preview images alone do not satisfy this.
 - **Activating a draft** (`POST /listings/:id/activate` on a listing whose `published_at` is null) runs the publish
   route's checks through one helper, `assertPublishable` in `features/listings/routes.ts`: a verified email, the
@@ -64,7 +67,8 @@ Enforced constraints that define how the marketplace operates. All violations ar
 ## Pricing
 
 - **Currency:** RON only.
-- **Optional:** Price may be `null` meaning the listing is free.
+- **Optional:** Price may be `null` or 0, both meaning the listing is free (`isFree`, one on the server and one in the
+  frontend's `core/lib/formatters.ts`; brief 92).
 - **Platform fee: 2.5%** of each paid order (`PLATFORM_FEE_RATE`, `app/src/lib/payout-fee.ts`), rounded to
   the ban half up and recorded on the order when it is paid (`platform_fee_ron`, `seller_net_ron`), so a
   new rate never touches past orders.

@@ -7,7 +7,7 @@ import { useBundleItems, useSetBundleItems } from "../hooks/useBundleItems";
 import { useMyListings } from "@app/modules/dashboard/hooks/useMyListings";
 import { Pagination } from "@app/modules/categories/components/Pagination";
 import { mapListingCard } from "@app/modules/categories/services/listings";
-import { serverDate } from "@core/lib/formatters";
+import { isFree, serverDate } from "@core/lib/formatters";
 import type { ListingCard } from "@app/types/listing";
 import { Badge, Checkbox, Switch } from "@core/components/ui";
 
@@ -145,8 +145,9 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
             <ul className="max-h-80 divide-y divide-outline-variant overflow-hidden overflow-y-auto rounded-xl border border-outline-variant">
               {rows.map((listing) => {
                 const checked = selectedSet.has(listing.id);
-                const priceLabel =
-                  listing.priceRon != null ? `${listing.priceRon.toLocaleString("ro-RO")} RON` : t("bundles.free");
+                const priceLabel = !isFree(listing.priceRon)
+                  ? `${listing.priceRon.toLocaleString("ro-RO")} RON`
+                  : t("bundles.free");
 
                 return (
                   <li key={listing.id}>

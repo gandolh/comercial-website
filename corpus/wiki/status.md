@@ -84,6 +84,7 @@ updates 2026-10-23. On 2026-11-03 the owner decided it becomes a deployed demo
 - 74 (done, ready for deploy): the legal pages say what the demo does, three of them say that it is a demo, and sign-in takes an email in any capitals. Needs `piataro all`. [Brief 74](../briefs/done/74-the-legal-pages-say-less-and-sign-in-ignores-capitals.md).
 - 91 (done, ready for deploy): a listing that is active or was ordered keeps a file, and an empty listing can't be activated. Needs `piataro all`. [Brief 91](../briefs/done/91-a-sold-listing-keeps-a-file.md).
 - 90 (done, ready for deploy): a checkout that fails leaves the order waiting, and the provider's error is logged. Needs `piataro server`. [Brief 90](../briefs/done/90-a-failed-checkout-leaves-the-order-waiting.md).
+- 92 (done, ready for deploy): an expired listing sells nothing, a price of 0 reads "Gratuit", signing in leads back to the listing and Activate says why an expired listing needs renewing. Needs `piataro all`. [Brief 92](../briefs/done/92-buying-and-activating-look-at-the-date.md).
 
 ## Owed by the owner
 
