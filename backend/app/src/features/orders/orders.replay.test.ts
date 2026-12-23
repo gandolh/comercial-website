@@ -207,7 +207,7 @@ describe("today-paused: the seller pauses a sold listing and deletes its file", 
   });
   afterAll(() => shop.close());
 
-  it.fails("the buyer has a file to download", () => {
+  it("the buyer has a file to download", () => {
     expect(files).toBeGreaterThan(0);
   });
 });
@@ -223,7 +223,7 @@ describe("today-two-files: the seller deletes both files of a sold listing at on
   });
   afterAll(() => shop.close());
 
-  it.fails("the buyer has a file to download", () => {
+  it("the buyer has a file to download", () => {
     expect(files).toBeGreaterThan(0);
   });
 });

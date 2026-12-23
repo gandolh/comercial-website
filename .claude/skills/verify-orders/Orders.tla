@@ -32,9 +32,9 @@ CONSTANTS
   Reprices,   \* TRUE: a waiting order takes the listing's price (the code today, brief 68)
   DeleteHides, \* TRUE: a listing with an order is hidden, not deleted (the code today, brief 39)
   LastFile    \* what keeps the last file, and how: "active": an active listing, checked before the file leaves
-              \* the disk and the row goes after it (the code today). "paid": also a listing with a paid order,
-              \* checked the same way. "ordered": also a listing with any order, the row goes in the turn of
-              \* the check, and a listing without a file is not activated
+              \* the disk and the row goes after it. "paid": also a listing with a paid order, checked the same
+              \* way. "ordered": also a listing with any order, the row goes in the turn of the check, and a
+              \* listing without a file is not activated (the code today)
 
 VARIABLES
   price,    \* the listing's price
@@ -244,7 +244,7 @@ SetPrice ==
   /\ price' = price + 1
   /\ UNCHANGED <<listing, files, dropping, orders, tab, pressed, request>>
 
-(* POST /listings/:id/deactivate and /activate, which asks a published listing for nothing but its date *)
+(* POST /listings/:id/deactivate and /activate, which asks a published listing for its date and a file *)
 Pause ==
   /\ "pause" \in Seller
   /\ listing = "on"
@@ -276,7 +276,8 @@ LastFileMayGo ==
   /\ LastFile = "paid" => WithStatus("paid") = {}
   /\ LastFile = "ordered" => orders = <<>>
 
-(* DELETE /listings/:id/assets/:asset_id, assets/routes.ts: the check, then the file leaves the disk, then the row. *)
+(* DELETE /listings/:id/assets/:asset_id, assets/routes.ts. The other two values of LastFile: the check, then the file
+   leaves the disk, then the row. *)
 CheckLastFile ==
   /\ "drop a file" \in Seller
   /\ LastFile # "ordered"
@@ -292,7 +293,7 @@ DeleteAsset ==
   /\ dropping' = dropping - 1
   /\ UNCHANGED <<price, listing, orders, tab, pressed, request>>
 
-(* The fix: the row goes in the turn of the check. *)
+(* The code today: the row goes in the turn of the check, in one statement. The file leaves the disk after it. *)
 CheckAndDeleteAsset ==
   /\ "drop a file" \in Seller
   /\ LastFile = "ordered"

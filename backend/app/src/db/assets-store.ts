@@ -1,5 +1,6 @@
 import { sql } from "kysely";
 import type { Db } from "./index.js";
+import { wasOrdered } from "./listings-store.js";
 
 export interface ListingAssetRow {
   id: string;
@@ -65,8 +66,34 @@ export class AssetsRepository {
       .executeTakeFirstOrThrow();
   }
 
-  async deleteAsset(assetId: string): Promise<void> {
-    await this.db.deleteFrom("listing_assets").where("id", "=", assetId).execute();
+  /**
+   * Deletes the file's row, unless it is the last one of a listing that is active or was ordered. One statement is one
+   * transaction, and it takes SQLite's write lock before it reads, so two deletes at once can't both see two files.
+   */
+  async deleteAssetUnlessNeeded(assetId: string, listingId: string): Promise<boolean> {
+    const result = await this.db
+      .deleteFrom("listing_assets")
+      .where("id", "=", assetId)
+      .where((eb) =>
+        eb.or([
+          eb.exists(
+            eb
+              .selectFrom("listing_assets as other")
+              .select("other.id")
+              .where("other.listing_id", "=", listingId)
+              .where("other.id", "<>", assetId),
+          ),
+          eb.not(
+            eb.or([
+              eb.exists(eb.selectFrom("listings").select("id").where("id", "=", listingId).where("active", "=", 1)),
+              wasOrdered(listingId),
+            ]),
+          ),
+        ]),
+      )
+      .executeTakeFirst();
+
+    return result.numDeletedRows > 0n;
   }
 
   async touchFilesUpdatedAt(listingId: string): Promise<void> {

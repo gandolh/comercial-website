@@ -5,6 +5,7 @@ import { useMyListings } from "../hooks/useMyListings";
 import { Pagination } from "@app/modules/categories/components/Pagination";
 import { useListingMutations } from "@app/modules/listings/hooks/useListingMutations";
 import { RenewButton } from "@app/modules/listings/components/RenewButton";
+import { isAxiosError } from "axios";
 import { differenceInDays, format } from "date-fns";
 import { ErrorCard } from "@core/components/ui/ErrorCard";
 import { Tabs, ConfirmDialog, Badge, toast } from "@core/components/ui";
@@ -64,12 +65,26 @@ export function MyListingsPage() {
 
   const { deactivate, activate, remove } = useListingMutations();
 
-  const handleAction = async (action: () => Promise<unknown>) => {
+  const actionError = () => t("dashboard.listings.actionError", "Nu am putut actualiza anunțul. Încearcă din nou.");
+
+  // The reason comes from the status, never from the server's text.
+  const activateError = (error: unknown) => {
+    const status = isAxiosError(error) ? error.response?.status : undefined;
+    if (status === 422) {
+      return t(
+        "dashboard.listings.activateNeedsFile",
+        "Adaugă cel puțin un fișier descărcabil înainte să activezi anunțul.",
+      );
+    }
+    return actionError();
+  };
+
+  const handleAction = async (action: () => Promise<unknown>, errorText: (error: unknown) => string = actionError) => {
     try {
       await action();
       void refetch();
-    } catch {
-      toast.error(t("dashboard.listings.actionError", "Nu am putut actualiza anunțul. Încearcă din nou."));
+    } catch (error) {
+      toast.error(errorText(error));
     }
   };
 
@@ -256,7 +271,7 @@ export function MyListingsPage() {
 
                   {activeTab === "inactive" && (
                     <button
-                      onClick={() => void handleAction(() => activate.mutateAsync(listing.id))}
+                      onClick={() => void handleAction(() => activate.mutateAsync(listing.id), activateError)}
                       className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-outline px-4 py-2 font-bold text-on-surface transition-colors hover:bg-surface-container-low md:flex-none"
                     >
                       <span className="material-symbols-outlined text-sm" aria-hidden="true">

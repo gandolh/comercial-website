@@ -705,6 +705,17 @@ describe("activating a listing", () => {
     expect([res.statusCode, res.json<{ active: boolean }>().active]).toEqual([200, true]);
   });
 
+  it("refuses a listing published before whose files are gone", async () => {
+    const headers = await seller();
+    const old = await create(headers, true);
+    expect((await t.app.inject({ method: "POST", url: `/listings/${old}/deactivate`, headers })).statusCode).toBe(200);
+    const res = await activate(old, headers);
+    expect([res.statusCode, res.json()]).toEqual([
+      422,
+      { error: "cel puțin un fișier descărcabil este necesar pentru publicare" },
+    ]);
+  });
+
   it("starts the 30 days at the first publish, by either route, and not again after it", async () => {
     const headers = await seller();
     const created32DaysAgo = new Date(Date.now() - 2 * 86_400_000).toISOString();

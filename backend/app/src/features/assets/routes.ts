@@ -182,12 +182,15 @@ export const assetsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
 
       const asset = await assetsRepo.getAssetById(assetId);
       if (!asset || asset.listing_id !== listingId) throw AppError.notFound();
-      if (listing.active && (await assetsRepo.countAssetsByListingId(listingId)) === 1) {
-        throw AppError.validation("Un anunț publicat are nevoie de cel puțin un fișier");
+      if (!(await assetsRepo.deleteAssetUnlessNeeded(assetId, listingId))) {
+        throw AppError.validation("Un anunț publicat sau cumpărat are nevoie de cel puțin un fișier");
       }
-
-      await ctx.assetStorage.deleteObject(asset.s3_key);
-      await assetsRepo.deleteAsset(assetId);
+      // The row is gone by now: a file left behind is harmless, so it doesn't make the answer an error.
+      try {
+        await ctx.assetStorage.deleteObject(asset.s3_key);
+      } catch (err) {
+        request.log.error({ err, key: asset.s3_key }, "could not remove a deleted file");
+      }
 
       // The listing page shows the first file's format and size, so they follow when the first file goes.
       const [first] = await assetsRepo.getAssetsByListingId(listingId);

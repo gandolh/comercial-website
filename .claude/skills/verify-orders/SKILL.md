@@ -39,16 +39,6 @@ refusing it leaves a buyer who paid with nothing (`half-refuse-failed`). Failing
 enough either: Buy makes a second order beside the open page, and both get paid (`half-waiting-fails`). With an order
 that goes on waiting, the three rules hold (`fix-failure`).
 
-**A sold listing can lose its last file**
-([brief 91](../../../corpus/briefs/todo/91-a-sold-listing-keeps-a-file.md)). This can happen today.
-
-| Config | What happens |
-|---|---|
-| `today-paused` | The seller pauses a sold listing, and a paused listing may lose its last file. The buyer is let in and finds nothing |
-| `today-two-files` | Two deletes at once on an active listing with two files. Each sees two files, then waits for the disk, and both rows go |
-
-Counting paid orders only isn't enough, because an order that waits can still be paid (`half-file`). `fix-file` holds.
-
 ## What holds
 
 | Config | What it says | Without the part that keeps it |
@@ -56,6 +46,7 @@ Counting paid orders only isn't enough, because an order that waits can still be
 | `today-fake-provider` | With a provider that never fails, `PaidStaysPaid`, `BuyerCanDownload`, `PaysOnce`, `FeeFromTheAmount` and `OnePayoutPerOrder` hold in three tabs, with three prices and two payouts | `orders-in-steps`, `mark-paid-in-steps`, `payout-in-steps` |
 | `today-one-tab` | The payment page asks for the amount on the order, since [brief 68](../../../corpus/briefs/done/68-a-listing-goes-live-with-its-price-and-its-30-days.md) | `old-price` |
 | `today-listing` | The buyer keeps the files of a paused, an expired and a deleted listing, since [brief 39](../../../corpus/briefs/done/39-deleting-a-sold-listing-hides-it-and-activating-a-draft-checks-what-publishing-checks.md) | `old-delete` |
+| `today-paused`, `today-two-files` | A sold listing keeps a file, paused or not, also when two files are deleted at once, since [brief 91](../../../corpus/briefs/done/91-a-sold-listing-keeps-a-file.md). Counting paid orders only isn't enough, because an order that waits can still be paid (`half-file`) | `old-file` |
 
 **Two presses of Buy at once make one order, and that hangs on the database driver.** `POST /orders` looks for an order
 and inserts one in separate statements, with no transaction and no unique index. No other request gets in between,
@@ -80,7 +71,7 @@ The first needs Java 11 or later and takes under a minute. It downloads TLC once
    waits for the provider, the disk or the next request. An `await` of a query is not such a wait.
 2. Run both commands. Read a broken rule's path with `/statechart`, then find each of its steps in the code. If a step
    can't happen there, the model is wrong. If every step can, it is a bug: add its replay.
-3. When brief 90 or 91 is built, set its value (`OnFailure = "stays"`, `LastFile = "ordered"`) in every `today` config.
+3. When brief 90 is built, set its value (`OnFailure = "stays"`) in every `today` config.
    They hold then, so write `holds` in `model.json`. Keep one config of the old code that still breaks the rule, under a
    name without `today`, take the `.fails` off the replays, and point the brief's link at `done/`.
 4. `node vendor/house-style/bin/check-models.mjs sync verify-orders` records the files' contents, once every run gives

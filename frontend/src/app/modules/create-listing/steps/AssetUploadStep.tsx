@@ -78,7 +78,7 @@ export function AssetUploadStep({
       const lastFile = isAxiosError(error) && error.response?.status === 422;
       setUploadError(
         lastFile
-          ? "Un anunț publicat are nevoie de cel puțin un fișier."
+          ? "Un anunț publicat sau cumpărat are nevoie de cel puțin un fișier."
           : "Nu am putut șterge fișierul. Încearcă din nou.",
       );
     } finally {

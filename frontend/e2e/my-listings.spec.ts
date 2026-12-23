@@ -231,3 +231,29 @@ test("a published listing is in the list at once", async ({ browser }) => {
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
   await page.context().close();
 });
+
+/** One paused listing, whose activation the server refuses with `status`. */
+async function refusedActivation(page: Page, status: number) {
+  await page.route(
+    (url) => url.pathname === "/me/listings",
+    (route) => {
+      const paused = new URL(route.request().url()).searchParams.get("active") !== "true";
+      const listings = paused ? [card(1, { active: false })] : [];
+      return route.fulfill({ json: { listings, total_count: listings.length, total_pages: 1, page: 1 } });
+    },
+  );
+  await page.route(
+    (url) => url.pathname === "/listings/made-1/activate",
+    (route) => route.fulfill({ status, json: { error: "the server's own words" } }),
+  );
+  await openMine(page);
+  await page.getByRole("tab", { name: /Inactive/ }).click();
+  await page.getByRole("button", { name: "Activează Anunțul 1" }).click();
+}
+
+test("activating a listing with no file says to add one", async ({ page }) => {
+  await refusedActivation(page, 422);
+  await expect(
+    page.getByText("Adaugă cel puțin un fișier descărcabil înainte să activezi anunțul.").first(),
+  ).toBeVisible();
+});

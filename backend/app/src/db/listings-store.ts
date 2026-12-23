@@ -1,4 +1,4 @@
-import { sql, type SelectQueryBuilder, type SqlBool, type Updateable } from "kysely";
+import { expressionBuilder, sql, type SelectQueryBuilder, type SqlBool, type Updateable } from "kysely";
 import { CompiledQuery } from "kysely";
 import type { Database, ListingsTable } from "./schema.js";
 import type { Db } from "./index.js";
@@ -63,6 +63,21 @@ export interface SellerRow {
  */
 export function expiryIs(operator: ">" | "<=", offset?: string, column = "expires_at"): string {
   return `datetime(${column}) ${operator} datetime('now'${offset ? `, '${offset}'` : ""})`;
+}
+
+/** Whether anyone ordered the listing, by itself or inside a bundle, whatever the order's status. */
+export function wasOrdered(listingId: string) {
+  const eb = expressionBuilder<Database, never>();
+  return eb.or([
+    eb.exists(eb.selectFrom("orders").select("orders.id").where("orders.listing_id", "=", listingId)),
+    eb.exists(
+      eb
+        .selectFrom("bundle_items")
+        .innerJoin("orders", "orders.listing_id", "bundle_items.bundle_listing_id")
+        .select("orders.id")
+        .where("bundle_items.child_listing_id", "=", listingId),
+    ),
+  ]);
 }
 
 export interface FileFilters {
@@ -146,14 +161,8 @@ export class ListingsRepository {
 
   async deleteOrHide(id: string): Promise<void> {
     await this.db.transaction().execute(async (trx) => {
-      const order = await trx.selectFrom("orders").select("id").where("listing_id", "=", id).executeTakeFirst();
-      const bundleOrder = await trx
-        .selectFrom("bundle_items")
-        .innerJoin("orders", "orders.listing_id", "bundle_items.bundle_listing_id")
-        .select("orders.id")
-        .where("bundle_items.child_listing_id", "=", id)
-        .executeTakeFirst();
-      if (order || bundleOrder) {
+      const found = await trx.selectNoFrom(() => wasOrdered(id).as("ordered")).executeTakeFirstOrThrow();
+      if (found.ordered) {
         await trx
           .updateTable("listings")
           .set({ active: 0, deleted_at: sql<string>`datetime('now')` })

@@ -20,7 +20,7 @@ Enforced constraints that define how the marketplace operates. All violations ar
 - **Activating a draft** (`POST /listings/:id/activate` on a listing whose `published_at` is null) runs the publish
   route's checks through one helper, `assertPublishable` in `features/listings/routes.ts`: a verified email, the
   details (title 5-200, description 10+, a category), a file, and the weekly limit without the listing itself (429).
-  Re-activating a listing published before checks nothing but its expiry (brief 39).
+  Re-activating a listing published before checks its expiry (brief 39) and that it has a file (brief 91).
 - **Deleting a sold listing hides it** (owner, 2026-12-09; brief 39). `DELETE /listings/:id` on a listing with any
   order, whatever its status, sets `listings.deleted_at` and `active = 0` in one transaction; a listing with no order
   is deleted as before. The seller gets `{}` either way. A hidden listing:
@@ -48,6 +48,7 @@ Enforced constraints that define how the marketplace operates. All violations ar
 ## Assets (downloadable files)
 
 - **Required for publish:** ≥1 file with a real format (zip, pdf, psd, mp4, etc.) must be uploaded before going live.
+- **The last file stays** while the listing is active or has any order, its own or a bundle's (422; brief 91).
 - **Max assets per listing:** 10 files.
 - **Metadata stored:** `file_format`, `file_size_bytes`, `download_count`, `license_type`.
 - **License types:** `personal | commercial | extended`.
@@ -77,13 +78,11 @@ The [verify-orders skill](../../.claude/skills/verify-orders/SKILL.md) model-che
 
 - **Holds:** a buyer has one waiting order for a listing, however many tabs press Buy. The fee and the seller's share are
   counted from the amount on the order. Two payout requests pay the balance out once. The buyer keeps the files of a
-  paused, an expired and a deleted listing.
+  paused, an expired and a deleted listing, and a sold listing keeps a file (brief 91).
 - **One order for two presses hangs on the driver:** better-sqlite3 answers in the same turn of the event loop, so no
   other request gets in between the statements of `POST /orders`. Something that waits between them needs a transaction.
 - **Breaks with a provider that can fail:** a checkout that fails sets the order to `failed`, also when another tab has
   paid it ([task 90](../briefs/todo/90-a-failed-checkout-leaves-the-order-waiting.md)). The fake provider never fails.
-- **Breaks today:** a sold listing can lose its last file, when it is paused or when two files are deleted at once
-  ([task 91](../briefs/todo/91-a-sold-listing-keeps-a-file.md)).
 
 ## Users
 

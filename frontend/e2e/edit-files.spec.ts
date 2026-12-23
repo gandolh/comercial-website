@@ -61,7 +61,9 @@ test("the last file of an active listing stays, with a Romanian line", async ({ 
     await expect(deletes).toHaveCount(left);
   }
   await deletes.click();
-  await expect(files.getByRole("alert")).toHaveText("Un anunț publicat are nevoie de cel puțin un fișier.");
+  await expect(files.getByRole("alert")).toHaveText(
+    "Un anunț publicat sau cumpărat are nevoie de cel puțin un fișier.",
+  );
   await expect(deletes).toHaveCount(1);
 });
 

@@ -114,7 +114,8 @@
         "title": "No listings in this category",
         "subtitle": "Get inspired and post your first listing right now!"
       },
-      "actionError": "Could not update the listing. Try again."
+      "actionError": "Could not update the listing. Try again.",
+      "activateNeedsFile": "Add at least one downloadable file before you activate the listing."
     },
     "quickActions": {
       "orders": "My orders",

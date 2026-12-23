@@ -1,6 +1,6 @@
 ---
 summary: The listing preview before publishing, and expiry and renewal in the dashboard.
-updated: 2026-12-11
+updated: 2026-12-23
 ---
 
 # Listing Lifecycle UI (Create, Preview, Renew, Expiry)
@@ -45,12 +45,13 @@ The create wizard (`/adauga-anunt`) starts with an empty, inactive draft (`POST 
 `active: false`) and fills it step by step; publishing (`POST /listings/:id/publish`) checks the
 title (5-200 characters), the description (10+), at least one asset and the weekly limit. Since brief 39,
 "Activează" on a draft that was never published (`published_at` null) runs the same checks; re-activating a
-listing published before checks only its expiry. A listing created live must be
+listing published before checks its expiry and that it has a file (brief 91). A listing created live must be
 complete at once. "Anunțurile mele" lists the owner's listings with `GET /me/listings`.
 
 ## Replacing the files (2026-12-11)
 
 The edit page's "Fișiere" section adds and deletes files on a live listing. Both stamp `listings.files_updated_at`, and a
-buyer who paid before that sees the date on their order and downloads the new files. An active listing keeps at least one
-file (422), so a replacement is added before the old one is deleted; an inactive one may be emptied. Re-activating a
-listing that was published before checks only its expiry, so an emptied one can go live again with no file.
+buyer who paid before that sees the date on their order and downloads the new files. A listing that is active or has
+any order, its own or a bundle's and whatever the status, keeps at least one file (422), so a replacement is added before
+the old one is deleted. A draft, and a paused listing nobody ordered, may be emptied; an empty listing can't be activated
+(422). The check and the row's deletion are one SQL statement, and the file leaves the disk after it (brief 91).

@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from "vitest";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { buildApp } from "../../app.js";
 import { startTestApp } from "../../testing/test-app.js";
 
 type TestApp = Awaited<ReturnType<typeof startTestApp>>;
@@ -282,7 +283,7 @@ describe("a seller replacing the files", () => {
     const refused = await remove("a1");
     expect([refused.statusCode, refused.json()]).toEqual([
       422,
-      { error: "Un anunț publicat are nevoie de cel puțin un fișier" },
+      { error: "Un anunț publicat sau cumpărat are nevoie de cel puțin un fișier" },
     ]);
     const download = await t.app.inject({
       method: "GET",
@@ -295,4 +296,112 @@ describe("a seller replacing the files", () => {
     await t.ctx.db.updateTable("listings").set({ active: 0 }).where("id", "=", "paid").execute();
     expect((await remove("a1")).statusCode).toBe(200);
   });
+});
+
+describe("a sold listing's last file", () => {
+  let t: TestApp;
+  afterEach(async () => {
+    await t?.app.close();
+  });
+
+  const remove = (app: TestApp["app"], assetId: string) =>
+    app.inject({ method: "DELETE", url: `/listings/paid/assets/${assetId}`, headers: t.bearer("seller") });
+  const files = async () =>
+    (await t.ctx.db.selectFrom("listing_assets").select("id").where("listing_id", "=", "paid").execute()).length;
+  const pause = () => t.ctx.db.updateTable("listings").set({ active: 0 }).where("id", "=", "paid").execute();
+  const order = (listingId: string, status: string) =>
+    t.ctx.db
+      .insertInto("orders")
+      .values({
+        buyer_user_id: "buyer",
+        listing_id: listingId,
+        seller_user_id: "seller",
+        amount_ron: 49,
+        status,
+        provider: "fake",
+      })
+      .execute();
+
+  it.each(["pending", "paid", "failed"])("stays on a paused listing with a %s order", async (status) => {
+    t = await startTestApp();
+    const key = await paidListingWithAsset(t);
+    await pause();
+    await order("paid", status);
+
+    const refused = await remove(t.app, "a1");
+
+    expect([refused.statusCode, refused.json()]).toEqual([
+      422,
+      { error: "Un anunț publicat sau cumpărat are nevoie de cel puțin un fișier" },
+    ]);
+    expect(await files()).toBe(1);
+    expect(existsSync(path.join(t.config.assetsDir, key))).toBe(true);
+  });
+
+  it("stays on a paused listing that was sold inside a bundle", async () => {
+    t = await startTestApp();
+    await paidListingWithAsset(t);
+    await pause();
+    await t.ctx.db
+      .insertInto("listings")
+      .values({
+        id: "bundle",
+        user_id: "seller",
+        title: "Pachet de pachete",
+        description: "Un pachet de test cu altul în el",
+        price_ron: 49,
+        category: "grafica",
+        expires_at: new Date(Date.now() + 86400_000).toISOString(),
+        is_bundle: 1,
+      })
+      .execute();
+    await t.ctx.db
+      .insertInto("bundle_items")
+      .values({ bundle_listing_id: "bundle", child_listing_id: "paid", position: 0 })
+      .execute();
+    await order("bundle", "paid");
+
+    expect((await remove(t.app, "a1")).statusCode).toBe(422);
+    expect(await files()).toBe(1);
+  });
+
+  it("leaves the disk with its row when another file stays", async () => {
+    t = await startTestApp();
+    const key = await paidListingWithAsset(t);
+    await order("paid", "paid");
+    await addSecondFile();
+
+    expect((await remove(t.app, "a1")).statusCode).toBe(200);
+    expect(await files()).toBe(1);
+    expect(existsSync(path.join(t.config.assetsDir, key))).toBe(false);
+  });
+
+  it("stays when two connections delete the two files at once", async () => {
+    t = await startTestApp();
+    await paidListingWithAsset(t);
+    await addSecondFile();
+    const { app: other } = await buildApp(t.config, { ward: null });
+    await other.ready();
+
+    const answers = await Promise.all([remove(t.app, "a1"), remove(other, "a2")]);
+
+    expect(answers.map((answer) => answer.statusCode).sort()).toEqual([200, 422]);
+    expect(await files()).toBe(1);
+    await other.close();
+  });
+
+  function addSecondFile() {
+    return t.ctx.db
+      .insertInto("listing_assets")
+      .values({
+        id: "a2",
+        listing_id: "paid",
+        s3_key: "listings/paid/assets/second.zip",
+        original_filename: "second.zip",
+        content_type: "application/zip",
+        file_size_bytes: 4,
+        position: 1,
+      })
+      .execute();
+  }
 });

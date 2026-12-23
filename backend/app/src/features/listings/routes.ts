@@ -105,6 +105,12 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
   const assetsRepo = new AssetsRepository(ctx.db);
   const reviewsRepo = new ReviewsRepository(ctx.db);
 
+  async function assertHasFile(listingId: string): Promise<void> {
+    if ((await assetsRepo.countAssetsByListingId(listingId)) === 0) {
+      throw AppError.validation("cel puțin un fișier descărcabil este necesar pentru publicare");
+    }
+  }
+
   async function assertPublishable(listing: ListingRow, userId: string): Promise<void> {
     const user = await ctx.db.selectFrom("users").selectAll().where("id", "=", userId).executeTakeFirst();
 
@@ -121,10 +127,7 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
       throw AppError.validation("Invalid listing data");
     }
 
-    const assets = await ctx.db.selectFrom("listing_assets").selectAll().where("listing_id", "=", listing.id).execute();
-    if (assets.length === 0) {
-      throw AppError.validation("cel puțin un fișier descărcabil este necesar pentru publicare");
-    }
+    await assertHasFile(listing.id);
 
     const weeklyCount = await repo.countWeeklyListings(userId, listing.id);
     if (weeklyCount >= 5) {
@@ -516,6 +519,7 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
         if (expiresAt <= new Date()) {
           throw AppError.conflict("listing has expired");
         }
+        await assertHasFile(listing.id);
       }
 
       const updated = await goLive(listing);

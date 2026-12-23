@@ -272,7 +272,8 @@
         "title": "Niciun anunț în această categorie",
         "subtitle": "Postează un anunț ca să apară aici."
       },
-      "actionError": "Nu am putut actualiza anunțul. Încearcă din nou."
+      "actionError": "Nu am putut actualiza anunțul. Încearcă din nou.",
+      "activateNeedsFile": "Adaugă cel puțin un fișier descărcabil înainte să activezi anunțul."
     }
   },
   "comingSoon": {

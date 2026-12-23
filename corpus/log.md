@@ -757,3 +757,8 @@ in the list at once ([brief 70](briefs/done/70-every-listing-of-yours-can-be-rea
 Confidențialitate, Cookies, Contact and Ajutor lose the retention and answer times and list only what the app keeps,
 Termeni, Confidențialitate and Cookies say that this is a demo, and sign-in takes an email in any capitals
 ([brief 74](briefs/done/74-the-legal-pages-say-less-and-sign-in-ignores-capitals.md)). `piataro all`.
+
+## 2026-12-23 — A sold listing keeps a file
+
+The last file of a listing that is active or has any order stays, also when two files are deleted at once, and Activate
+needs a file ([brief 91](briefs/done/91-a-sold-listing-keeps-a-file.md)). `piataro all`.

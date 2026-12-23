@@ -160,7 +160,7 @@ The suspicions:
    that Buy makes beside the failed one. Task 90 closes that too.
 
 The four rules: 1 breaks through suspicion 3, and also because a sold listing can lose its last file, paused or by two
-deletes at once ([task 91](../todo/91-a-sold-listing-keeps-a-file.md)); that one can happen today. 2 breaks only after
+deletes at once ([task 91](91-a-sold-listing-keeps-a-file.md)); that one can happen today. 2 breaks only after
 a failed checkout. For 3, the fee and the share are counted from the amount on the order in every config of today's
 code; that the payment page asks for this amount was checked with one tab only. 4 holds for two requests at once and
 breaks only when a paid order becomes failed. The buyer keeps the files of a paused, an expired and a deleted listing

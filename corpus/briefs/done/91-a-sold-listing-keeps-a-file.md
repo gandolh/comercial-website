@@ -69,3 +69,14 @@ All settled. None is open.
 - `check-models.mjs run verify-orders` gives the recorded result for every config, and `today-paused` and
   `today-two-files` hold.
 - `npm run check` exits 0. Deploy step: the API, then the web app, the owner's.
+
+## Outcome (2026-12-23)
+
+- `deleteAssetUnlessNeeded` (`db/assets-store.ts`) checks and deletes in one SQL statement, which takes SQLite's write
+  lock before it reads. A transaction of several statements would not work over two connections in one process: the
+  second one waits for the lock without letting the first go on. The file leaves the disk after the row.
+- `wasOrdered` (`db/listings-store.ts`) is the one question about orders, for `deleteOrHide` and for the file.
+- Activate asks a published listing for a file too, after the date (409 first).
+- `today-paused` and `today-two-files` hold, and `old-file` is the old code that still breaks `BuyerCanDownload`.
+- The pages say the two sentences above; `e2e/my-listings.spec.ts` and `e2e/edit-files.spec.ts` cover them.
+- Deploy, the owner's: `node cli.ts piataro all` from vps-deploy.
