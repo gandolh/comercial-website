@@ -1,9 +1,9 @@
 # User flows
 
-The four flows Mercatus exists for, in the words on the screen, which are Romanian. They were read from the code at
-`d06bb2b` (2026-12-23) and drawn with `/statechart`: TLC walked every order of steps in each. What happens when two of
-these steps overlap is in the [verify-orders skill](../.claude/skills/verify-orders/SKILL.md). The parts behind the
-screen are in [architecture.md](architecture.md).
+The four flows Mercatus exists for, in the words on the screen, which are Romanian. They were read from the code on
+2026-12-23, at the commit named under each, and drawn with `/statechart`: TLC walked every order of steps in each. What
+happens when two of these steps overlap is in the [verify-orders skill](../.claude/skills/verify-orders/SKILL.md). The
+parts behind the screen are in [architecture.md](architecture.md).
 
 A red state is a mistake in Mercatus, and the text under the chart names the task that closes the path to it.
 
@@ -83,8 +83,8 @@ stateDiagram-v2
   s2 --> s8: apeși Toate comenzile mele
   s3 --> s5: apeși din nou
   s4 --> s2: apeși din nou
-  s6 --> s1: te autentifici și deschizi anunțul
-  s6 --> s0: te autentifici și deschizi anunțul
+  s6 --> s1: te autentifici și ești din nou pe anunț
+  s6 --> s0: te autentifici și ești din nou pe anunț
   s7 --> s2: reîncarci pagina
   s8 --> s1: apeși Descarcă
   s8 --> s9: vânzătorul șterge sau pune pe pauză anunțul, ori trec 30 de zile
@@ -100,10 +100,11 @@ When the seller pauses or deletes the listing, or its 30 days pass, its page is 
 the title as plain text and lists the files under it, on Comenzile mele and on the page after paying.
 
 Left out: the price that changes while you decide (the order takes the price of the moment when you press), a bundle,
-and "Fișiere actualizate pe …". When
-the payment page can't be opened, the order goes on waiting and the next press of "Cumpără" takes it again.
+"Fișiere actualizate pe …", and a listing that is paused or whose 30 days pass while its page is open ("Cumpără" then
+shows "Eroare la inițierea plății. Încearcă din nou.", and pressing again doesn't help). When the payment page can't be
+opened, the order goes on waiting and the next press of "Cumpără" takes it again.
 
-Read from `d06bb2b`.
+Read from `3b45ee0`.
 
 ## Review a file you bought
 

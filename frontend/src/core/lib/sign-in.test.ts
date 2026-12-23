@@ -1,5 +1,22 @@
-import { describe, expect, it } from "vitest";
-import { safeNextPath } from "./sign-in";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { safeNextPath, signInHref } from "./sign-in";
+
+describe("the plain link to sign in", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("stays under the base path the app is served at", () => {
+    for (const [base, href] of [
+      ["/", "/autentificare?next=%2Fanunturi%3Fq%3Dpachet"],
+      ["/piataro/", "/piataro/autentificare?next=%2Fanunturi%3Fq%3Dpachet"],
+    ] as const) {
+      vi.stubEnv("BASE_URL", base);
+      expect(signInHref("/anunturi?q=pachet"), base).toBe(href);
+    }
+    expect(signInHref()).toBe("/piataro/autentificare");
+  });
+});
 
 describe("the way back after sign in", () => {
   it("keeps a path inside the app, with its query", () => {
