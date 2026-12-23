@@ -67,3 +67,12 @@ All settled. None is open.
 - `check-models.mjs run verify-orders` gives the recorded result for every config, and `today-second-order` and
   `today-payout` hold.
 - `npm run check` exits 0. Deploy step: the API, the owner's.
+
+## Outcome (2026-12-23)
+
+- The `catch` around `createCheckout` logs the provider's error with the order's id and answers 500. The order stays
+  `pending`. A test reads the log line.
+- The five replay tests pass without `.fails`. In the model `today`, `today-second-order` and `today-payout` hold, and
+  `old-failure` is the old code that still breaks `PaidStaysPaid`.
+- No page changed, so none was looked at.
+- Deploy, the owner's: `node cli.ts piataro server` from vps-deploy.

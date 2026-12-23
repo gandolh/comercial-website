@@ -762,3 +762,8 @@ Termeni, Confidențialitate and Cookies say that this is a demo, and sign-in tak
 
 The last file of a listing that is active or has any order stays, also when two files are deleted at once, and Activate
 needs a file ([brief 91](briefs/done/91-a-sold-listing-keeps-a-file.md)). `piataro all`.
+
+## 2026-12-23 — A failed checkout leaves the order waiting
+
+When a payment page can't be opened, the order stays `pending` and the error is logged with the order's id
+([brief 90](briefs/done/90-a-failed-checkout-leaves-the-order-waiting.md)). `piataro server`.

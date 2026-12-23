@@ -100,8 +100,8 @@ When the seller pauses or deletes the listing, or its 30 days pass, its page is 
 the title as plain text and lists the files under it, on Comenzile mele and on the page after paying.
 
 Left out: the price that changes while you decide (the order takes the price of the moment when you press), a bundle,
-"Fișiere actualizate pe …", and what a payment provider that can fail does to an order
-([task 90](../corpus/briefs/todo/90-a-failed-checkout-leaves-the-order-waiting.md)).
+and "Fișiere actualizate pe …". When
+the payment page can't be opened, the order goes on waiting and the next press of "Cumpără" takes it again.
 
 Read from `d06bb2b`.
 

@@ -1,4 +1,5 @@
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
+import { buildApp } from "../../app.js";
 import { FakePaymentProvider } from "./service.js";
 import { startTestApp } from "../../testing/test-app.js";
 
@@ -47,6 +48,30 @@ describe("the fake purchase", () => {
       })
       .execute();
   }
+
+  it("logs why a payment page could not be opened, with the order and nothing of the buyer", async () => {
+    await seed();
+    const lines: string[] = [];
+    const stream = { write: (line: string) => void lines.push(line) };
+    const { app } = await buildApp(t.config, { ward: null, server: { logger: { level: "info", stream } } });
+    vi.spyOn(FakePaymentProvider.prototype, "createCheckout").mockRejectedValueOnce(new Error("no answer in time"));
+
+    const answer = await app.inject({
+      method: "POST",
+      url: "/orders",
+      headers: t.bearer("buyer"),
+      payload: { listing_id: "paid" },
+    });
+
+    expect(answer.statusCode).toBe(500);
+    const order = await t.ctx.db.selectFrom("orders").select(["id", "status"]).executeTakeFirstOrThrow();
+    expect(order.status).toBe("pending");
+    const logged = lines.filter((line) => line.includes("no answer in time"));
+    expect(logged).toHaveLength(1);
+    expect(logged[0]).toContain(order.id);
+    expect(logged[0]).not.toContain("buyer");
+    await app.close();
+  });
 
   it("creates an order, lets only the buyer mark it paid, and is idempotent", async () => {
     await seed();

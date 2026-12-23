@@ -233,8 +233,9 @@ export const ordersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) 
           returnUrl,
           cancelUrl,
         });
-      } catch {
-        await ctx.db.updateTable("orders").set({ status: "failed" }).where("id", "=", orderId).execute();
+      } catch (err) {
+        // The order goes on waiting: another tab may have paid it meanwhile, and the next press finds it.
+        request.log.error({ err, orderId }, "could not open a checkout");
         throw AppError.internal();
       }
 

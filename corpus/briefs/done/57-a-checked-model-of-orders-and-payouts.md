@@ -154,7 +154,7 @@ The suspicions:
    repair, breaks.
 3. **A failed checkout takes a paid order with it: true.** It needs a provider that can fail, which the fake one can't.
    Three rules break: `today`, `today-second-order`, `today-payout`.
-   [Task 90](../todo/90-a-failed-checkout-leaves-the-order-waiting.md).
+   [Task 90](90-a-failed-checkout-leaves-the-order-waiting.md).
 4. **A failed order can become paid: true, and right on its own.** The payment page of another tab was open all the
    time, so refusing it would leave a buyer who paid with nothing (`half-refuse-failed`). The harm is the second order
    that Buy makes beside the failed one. Task 90 closes that too.

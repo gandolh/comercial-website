@@ -5,7 +5,7 @@ import { startTestApp } from "../../testing/test-app.js";
 import { FakePaymentProvider } from "./service.js";
 
 // The paths of .claude/skills/verify-orders/Orders.tla on the real routes, one describe for each config it names.
-// `it.fails` marks an open finding: once its brief is built the test turns red, and the `.fails` goes. Each path is
+// An open finding is marked `it.fails`: once its brief is built the test turns red, and the `.fails` goes. Each path is
 // walked in `beforeAll`, so a path that breaks half-way fails the suite and doesn't pass for the finding.
 
 type Shop = Awaited<ReturnType<typeof openShop>>;
@@ -132,10 +132,10 @@ describe("today: a checkout fails after another tab has paid the same order", ()
   });
   afterAll(() => shop.close());
 
-  it.fails("the paid order stays paid", () => {
+  it("the paid order stays paid", () => {
     expect(status).toBe("paid");
   });
-  it.fails("the buyer still downloads", () => {
+  it("the buyer still downloads", () => {
     expect(download).toBe(200);
   });
 });
@@ -150,7 +150,7 @@ describe("today-second-order: the same, and the buyer presses Buy again", () => 
   });
   afterAll(() => shop.close());
 
-  it.fails("nobody asks for a second payment", () => {
+  it("nobody asks for a second payment", () => {
     expect(again.already_paid).toBe(true);
   });
 });
@@ -167,7 +167,7 @@ describe("today-payout: the same, with a payout before the checkout fails", () =
   });
   afterAll(() => shop.close());
 
-  it.fails("the payout holds paid orders only, so the balance is 0", () => {
+  it("the payout holds paid orders only, so the balance is 0", () => {
     expect(balance).toBe(0);
   });
 });
@@ -190,7 +190,7 @@ describe("half-waiting-fails: a checkout fails before tab A pays, and Buy is pre
   });
   afterAll(() => shop.close());
 
-  it.fails("the buyer pays for one order", () => {
+  it("the buyer pays for one order", () => {
     expect(paid).toBe(1);
   });
 });

@@ -19,30 +19,18 @@ who pauses, deletes or empties the listing.
 | `AskedIsTheAmount` | The payment page asks for the amount on the order | As above |
 | `OnePayoutPerOrder` | A paid order is in one payout or waits for one, and a payout holds nothing else | The seller is paid twice, or the next sale fills a hole |
 
-## What it found
-
-Each path is a test in `backend/app/src/features/orders/orders.replay.test.ts`, marked `it.fails` until its brief is
-built.
-
-**A checkout that fails sets the order to failed, by its id alone**
-([brief 90](../../../corpus/briefs/todo/90-a-failed-checkout-leaves-the-order-waiting.md)). The fake provider never
-fails, so nobody meets this today. A provider on the network would.
-
-| Config | What happens |
-|---|---|
-| `today` | The buyer presses Buy in two tabs, which makes one order. They pay in the first. The checkout of the second fails, and the paid order becomes failed: no download |
-| `today-second-order` | They press Buy again. The failed order isn't found, so a second one is made and asks to be paid |
-| `today-payout` | The seller was paid out before the checkout failed. The balance is below 0, and the next sale fills it |
-
-`mark-paid` takes a failed order. That alone is right, because the payment page of the other tab was open all the time:
-refusing it leaves a buyer who paid with nothing (`half-refuse-failed`). Failing only an order that still waits isn't
-enough either: Buy makes a second order beside the open page, and both get paid (`half-waiting-fails`). With an order
-that goes on waiting, the three rules hold (`fix-failure`).
-
 ## What holds
+
+Each path is a test in `backend/app/src/features/orders/orders.replay.test.ts`. A new finding is marked `it.fails` there
+until its brief is built.
+
+`mark-paid` takes a failed order, because the payment page of another tab can be open: refusing it leaves a buyer who
+paid with nothing (`half-refuse-failed`). Failing only an order that still waits isn't enough either: Buy makes a second
+order beside the open page, and both get paid (`half-waiting-fails`).
 
 | Config | What it says | Without the part that keeps it |
 |---|---|---|
+| `today`, `today-second-order`, `today-payout` | A checkout that fails changes nothing: the order goes on waiting, the next press of Buy finds it, and a paid order stays paid, since [brief 90](../../../corpus/briefs/done/90-a-failed-checkout-leaves-the-order-waiting.md) | `old-failure` |
 | `today-fake-provider` | With a provider that never fails, `PaidStaysPaid`, `BuyerCanDownload`, `PaysOnce`, `FeeFromTheAmount` and `OnePayoutPerOrder` hold in three tabs, with three prices and two payouts | `orders-in-steps`, `mark-paid-in-steps`, `payout-in-steps` |
 | `today-one-tab` | The payment page asks for the amount on the order, since [brief 68](../../../corpus/briefs/done/68-a-listing-goes-live-with-its-price-and-its-30-days.md) | `old-price` |
 | `today-listing` | The buyer keeps the files of a paused, an expired and a deleted listing, since [brief 39](../../../corpus/briefs/done/39-deleting-a-sold-listing-hides-it-and-activating-a-draft-checks-what-publishing-checks.md) | `old-delete` |
@@ -71,12 +59,12 @@ The first needs Java 11 or later and takes under a minute. It downloads TLC once
    waits for the provider, the disk or the next request. An `await` of a query is not such a wait.
 2. Run both commands. Read a broken rule's path with `/statechart`, then find each of its steps in the code. If a step
    can't happen there, the model is wrong. If every step can, it is a bug: add its replay.
-3. When brief 90 is built, set its value (`OnFailure = "stays"`) in every `today` config.
-   They hold then, so write `holds` in `model.json`. Keep one config of the old code that still breaks the rule, under a
-   name without `today`, take the `.fails` off the replays, and point the brief's link at `done/`.
+3. A finding that gets built turns its `today` configs to `holds` in `model.json`. Keep one config of the old code that
+   still breaks the rule, under a name without `today`, take the `.fails` off the replays, and point the brief's link at
+   `done/`.
 4. `node vendor/house-style/bin/check-models.mjs sync verify-orders` records the files' contents, once every run gives
    its recorded result. Run it only after steps 1 and 2. Of `features/listings/routes.ts` only the price, pause,
-   activate and delete routes are in the model, and of `db/listings-store.ts` only `deleteOrHide`. For a change anywhere
+   activate and delete routes are in the model, and of `db/listings-store.ts` only `deleteOrHide` and `wasOrdered`. For a change anywhere
    else in those two, this step is enough.
 
 ## What it covers, and what it doesn't

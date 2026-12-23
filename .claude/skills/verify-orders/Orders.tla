@@ -26,8 +26,8 @@ CONSTANTS
               \* today). "steps": something waits between the three
   MarkPaid,   \* "one turn": mark-paid reads the order and writes it in one go (the code today). "steps"
   Payout,     \* "one turn": the balance and the payout, one transaction (the code today). "steps"
-  OnFailure,  \* "any fails": a failed checkout sets the order to failed, by its id alone (the code today)
-              \* "waiting fails": only an order that still waits. "stays": the order goes on waiting
+  OnFailure,  \* "any fails": a failed checkout sets the order to failed, by its id alone
+              \* "waiting fails": only an order that still waits. "stays": the order goes on waiting (the code today)
   FailedCanBePaid, \* TRUE: mark-paid takes a failed order too (the code today)
   Reprices,   \* TRUE: a waiting order takes the listing's price (the code today, brief 68)
   DeleteHides, \* TRUE: a listing with an order is hidden, not deleted (the code today, brief 39)
@@ -134,7 +134,8 @@ CheckoutAnswers(t) ==
   /\ tab' = [tab EXCEPT ![t].at = "payment page"]
   /\ UNCHANGED <<shop, pressed, request>>
 
-(* createCheckout throws: the order is written, and the buyer reads that something went wrong. *)
+(* createCheckout throws: the order is written, and the buyer reads that something went wrong. Today nothing else
+   changes. *)
 CheckoutFails(t) ==
   LET o == tab[t].order
   IN /\ CheckoutsFail

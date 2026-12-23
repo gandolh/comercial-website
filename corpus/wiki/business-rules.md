@@ -81,8 +81,9 @@ The [verify-orders skill](../../.claude/skills/verify-orders/SKILL.md) model-che
   paused, an expired and a deleted listing, and a sold listing keeps a file (brief 91).
 - **One order for two presses hangs on the driver:** better-sqlite3 answers in the same turn of the event loop, so no
   other request gets in between the statements of `POST /orders`. Something that waits between them needs a transaction.
-- **Breaks with a provider that can fail:** a checkout that fails sets the order to `failed`, also when another tab has
-  paid it ([task 90](../briefs/todo/90-a-failed-checkout-leaves-the-order-waiting.md)). The fake provider never fails.
+- **A checkout that fails leaves the order waiting** (brief 90): the provider's error is logged with the order's id, the
+  next press of Buy takes the same order at the price of the moment, and a paid order stays paid. `mark-paid` still takes
+  an order with the status `failed`, which older rows can have. The fake provider never fails.
 
 ## Users
 

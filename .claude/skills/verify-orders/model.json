@@ -8,9 +8,9 @@
     "backend/app/src/db/listings-store.ts"
   ],
   "runs": {
-    "Orders.today.cfg": "PaidStaysPaid",
-    "Orders.today-second-order.cfg": "PaysOnce",
-    "Orders.today-payout.cfg": "OnePayoutPerOrder",
+    "Orders.today.cfg": "holds",
+    "Orders.today-second-order.cfg": "holds",
+    "Orders.today-payout.cfg": "holds",
     "Orders.today-paused.cfg": "holds",
     "Orders.today-two-files.cfg": "holds",
     "Orders.today-fake-provider.cfg": "holds",
@@ -22,6 +22,7 @@
     "Orders.old-price.cfg": "AskedIsTheAmount",
     "Orders.old-delete.cfg": "BuyerCanDownload",
     "Orders.old-file.cfg": "BuyerCanDownload",
+    "Orders.old-failure.cfg": "PaidStaysPaid",
     "Orders.fix-failure.cfg": "holds",
     "Orders.fix-file.cfg": "holds",
     "Orders.fixed.cfg": "holds",
@@ -31,13 +32,13 @@
   },
   "confirmed": {
     "code": {
-      "backend/app/src/features/orders/routes.ts": "cc82f1e9c676d95969531007c26d272f0e703923",
+      "backend/app/src/features/orders/routes.ts": "be5fdd541eb886d662c4efc9f18c6d9ea1a9384a",
       "backend/app/src/features/orders/service.ts": "b83fdfcc8b37f97519f5f958218e601335812365",
       "backend/app/src/features/payouts/routes.ts": "6baa05e23e59ec652903982b3cd34151a920008d",
       "backend/app/src/features/assets/routes.ts": "dbe583370beb0dc193a27ade914aba64157f04ad",
       "backend/app/src/features/listings/routes.ts": "3eb112b8624689cebd32e90a8bb3959e5f59fbd1",
       "backend/app/src/db/listings-store.ts": "d308fd81ab644083ce1bc2ba2af9907aa78f5d7b"
     },
-    "model": "8eff5a2755af47b24027fd6ade63ff74af7c3eb8af31b45b572935c97202cf2e"
+    "model": "b1fb9c8b076659690a4997f320cf33679bfff2bba068ac64c3e91a05d7af8a01"
   }
 }
