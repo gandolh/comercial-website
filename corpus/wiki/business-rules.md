@@ -1,6 +1,6 @@
 ---
 summary: The enforced marketplace rules (listing rate limit, expiry, the publish requirement, activating a draft, deleting a sold listing, pricing, the platform fee) and where each is checked.
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Business Rules
@@ -65,6 +65,21 @@ Enforced constraints that define how the marketplace operates. All violations ar
   new rate never touches past orders.
 - **Payouts are simulated** (`features/payouts/routes.ts`): a seller's balance is their net on paid orders minus
   payouts; a payout takes the whole balance at once, moves no money, and is idempotent per request id.
+
+## Orders, when things happen at once
+
+The [verify-orders skill](../../.claude/skills/verify-orders/SKILL.md) model-checks the way from Buy to the payout, and
+`features/orders/orders.replay.test.ts` walks its paths on the real routes (brief 57).
+
+- **Holds:** a buyer has one waiting order for a listing, however many tabs press Buy. The fee and the seller's share are
+  counted from the amount on the order. Two payout requests pay the balance out once. The buyer keeps the files of a
+  paused, an expired and a deleted listing.
+- **One order for two presses hangs on the driver:** better-sqlite3 answers in the same turn of the event loop, so no
+  other request gets in between the statements of `POST /orders`. Something that waits between them needs a transaction.
+- **Breaks with a provider that can fail:** a checkout that fails sets the order to `failed`, also when another tab has
+  paid it ([task 90](../briefs/todo/90-a-failed-checkout-leaves-the-order-waiting.md)). The fake provider never fails.
+- **Breaks today:** a sold listing can lose its last file, when it is paused or when two files are deleted at once
+  ([task 91](../briefs/todo/91-a-sold-listing-keeps-a-file.md)).
 
 ## Users
 

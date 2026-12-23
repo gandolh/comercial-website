@@ -580,7 +580,7 @@ From 8.3.5. GHSA-p4f5-76q4-ffq7 (critical): a dev server reachable from the netw
 
 ## [2026-12-22] todo | Task 57 filed: a checked model of orders and payouts, and charts of the main flows
 
-My-personal-skills read this repo for code whose steps can happen in more than one order. What qualifies: orders to payouts. The reading left four suspicions, none run yet. The brief also asks for `docs/user-flows.md` and takes house-style 1.11.0. See [the brief](briefs/todo/57-a-checked-model-of-orders-and-payouts.md).
+My-personal-skills read this repo for code whose steps can happen in more than one order. What qualifies: orders to payouts. The reading left four suspicions, none run yet. The brief also asks for `docs/user-flows.md` and takes house-style 1.11.0. See [the brief](briefs/done/57-a-checked-model-of-orders-and-payouts.md).
 
 ## [2026-12-22] todo | Tasks 58 to 63 filed: an improvements sweep
 
@@ -706,3 +706,10 @@ Ten unused names and six components that were never shown are deleted. Nothing t
 
 The route that answered a seller's number is deleted with its schema and client function; no page called it. Tests hold
 that the listing, the public profile and the conversation replies carry no seller's number. `piataro all`.
+
+## 2026-12-23 — Brief 57: orders and payouts are model-checked, and the flows are charted
+
+`verify-orders` tries every order of steps from Buy to the payout, a test walks each broken path on the real routes, and
+`docs/user-flows.md` charts selling, buying, reviewing and the payout. Two presses of Buy at once make one order. A
+failed checkout can take a paid order with it once the provider can fail (task 90), and a sold listing can lose its last
+file (task 91). house-style 1.11.2. Nothing to deploy.

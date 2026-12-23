@@ -134,3 +134,39 @@ The text around the charts is English.
 - Before: merge my-personal-skills' branch, push the tag `house-style-v1.11.0`, update the plugin to 0.98.0.
 - Before: Java 11 or later on the machine that builds this (`java -version`). TLC downloads itself.
 - After: read what broke, if anything did, and say which fix goes first.
+
+## Outcome (2026-12-23)
+
+- `.claude/skills/verify-orders/`: `Orders.tla` with 19 configs, read from `d06bb2b`, after briefs 58 to 73. The run
+  takes about 15 seconds. `check:conventions` ends with `check-models.mjs`. house-style is 1.11.2, not 1.11.0; its
+  corrected scanner found nothing new here, so no product code changed.
+- `backend/app/src/features/orders/orders.replay.test.ts` walks seven expected failures and four tests that hold on the
+  real routes.
+- `docs/user-flows.md` has the four charts, 10 to 19 arrows each.
+
+The suspicions:
+
+1. **Two `POST /orders` at once: can't happen today.** Finding and inserting the order are separate statements, but no
+   other request gets in between: better-sqlite3 answers at once, and Kysely's promises resolve in the same turn of the
+   event loop. 450 tries over real connections and `inject()` made one order each. `today-fake-provider` holds. With
+   something that waits between the statements the second order is there (`orders-in-steps`), and a test fails.
+2. **A waiting order at the old price: repaired by brief 68.** `today-one-tab` holds, and `old-price`, without the
+   repair, breaks.
+3. **A failed checkout takes a paid order with it: true.** It needs a provider that can fail, which the fake one can't.
+   Three rules break: `today`, `today-second-order`, `today-payout`.
+   [Task 90](../todo/90-a-failed-checkout-leaves-the-order-waiting.md).
+4. **A failed order can become paid: true, and right on its own.** The payment page of another tab was open all the
+   time, so refusing it would leave a buyer who paid with nothing (`half-refuse-failed`). The harm is the second order
+   that Buy makes beside the failed one. Task 90 closes that too.
+
+The four rules: 1 breaks through suspicion 3, and also because a sold listing can lose its last file, paused or by two
+deletes at once ([task 91](../todo/91-a-sold-listing-keeps-a-file.md)); that one can happen today. 2 breaks only after
+a failed checkout. For 3, the fee and the share are counted from the amount on the order in every config of today's
+code; that the payment page asks for this amount was checked with one tab only. 4 holds for two requests at once and
+breaks only when a paid order becomes failed. The buyer keeps the files of a paused, an expired and a deleted listing
+(`today-listing`).
+
+The payouts don't claim orders, as the text above says: a payout takes the balance, which is the sum of the shares less
+what was paid out, in one transaction.
+
+Nothing to deploy.

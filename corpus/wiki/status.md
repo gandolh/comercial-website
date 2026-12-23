@@ -76,6 +76,7 @@ updates 2026-10-23. On 2026-11-03 the owner decided it becomes a deployed demo
 - 73 (done): the password limit tests check a cheap hash, so they take a fraction of the processor time; production hashing is unchanged. No deploy. [Brief 73](../briefs/done/73-the-password-tests-hash-cheaply.md).
 - 58 (done, ready for deploy): a file named with ș, ț or ă downloads, and a missing file counts no download. Needs `piataro server`. [Brief 58](../briefs/done/58-a-file-with-a-romanian-name-downloads.md).
 - 64 (done, ready for deploy): the route that showed a seller's phone number is gone, and tests hold that no reply about a seller carries it. Needs `piataro all`. [Brief 64](../briefs/done/64-the-sellers-phone-route-goes.md)
+- 57 (done): the way from Buy to the payout is model-checked (`verify-orders`), its paths are tests on the real routes, and `docs/user-flows.md` charts the four main flows. It found two faults, filed as briefs [90](../briefs/todo/90-a-failed-checkout-leaves-the-order-waiting.md) (before a real payment provider) and [91](../briefs/todo/91-a-sold-listing-keeps-a-file.md) (can happen today). house-style 1.11.2. Nothing to deploy. [Brief 57](../briefs/done/57-a-checked-model-of-orders-and-payouts.md).
 - 42 (done, dependency-only): `pino` and the router devtools leave the package files and their knip ignores go. No deploy. [Brief 42](../briefs/done/42-drop-the-two-unused-dependencies-and-their-knip-ignores.md).
 
 ## Owed by the owner
