@@ -43,6 +43,8 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
   }, [localSelectedIds, existingChildren]);
 
   const selectedSet = useMemo(() => new Set(effectiveSelectedIds), [effectiveSelectedIds]);
+  // The switch turns a bundle off, never a list with nothing ticked.
+  const nothingTicked = localIsBundle && selectedSet.size === 0;
 
   const [page, setPage] = useState(1);
   // What was ticked here, so that a listing stays in sight and in the sum when its page is left.
@@ -228,7 +230,7 @@ export function BundleManagerSection({ listingId, isBundle, priceRon, onSaved }:
         <button
           type="button"
           onClick={() => void handleSave()}
-          disabled={setItems.isPending || listUnknown || (!localIsBundle && !isBundle)}
+          disabled={setItems.isPending || listUnknown || nothingTicked || (!localIsBundle && !isBundle)}
           className="inline-flex items-center gap-2 rounded-control bg-action-fill px-6 py-2.5 text-base font-semibold text-on-action-fill transition-all outline-none hover:bg-action-fill-hover focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {setItems.isPending && (

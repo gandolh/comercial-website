@@ -43,7 +43,8 @@ bundle off (`is_bundle = 0`) and removes its rows.
 - **While the order waits, its list only grows.** Another press of Buy adds what the bundle holds now and takes nothing
   away, because the payment page of the first press can still be open.
 - **Once it is paid, the list stays as it is.** A listing that joins the bundle later belongs to later orders. The buyer
-  goes on getting the newer files of the listings they have.
+  goes on getting the newer files of the listings they have. They can't buy the same bundle again to get what joined it:
+  Buy answers with the order they have.
 - **A listing in anybody's order is hidden, never deleted**, whatever the order's status, and keeps its last file
   (`wasOrdered` in `db/listings-store.ts`).
 - The [verify-orders skill](../../.claude/skills/verify-orders/SKILL.md) checks these rules in every order of steps

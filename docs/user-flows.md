@@ -46,8 +46,8 @@ A listing goes on the site only with a file, and stays for 30 days. The limit co
 days, drafts not included. A listing that isn't published yet is a draft: it waits in Inactive, and its address opens
 the step that is missing.
 
-A paused listing whose 30 days pass is in two tabs at once. It can't be activated, and the message doesn't say why.
-Renewing it in Expirate gives it 30 days again and leaves it paused.
+A paused listing whose 30 days pass is in two tabs at once. It can't be activated, and the message says to renew it
+first. Renewing it in Expirate gives it 30 days again and leaves it paused.
 
 Left out: a save that fails ("Nu am putut salva modificările.", the step stays open), the question for a price when
 there is none, the edit page and what it does to the files, a bundle, and deleting a paused listing whose 30 days are

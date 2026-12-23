@@ -27,7 +27,7 @@ async function openEditor(page: Page) {
   };
 }
 
-test("Save stays off until the bundle's list has loaded", async ({ page }) => {
+test("Save stays off until the bundle's list has loaded, and while nothing is ticked", async ({ page }) => {
   await asBundle(page, () => true);
   let release = () => {};
   const held = new Promise<void>((resolve) => {
@@ -43,8 +43,12 @@ test("Save stays off until the bundle's list has loaded", async ({ page }) => {
   const save = page.getByRole("button", { name: SAVE });
   await expect(save).toBeDisabled();
   release();
-  await editor;
+  const { section } = await editor;
+  const first = section.getByRole("checkbox").first();
+  await first.click();
   await expect(save).toBeEnabled();
+  await first.click();
+  await expect(save).toBeDisabled();
 });
 
 test("a list that waits for the network shows no rows to tick", async ({ page, context }) => {
@@ -56,15 +60,16 @@ test("a list that waits for the network shows no rows to tick", async ({ page, c
   await expect(section.getByRole("checkbox")).toHaveCount(0);
   await expect(save).toBeDisabled();
   await context.setOffline(false);
-  await expect(section.getByRole("checkbox").first()).toBeVisible();
+  await section.getByRole("checkbox").first().click();
   await expect(save).toBeEnabled();
 });
 
 test("with the switch off on a listing that isn't a bundle there is nothing to save", async ({ page }) => {
   await asBundle(page, () => false);
-  const { save, toggle } = await openEditor(page);
+  const { section, save, toggle } = await openEditor(page);
   await expect(save).toBeDisabled();
   await toggle.click();
+  await section.getByRole("checkbox").first().click();
   await expect(save).toBeEnabled();
   await toggle.click();
   await expect(save).toBeDisabled();
@@ -79,5 +84,7 @@ test("an untouched switch follows the listing when it is read again", async ({ p
   // Saving the details reads the listing again, as it would after another tab made the bundle.
   await page.getByRole("button", { name: "Salvează modificările" }).first().click();
   await expect(toggle).toBeChecked();
+  // Turning a bundle off is a change to save.
+  await toggle.click();
   await expect(save).toBeEnabled();
 });

@@ -779,3 +779,5 @@ price is shown, and signing in from a listing leads back to it
 An order of a bundle keeps its own list, `order_items`, written with the order in one transaction, and a buyer's access is
 read from it. It grows while the order waits and stays as it is once paid, so the seller changes the bundle freely
 ([bundles](wiki/bundles.md)). `piataro all`, with a copy of the database first: it has a migration.
+
+In the bundle's editor Save is off while the switch is on and nothing is ticked: only the switch turns a bundle off.
