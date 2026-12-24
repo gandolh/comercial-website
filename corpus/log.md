@@ -781,3 +781,14 @@ read from it. It grows while the order waits and stays as it is once paid, so th
 ([bundles](wiki/bundles.md)). `piataro all`, with a copy of the database first: it has a migration.
 
 In the bundle's editor Save is off while the switch is on and nothing is ticked: only the switch turns a bundle off.
+
+## [2026-12-24] todo | Tasks 93 to 94 filed: the open todos become briefs
+
+The owner had the Backlog's open todos read on 2026-12-24 and asked for every item to be built, with two rules: stored
+data stays as it is, and a person sees no difference without an approved drawing. Each item was checked again in the
+code before it became a brief. Nothing was built.
+
+- [Task 93](briefs/todo/93-a-time-without-a-zone-is-read-as-utc.md), A time without a zone is read as UTC: the server
+  reads sqlite's own time form as utc everywhere, so a listing keeps its last hours on any machine.
+- [Task 94](briefs/todo/94-a-free-listing-passes-the-price-step-again.md), A free listing passes the price step again:
+  a listing marked as free goes on from the price step however often it is opened.

@@ -83,6 +83,8 @@ The frontend calls the API at `VITE_API_URL` (default `http://localhost:8080` in
   Docker build copies only `backend/`. Change it by hand when the house base changes.
 - Two lint rules are still warnings, each with a reason: `no-non-null-assertion` in 19 backend test lines, and the
   house preset's unused-export notes from knip. `corpus/todos/house-style-warnings.md` says what was cleared.
+- The server's image runs in UTC and a developer's machine doesn't, so a fault in reading a stored time shows only in
+  development. A time without a zone in the database is UTC.
 
 ## Hard rules
 
