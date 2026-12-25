@@ -788,7 +788,7 @@ The owner had the Backlog's open todos read on 2026-12-24 and asked for every it
 data stays as it is, and a person sees no difference without an approved drawing. Each item was checked again in the
 code before it became a brief. Nothing was built.
 
-- [Task 93](briefs/todo/93-a-time-without-a-zone-is-read-as-utc.md), A time without a zone is read as UTC: the server
+- [Task 93](briefs/done/93-a-time-without-a-zone-is-read-as-utc.md), A time without a zone is read as UTC: the server
   reads sqlite's own time form as utc everywhere, so a listing keeps its last hours on any machine.
 - [Task 94](briefs/todo/94-a-free-listing-passes-the-price-step-again.md), A free listing passes the price step again:
   a listing marked as free goes on from the price step however often it is opened.
@@ -804,3 +804,8 @@ so the "ready for deploy" notes on the briefs stay as they were written.
 [frontend/README.md](../frontend/README.md) was still Vite's template with one real section, the rule about `any`. It now says
 what the folders hold, how to run it and four house rules, that one included. The README's pictures were taken again from
 `main` at `6fb5a51`: the pictured screens are the same, so the files stay.
+
+## 2026-12-25 — A time without a zone is read as UTC
+
+The server reads every stored time through `storedDate`, which takes SQLite's own form as UTC, so on a machine in Romania
+a listing opens until its last hour ([brief 93](briefs/done/93-a-time-without-a-zone-is-read-as-utc.md)). `piataro server`.

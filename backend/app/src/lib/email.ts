@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import type { Transporter } from "nodemailer";
+import { storedDate } from "./stored-date.js";
 
 export interface EmailMessage {
   to: string;
@@ -179,7 +180,7 @@ export function expiryReminderEmail(params: {
   const listingLink = `${baseUrl}/anunt/${listingId}`;
   const unsubscribeUrl = `${baseUrl}/setari/notificari?unsubscribe=${unsubscribeUserId}`;
 
-  const expiryDate = new Date(expiresAt).toLocaleDateString("ro-RO", {
+  const expiryDate = storedDate(expiresAt).toLocaleDateString("ro-RO", {
     year: "numeric",
     month: "long",
     day: "numeric",

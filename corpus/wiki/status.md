@@ -89,6 +89,7 @@ server change is out wasn't checked.
 - 91 (done, ready for deploy): a listing that is active or was ordered keeps a file, and an empty listing can't be activated. Needs `piataro all`. [Brief 91](../briefs/done/91-a-sold-listing-keeps-a-file.md).
 - 90 (done, ready for deploy): a checkout that fails leaves the order waiting, and the provider's error is logged. Needs `piataro server`. [Brief 90](../briefs/done/90-a-failed-checkout-leaves-the-order-waiting.md).
 - 92 (done, ready for deploy): an expired listing sells nothing, a price of 0 reads "Gratuit", signing in leads back to the listing and Activate says why an expired listing needs renewing. Needs `piataro all`. [Brief 92](../briefs/done/92-buying-and-activating-look-at-the-date.md).
+- 93 (done, ready for deploy): the server reads a stored time without a zone as UTC everywhere, so a listing keeps its last hours on a machine in any zone. Needs `piataro server`; the deployed site runs in UTC and shows no difference. [Brief 93](../briefs/done/93-a-time-without-a-zone-is-read-as-utc.md).
 
 ## Owed by the owner
 

@@ -15,6 +15,7 @@ import {
   type AssetResponse,
 } from "./helpers.js";
 import { AppError } from "../../lib/api-error.js";
+import { storedDate } from "../../lib/stored-date.js";
 import { canDownloadListing } from "../orders/index.js";
 import { optionalUserId, requireUserId } from "../../plugins/auth.js";
 import { listingCardSchema, listingDetailSchema, listingSchema, listingsPageSchema } from "./schemas.js";
@@ -315,8 +316,7 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
       }
 
       if (viewerId !== listing.user_id) {
-        const expiresAt = typeof listing.expires_at === "string" ? new Date(listing.expires_at) : listing.expires_at;
-        if (!listing.active || expiresAt <= new Date()) {
+        if (!listing.active || storedDate(listing.expires_at) <= new Date()) {
           throw AppError.notFound();
         }
       }
@@ -460,8 +460,7 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
         throw AppError.forbidden();
       }
 
-      const expiresAtDate = typeof listing.expires_at === "string" ? new Date(listing.expires_at) : listing.expires_at;
-      const lastRenewalTime = new Date(expiresAtDate);
+      const lastRenewalTime = storedDate(listing.expires_at);
       lastRenewalTime.setDate(lastRenewalTime.getDate() - 30);
 
       const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
@@ -515,8 +514,7 @@ export const listingsRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx
       if (listing.published_at === null) {
         await assertPublishable(listing, userId);
       } else {
-        const expiresAt = typeof listing.expires_at === "string" ? new Date(listing.expires_at) : listing.expires_at;
-        if (expiresAt <= new Date()) {
+        if (storedDate(listing.expires_at) <= new Date()) {
           throw AppError.conflict("listing has expired");
         }
         await assertHasFile(listing.id);

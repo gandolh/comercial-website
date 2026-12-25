@@ -1,6 +1,6 @@
 ---
 summary: The enforced marketplace rules (listing rate limit, expiry, the publish requirement, activating a draft, deleting a sold listing, pricing, the platform fee) and where each is checked.
-updated: 2026-12-23
+updated: 2026-12-25
 ---
 
 # Business Rules
@@ -12,7 +12,8 @@ Enforced constraints that define how the marketplace operates. All violations ar
 - **Rate limit:** Max **5 listings per 7-day rolling window** per user (free tier). Enforced in `services/listings.ts`.
 - **Expiry:** Every listing expires **30 days** after it first goes live. A listing created live starts them at
   creation; a draft starts them at its first publish or activate (brief 68). Expired listings are invisible to buyers from
-  that hour: SQL compares through `expiryIs` in `db/listings-store.ts`, never the stored text as it is (brief 59).
+  that hour: SQL compares through `expiryIs` in `db/listings-store.ts`, never the stored text as it is (brief 59),
+  and TypeScript reads it with `storedDate` in `lib/stored-date.ts`, which takes a time without a zone as UTC (brief 93).
 - **Price:** never below 0 (422 on create and edit). A missing price means free, so the wizard does not publish
   without an answer. A waiting order takes the listing's price of the moment when the buyer presses the button again;
   a paid order never changes (brief 68).

@@ -334,6 +334,7 @@ describe("a bundle order's files", () => {
 describe("an order's files_updated_at", () => {
   let t: TestApp;
   afterEach(async () => {
+    vi.unstubAllEnvs();
     await t?.app.close();
   });
 
@@ -405,7 +406,8 @@ describe("an order's files_updated_at", () => {
     expect(await dateFor({ status: "paid", paid_at: ISO_EARLY }, { own: ISO_LATE })).toBe(ISO_LATE);
   });
 
-  it("reads a paid_at written by SQLite as UTC", async () => {
+  it.each(["UTC", "Europe/Bucharest", "America/New_York"])("reads SQLite's paid_at as UTC in %s", async (zone) => {
+    vi.stubEnv("TZ", zone);
     const sameDay = "2026-12-10T10:30:00.000Z";
     expect(await dateFor({ status: "paid", paid_at: "2026-12-10 10:00:00" }, { own: sameDay })).toBe(sameDay);
     await t.app.close();

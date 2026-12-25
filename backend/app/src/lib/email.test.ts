@@ -1,6 +1,10 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import type { EmailMessage, EmailService } from "./email.js";
 import { SmtpEmailService, LogEmailService, createEmailService, expiryReminderEmail } from "./email.js";
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 describe("EmailService", () => {
   describe("LogEmailService", () => {
@@ -151,6 +155,17 @@ describe("EmailService", () => {
       const msg = expiryReminderEmail(params);
       expect(msg.html).toContain("#9a2617");
       expect(msg.html).not.toContain("#0056D2");
+    });
+
+    it.each([
+      ["UTC", "2026-12-22 23:30:00", "22 decembrie 2026"],
+      ["Europe/Bucharest", "2026-12-22 23:30:00", "23 decembrie 2026"],
+      ["America/New_York", "2026-12-22 02:00:00", "21 decembrie 2026"],
+    ])("on a server in %s, says the day on which %s UTC falls there", (zone, expiresAt, day) => {
+      vi.stubEnv("TZ", zone);
+      const msg = expiryReminderEmail({ ...params, expiresAt });
+      expect(msg.html).toContain(`<strong>${day}</strong>`);
+      expect(msg.text).toContain(`va expira pe ${day}.`);
     });
   });
 });

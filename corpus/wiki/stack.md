@@ -1,6 +1,6 @@
 ---
 summary: The tech stack: the Fastify, Kysely and SQLite backend workspace, the React and Vite frontend, auth and storage, and how they fit.
-updated: 2026-11-23
+updated: 2026-12-25
 ---
 
 # Tech Stack
@@ -31,7 +31,7 @@ plugins; `close-with-grace` 2.5.0 ends the process on SIGTERM.
 **DB:** SQLite (`better-sqlite3`) + Kysely. Synchronous migrator; auto-runs `migrations/*.sql` at every server startup. DB file: `backend/data/mercatus.db`.
 
 **Schema notes (SQLite specifics):**
-- Timestamps: TEXT (ISO 8601 strings)
+- Timestamps: TEXT, in ISO 8601 or in SQLite's own form (`2026-12-22 12:18:33`), which names no zone and is UTC. Read a stored one with `storedDate` (`lib/stored-date.ts`), never with `new Date(...)`.
 - Booleans: INTEGER (0 or 1)
 - UUIDs: TEXT (generated in app code)
 - No partial indexes. No `tsvector`: full-text search is the FTS5 table `listings_fts` ([search.md](search.md))

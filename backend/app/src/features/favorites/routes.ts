@@ -2,6 +2,7 @@ import type { FastifyPluginAsyncZod } from "@fastify/type-provider-zod";
 import { z } from "zod";
 import type { AppContext } from "../../context.js";
 import type { Config } from "../../config.js";
+import { storedDate } from "../../lib/stored-date.js";
 import { listingCardSchema } from "../listings/index.js";
 import { requireUserId } from "../../plugins/auth.js";
 
@@ -27,12 +28,8 @@ function imageUrl(s3Key: string, config: Config): string | null {
   return `${base}/uploads/${key}`;
 }
 
-function toDate(val: string | Date): Date {
-  return val instanceof Date ? val : new Date(val);
-}
-
-function toISOString(val: string | Date): string {
-  return toDate(val).toISOString();
+function toISOString(stored: string): string {
+  return storedDate(stored).toISOString();
 }
 
 const favoriteParamsSchema = z.object({ listing_id: z.string() });

@@ -74,3 +74,18 @@ and their tests
   hour before its end opens signed out. The outcome note has the answer before and after the change.
 - No `new Date(` or `Date.parse(` on a stored value is left outside the function.
 - `npm run check` exits 0.
+
+## Outcome (2026-12-25)
+
+- `storedDate` (`backend/app/src/lib/stored-date.ts`) follows `serverDate`: a date and an hour with no zone are UTC, any
+  other form says its own. The listing's page, the renewal, Activate, the account's counts and dates, the week's window,
+  the favourites, the dates of an order's files and the reminder's e-mail read through it. `toTime` and the three
+  `toDate` readings are gone, and no other `new Date(` or `Date.parse(` on a stored value is left in the server.
+- With `TZ=Europe/Bucharest`, a temporary database and the development seed, a listing moved to one hour before its end
+  answered a signed-out `GET /listings/:id` with 404 "not found" before the change and answers 200 with its title after
+  it. One that ended an hour ago answers 404 both times, and so it does in UTC.
+- The tests set the zone themselves (UTC, Europe/Bucharest, America/New_York), so the gate sees the fault on any
+  machine. They also pass with `TZ` set to each of the three from outside.
+- The e-mail names the day in the server's zone, as before: in UTC the same day as today.
+- The model of orders is unchanged, since it has no zones: every config gave its recorded result, then the sync.
+- Deploy, the owner's: `node cli.ts piataro server` from vps-deploy. On the server, which runs in UTC, nothing changes.

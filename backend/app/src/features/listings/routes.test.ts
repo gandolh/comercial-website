@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, vi } from "vitest";
+import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { sql } from "kysely";
@@ -1012,5 +1012,79 @@ describe("GET /me/listings?expiring_days", () => {
       });
       expect([bad, res.statusCode]).toEqual([bad, 422]);
     }
+  });
+});
+
+describe.each(["UTC", "Europe/Bucharest", "America/New_York"])("an end in SQLite's form, on a server in %s", (zone) => {
+  let t: TestApp;
+
+  beforeEach(async () => {
+    vi.stubEnv("TZ", zone);
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime("2026-12-22T12:00:00Z");
+    t = await startTestApp();
+  });
+  afterEach(async () => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    await t.app.close();
+  });
+
+  async function listingThatEnds(expires_at: string, active = 1) {
+    await t.ctx.db
+      .insertInto("users")
+      .values({ id: "seller", email: "seller@test.ro", password_hash: "x", email_verified: 1 })
+      .execute();
+    await t.ctx.db
+      .insertInto("listings")
+      .values({
+        id: "l1",
+        user_id: "seller",
+        title: "Pensule acuarelă pentru Procreate",
+        description: "Treizeci de pensule de acuarelă",
+        category: "grafica",
+        expires_at,
+        active,
+        published_at: "2026-11-22 12:00:00",
+      })
+      .execute();
+    await t.ctx.db
+      .insertInto("listing_assets")
+      .values({
+        listing_id: "l1",
+        s3_key: "listings/l1/assets/a.zip",
+        original_filename: "a.zip",
+        content_type: "application/zip",
+        file_size_bytes: 4,
+        position: 0,
+      })
+      .execute();
+  }
+
+  const status = async (method: "GET" | "POST", url: string) =>
+    (await t.app.inject({ method, url, headers: method === "POST" ? t.bearer("seller") : {} })).statusCode;
+
+  it.each([
+    ["opens for a visitor an hour before the end", "2026-12-22 13:00:00", 200],
+    ["is not found an hour after it", "2026-12-22 11:00:00", 404],
+  ])("%s", async (_, expiresAt, expected) => {
+    await listingThatEnds(expiresAt);
+    expect(await status("GET", "/listings/l1")).toBe(expected);
+  });
+
+  it.each([
+    ["is activated by its seller an hour before the end", "2026-12-22 13:00:00", 200],
+    ["is not activated an hour after it", "2026-12-22 11:00:00", 409],
+  ])("%s", async (_, expiresAt, expected) => {
+    await listingThatEnds(expiresAt, 0);
+    expect(await status("POST", "/listings/l1/activate")).toBe(expected);
+  });
+
+  it.each([
+    ["is renewed again 90 minutes after the last renewal", "2027-01-21 10:30:00", 200],
+    ["is not renewed again 30 minutes after it", "2027-01-21 11:30:00", 429],
+  ])("%s", async (_, expiresAt, expected) => {
+    await listingThatEnds(expiresAt);
+    expect(await status("POST", "/listings/l1/renew")).toBe(expected);
   });
 });

@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { hashPassword } from "../../lib/tokens.js";
 import { startTestApp } from "../../testing/test-app.js";
 
@@ -129,5 +129,78 @@ describe("the public profile", () => {
       expect(res.body).not.toContain("712345678");
     }
     await t.app.close();
+  });
+});
+
+describe.each(["UTC", "Europe/Bucharest", "America/New_York"])("times in SQLite's form, on a server in %s", (zone) => {
+  let t: Awaited<ReturnType<typeof startTestApp>>;
+
+  beforeEach(async () => {
+    vi.stubEnv("TZ", zone);
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime("2026-12-22T12:00:00Z");
+    t = await startTestApp();
+    await t.ctx.db
+      .insertInto("users")
+      .values({ id: "seller", email: "seller@test.ro", password_hash: "x", created_at: "2026-11-01 08:15:00" })
+      .execute();
+  });
+  afterEach(async () => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    await t.app.close();
+  });
+
+  const listing = (id: string, expires_at: string, published_at: string | null = null) => ({
+    id,
+    user_id: "seller",
+    title: `Anunț ${id}`,
+    description: "O descriere destul de lungă",
+    category: "grafica",
+    active: 1,
+    expires_at,
+    created_at: "2026-12-01 09:30:00",
+    published_at,
+  });
+  const get = async (url: string) =>
+    (await t.app.inject({ method: "GET", url, headers: t.bearer("seller") })).json<unknown>();
+
+  it("counts a listing as active to its last hour, and as expiring in the last three days", async () => {
+    await t.ctx.db
+      .insertInto("listings")
+      .values([
+        listing("ended an hour ago", "2026-12-22 11:00:00"),
+        listing("ends in an hour", "2026-12-22 13:00:00"),
+        listing("ends in 71 hours", "2026-12-25 11:00:00"),
+        listing("ends in 73 hours", "2026-12-25 13:00:00"),
+      ])
+      .execute();
+    expect(await get("/users/me/stats")).toMatchObject({ listings: { active: 3, expired: 1, expiring_soon: 2 } });
+  });
+
+  it("frees the week's first place seven days after the oldest publication", async () => {
+    // The window is counted by SQLite's own clock, so the publication is one that no real clock has passed.
+    await t.ctx.db
+      .insertInto("listings")
+      .values(listing("l1", "2026-12-25 11:00:00", "2099-01-01 06:00:00"))
+      .execute();
+    expect(await get("/users/me/stats")).toMatchObject({ listings: { week_resets_at: "2099-01-08T06:00:00.000Z" } });
+  });
+
+  it("answers the account's and the listings' dates in UTC", async () => {
+    await t.ctx.db.insertInto("listings").values(listing("l1", "2026-12-25 11:00:00")).execute();
+    const account = { created_at: "2026-11-01T08:15:00.000Z" };
+    expect(await get("/users/me")).toMatchObject(account);
+    const saved = await t.app.inject({
+      method: "PATCH",
+      url: "/users/me",
+      headers: t.bearer("seller"),
+      payload: { bio: "Desenez pensule" },
+    });
+    expect(saved.json()).toMatchObject(account);
+    expect(await get("/users/seller")).toMatchObject({ member_since: "2026-11-01T08:15:00.000Z" });
+    expect(await get("/users/seller/listings")).toMatchObject([
+      { posted_at: "2026-12-01T09:30:00.000Z", expires_at: "2026-12-25T11:00:00.000Z" },
+    ]);
   });
 });

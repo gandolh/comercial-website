@@ -7,6 +7,7 @@ import type { Selectable, SqlBool, Updateable } from "kysely";
 import type { AppContext } from "../../context.js";
 import type { Config } from "../../config.js";
 import { AppError } from "../../lib/api-error.js";
+import { storedDate } from "../../lib/stored-date.js";
 import { verifyPassword, hashPassword } from "../../lib/tokens.js";
 import type { UsersTable } from "../../db/schema.js";
 import { optionalUserId, requireUserId } from "../../plugins/auth.js";
@@ -23,12 +24,8 @@ function imageUrl(s3Key: string, config: Config): string | null {
   return `${base}/uploads/${key}`;
 }
 
-function toDate(val: string | Date): Date {
-  return val instanceof Date ? val : new Date(val);
-}
-
-function toISOString(val: string | Date): string {
-  return toDate(val).toISOString();
+function toISOString(stored: string): string {
+  return storedDate(stored).toISOString();
 }
 
 type SummaryRow = Pick<
@@ -240,25 +237,25 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
       const shown = listings.filter((l) => l.deleted_at === null);
 
       const active = shown.filter((l) => {
-        const expiresAt = toDate(l.expires_at);
+        const expiresAt = storedDate(l.expires_at);
         return l.active && expiresAt > now;
       }).length;
       const inactive = shown.filter((l) => !l.active).length;
       const expired = shown.filter((l) => {
-        const expiresAt = toDate(l.expires_at);
+        const expiresAt = storedDate(l.expires_at);
         return expiresAt <= now;
       }).length;
 
       const threeDaysFromNow = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
       const expiring_soon = shown.filter((l) => {
-        const expiresAt = toDate(l.expires_at);
+        const expiresAt = storedDate(l.expires_at);
         return l.active && expiresAt > now && expiresAt <= threeDaysFromNow;
       }).length;
 
       const window = await new ListingsRepository(ctx.db).weeklyWindow(userId);
       const weekly_post_count = window.count;
       const week_resets_at = new Date(
-        (window.oldestPublishedAt !== null ? toDate(`${window.oldestPublishedAt.replace(" ", "T")}Z`) : now).getTime() +
+        (window.oldestPublishedAt !== null ? storedDate(window.oldestPublishedAt) : now).getTime() +
           7 * 24 * 60 * 60 * 1000,
       ).toISOString();
 

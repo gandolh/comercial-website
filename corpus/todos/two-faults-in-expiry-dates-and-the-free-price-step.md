@@ -1,6 +1,6 @@
 # A seeded listing can 404 early, and a free listing cannot pass the price step again
 
-Promoted on 2026-12-24 to [task 93](../briefs/todo/93-a-time-without-a-zone-is-read-as-utc.md) and [task
+Promoted on 2026-12-24 to [task 93](../briefs/done/93-a-time-without-a-zone-is-read-as-utc.md) and [task
 94](../briefs/todo/94-a-free-listing-passes-the-price-step-again.md).
 
 **Status:** open

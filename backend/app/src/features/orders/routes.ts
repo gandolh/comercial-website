@@ -6,6 +6,7 @@ import { writeTransaction, type Db } from "../../db/index.js";
 import { sql, type Selectable } from "kysely";
 import { expiryIs } from "../../db/listings-store.js";
 import { splitOrderAmount } from "../../lib/payout-fee.js";
+import { storedDate } from "../../lib/stored-date.js";
 import type { AppContext } from "../../context.js";
 import { BundlesRepository } from "../../db/bundles-store.js";
 import { FakePaymentProvider, isFree } from "./service.js";
@@ -61,11 +62,6 @@ interface OrderedChild {
   filesUpdatedAt: string | null;
 }
 
-/** An ISO string, or the text of SQLite's `datetime('now')`, which is UTC with no zone. */
-function toTime(value: string): number {
-  return Date.parse(value.includes("T") ? value : `${value.replace(" ", "T")}Z`);
-}
-
 /** When the files behind a paid order last changed, or null when the buyer paid after that. */
 function filesUpdatedAfterPaying(
   row: Selectable<OrdersTable>,
@@ -75,9 +71,9 @@ function filesUpdatedAfterPaying(
   if (row.status !== "paid" || !row.paid_at) return null;
   let latest: string | null = null;
   for (const date of [listing?.filesUpdatedAt ?? null, ...children.map((child) => child.filesUpdatedAt)]) {
-    if (date !== null && (latest === null || toTime(date) > toTime(latest))) latest = date;
+    if (date !== null && (latest === null || storedDate(date) > storedDate(latest))) latest = date;
   }
-  return latest !== null && toTime(latest) > toTime(row.paid_at) ? latest : null;
+  return latest !== null && storedDate(latest) > storedDate(row.paid_at) ? latest : null;
 }
 
 function toOrderResponse(
