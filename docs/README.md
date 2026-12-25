@@ -16,5 +16,4 @@ Going deeper:
   feature, the market research and the business rules
 - Design system and mock-ups: [design/](../design/README.md); what the
   2026-11-13 redesign shipped: [corpus/wiki/carpathian-clear.md](../corpus/wiki/carpathian-clear.md)
-- Frontend coding standards: [frontend/README.md](../frontend/README.md), below the
-  Vite template text it still starts with
+- The web app's folders and its coding rules: [frontend/README.md](../frontend/README.md)

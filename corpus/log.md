@@ -798,3 +798,9 @@ code before it became a brief. Nothing was built.
 [status.md](wiki/status.md) still said "Not deployed yet". The web app being served was built on 2026-12-22, with the Mercatus
 name and the Roman identity in it, and the API answers `/health` and `/listings`. Which server change is out wasn't checked,
 so the "ready for deploy" notes on the briefs stay as they were written.
+
+## 2026-12-25 — The web app's README, written from zero
+
+[frontend/README.md](../frontend/README.md) was still Vite's template with one real section, the rule about `any`. It now says
+what the folders hold, how to run it and four house rules, that one included. The README's pictures were taken again from
+`main` at `6fb5a51`: the pictured screens are the same, so the files stay.

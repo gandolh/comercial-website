@@ -1,87 +1,59 @@
-# React + TypeScript + Vite
+# The Mercatus web app
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+What a buyer and a seller see: browsing, buying, uploading and messaging, in Romanian. It's a React page that calls the
+API in [`backend/`](../backend/).
 
-Currently, two official plugins are available:
+![The listings page: a filter band over two rows of files for sale, each with a preview, a price and a seller](../docs/images/hero.webp)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The [main README](../README.md) says what Mercatus is, and [getting-started.md](../docs/getting-started.md) sets up both
+halves.
 
-## Coding Standards
+## Run it
 
-### TypeScript Best Practices
+You need Node 26 and npm 11.21.3 or later. With the API running on port 8080:
 
-**Avoid using `any` type**: Always prefer proper typing over `any`. The codebase has ESLint configured to warn on `any` usage (`@typescript-eslint/no-explicit-any`).
-
-- **Preferred approach**: Infer types from libraries or create custom types
-- **When `any` is acceptable**: Only when dealing with complex third-party library types that are difficult to properly type (e.g., TanStack Router's internal route construction)
-- **Required**: When using `any`, add an inline ESLint disable comment with justification:
-  ```typescript
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const config = someComplexLibraryCall() as any; // TanStack Router internal types are incompatible
-  ```
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
+```bash
+cd frontend
+npm ci
+npm run dev          # http://localhost:5173/
+npm test             # unit tests
+npm run build        # types, then static files in dist/
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+`VITE_API_URL` points it at another API, and `PIATARO_BASE=/piataro/` builds it for that address.
 
-```js
-// eslint.config.js
-import reactX from "eslint-plugin-react-x";
-import reactDom from "eslint-plugin-react-dom";
+## Where things are
 
-export default defineConfig([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs["recommended-typescript"],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
 ```
+src/
+  app/
+    routes/            puts the modules' pages together; RequireSignIn guards a page
+    modules/<name>/    one folder per part of the site
+  core/
+    components/ui/     buttons, dialogs, fields, tabs: use these before making one
+    components/layout/ the header, the footer, the phone's bottom bar
+    components/brand/  the name, the columns and the laurels
+    lib/               the API client, sign-in, theme, translations, prices and dates
+  index.css            the colours, type and shadows, light and dark
+public/locales/        the interface's words
+e2e/                   the browser tests
+```
+
+A module has some of `pages/`, `components/`, `hooks/`, `services/` (its calls to the API), `lib/`, `types/` and `routes/`. A
+new page goes into its module's `routes/`, and [routes/index.tsx](src/app/routes/index.tsx) picks it up if the module is new.
+
+## House rules
+
+- **No `any`.** Take the type from the library or write one. There is none in `src/` today. If a library's own types leave
+  no way out, disable the lint rule on that line and say why in the same comment.
+- **Read data with React Query,** through the module's `services/`, so the page can show its loading and error states.
+- **Use a colour's name, not its number.** The names are in `index.css`, and a test checks their contrast in both themes.
+- **A signed-in page is wrapped in `signedInOnly`.** It sends a visitor to sign in and brings them back.
+
+From the repo root, `npm run check` runs everything a change has to pass.
+
+## Docs
+
+- [Getting started](../docs/getting-started.md): demo data, signing in, and the browser tests
+- [Architecture](../docs/architecture.md) and [user flows](../docs/user-flows.md)
+- [How it should look](../design/README.md)
