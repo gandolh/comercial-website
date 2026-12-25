@@ -1,7 +1,7 @@
 import { test, expect } from "./fixtures";
 import type { Browser, Page } from "@playwright/test";
 
-// Both tests publish a listing, so they need a freshly seeded database: the weekly limit counts them.
+// Two of the tests publish a listing, so they need a freshly seeded database: the weekly limit counts them.
 async function signedInPage(browser: Browser, email: string): Promise<Page> {
   const response = await fetch(`${process.env.PIATARO_E2E_API}/auth/login`, {
     method: "POST",
@@ -64,6 +64,42 @@ test("a price that fails to save keeps the wizard on the price step", async ({ b
   await page.getByRole("button", { name: "Continuă" }).click();
   await expect(page.getByRole("button", { name: "Publică anunțul" })).toBeVisible();
   await expect(page.getByText("50 RON").first()).toBeVisible();
+});
+
+test("a free listing passes the price step again, in the wizard and on the edit page", async ({ browser }) => {
+  const page = await signedInPage(browser, "seller@example.com");
+  await toPriceStep(page, "Anunț gratuit la care te întorci", "font.zip");
+  const sent: { path: string; body: unknown }[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (request.method() === "PATCH" && /\/listings\/[^/]+$/.test(path)) {
+      sent.push({ path, body: request.postDataJSON() });
+    }
+  });
+  const price = page.getByLabel("Preț (RON)");
+  const review = page.getByRole("button", { name: "Publică anunțul" });
+
+  await page.getByRole("switch", { name: "Gratuit" }).click();
+  await page.getByRole("button", { name: "Continuă" }).click();
+  await expect(review).toBeVisible();
+
+  await page.getByRole("button", { name: "Înapoi" }).click();
+  await expect(price).toBeDisabled();
+  await expect(price).toHaveValue("0");
+  await page.getByRole("button", { name: "Continuă" }).click();
+  await expect(review).toBeVisible();
+  expect(sent.map((request) => request.body)).toEqual([{ price_ron: 0 }, { price_ron: 0 }]);
+
+  // The draft stays unpublished, so it takes no place in the seller's week.
+  const id = sent[0].path.split("/").at(-1);
+  await page.goto(`/anunturi/${id}/editeaza`);
+  const section = page.locator("section").filter({ has: price });
+  await expect(section.getByRole("switch", { name: "Gratuit" })).toBeChecked();
+  await section.getByRole("button", { name: "Salvează modificările" }).click();
+  await expect(page.getByText("Anunț actualizat")).toBeVisible();
+  await expect(section.getByRole("alert")).toHaveCount(0);
+  expect(sent.at(-1)?.body).toEqual({ price_ron: 0 });
+  expect(sent).toHaveLength(3);
 });
 
 test("a file with no extension can be bought and downloaded", async ({ browser }) => {

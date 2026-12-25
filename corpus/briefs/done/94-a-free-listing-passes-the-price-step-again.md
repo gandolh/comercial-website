@@ -63,3 +63,15 @@ All settled. None is open.
 - The request that is sent for a free listing is the same as before the change.
 - The other tests of the browser suite that touch the price step pass unchanged.
 - `npm run check` exits 0.
+
+## Outcome (2026-12-25)
+
+- The wizard's price step and the edit page share one rule, `priceOrFree` in `create-listing/schemas.ts`. With "Gratuit"
+  on, the number in the switched-off field isn't judged, whatever it is. Without it, 0, a negative, a broken number and
+  no price answer in the same words as before.
+- `schemas.test.ts` holds the table for both steps. In `e2e/listing-publish.spec.ts` a draft marked free goes on to the
+  review, back, and on again, then its price is saved on the edit page. Each of the three requests carries
+  `{ "price_ron": 0 }`, and the draft stays unpublished.
+- The edit page had the fault too, as the brief read in the code: "Salvează modificările" on the price of a free
+  listing answered "Preț invalid" and sent nothing.
+- Deploy, the owner's: `node cli.ts piataro deploy` from vps-deploy.

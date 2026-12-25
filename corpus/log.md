@@ -790,7 +790,7 @@ code before it became a brief. Nothing was built.
 
 - [Task 93](briefs/done/93-a-time-without-a-zone-is-read-as-utc.md), A time without a zone is read as UTC: the server
   reads sqlite's own time form as utc everywhere, so a listing keeps its last hours on any machine.
-- [Task 94](briefs/todo/94-a-free-listing-passes-the-price-step-again.md), A free listing passes the price step again:
+- [Task 94](briefs/done/94-a-free-listing-passes-the-price-step-again.md), A free listing passes the price step again:
   a listing marked as free goes on from the price step however often it is opened.
 
 ## 2026-12-25 — The status page says Mercatus is live
@@ -809,3 +809,8 @@ what the folders hold, how to run it and four house rules, that one included. Th
 
 The server reads every stored time through `storedDate`, which takes SQLite's own form as UTC, so on a machine in Romania
 a listing opens until its last hour ([brief 93](briefs/done/93-a-time-without-a-zone-is-read-as-utc.md)). `piataro server`.
+
+## 2026-12-25 — A free listing passes the price step again
+
+With "Gratuit" on, the number in the switched-off price field isn't judged any more, in the wizard and on the edit page
+([brief 94](briefs/done/94-a-free-listing-passes-the-price-step-again.md)). `piataro deploy`.

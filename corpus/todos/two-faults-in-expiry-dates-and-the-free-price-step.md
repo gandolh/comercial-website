@@ -1,11 +1,11 @@
 # A seeded listing can 404 early, and a free listing cannot pass the price step again
 
 Promoted on 2026-12-24 to [task 93](../briefs/done/93-a-time-without-a-zone-is-read-as-utc.md) and [task
-94](../briefs/todo/94-a-free-listing-passes-the-price-step-again.md).
+94](../briefs/done/94-a-free-listing-passes-the-price-step-again.md).
 
-**Status:** open
+**Status:** promoted (briefs 93 and 94, built and closed 2026-12-25)
 
-Seen 2026-12-22 and not fixed.
+Seen 2026-12-22.
 
 - **Expiry dates in the seeds' form are read as local time.** The seeds store `expires_at` as `YYYY-MM-DD HH:MM:SS`,
   which is UTC. The detail, renew and activate routes (`backend/app/src/features/listings/routes.ts`) read it with

@@ -16,7 +16,8 @@ Enforced constraints that define how the marketplace operates. All violations ar
   and TypeScript reads it with `storedDate` in `lib/stored-date.ts`, which takes a time without a zone as UTC (brief 93).
 - **Price:** never below 0 (422 on create and edit). A missing price means free, so the wizard does not publish
   without an answer. A waiting order takes the listing's price of the moment when the buyer presses the button again;
-  a paid order never changes (brief 68).
+  a paid order never changes (brief 68). While "Gratuit" is on, the number left in the switched-off price field isn't
+  judged, in the wizard and on the edit page (brief 94), and 0 is sent.
 - **An expired listing sells nothing** (brief 92): `POST /orders` answers as for one that isn't active (422), also for an
   order that waits, unless the buyer has paid already. Activating a paused one whose 30 days are over answers 409, and
   "Anunțurile mele" says to renew it first.
