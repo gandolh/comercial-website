@@ -814,3 +814,7 @@ a listing opens until its last hour ([brief 93](briefs/done/93-a-time-without-a-
 
 With "Gratuit" on, the number in the switched-off price field isn't judged any more, in the wizard and on the edit page
 ([brief 94](briefs/done/94-a-free-listing-passes-the-price-step-again.md)). `piataro deploy`.
+
+## 2026-12-25 — Captured: the reminder mail names the day in the server's zone
+
+And two smaller things noticed during brief 93 ([the todo](todos/the-reminder-mail-names-the-day-in-the-servers-zone.md)).
