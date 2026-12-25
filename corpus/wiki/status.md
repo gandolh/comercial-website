@@ -1,13 +1,17 @@
 ---
-summary: Dated snapshot (2026-11-23) — Mercatus (PiațăRo until 2026-11-21) as a deployed demo; briefs 01-30 are done (one line each), 10-27 wait for a deploy (21-27: the Roman identity and the rename), and the owner's steps.
-updated: 2026-12-23
+summary: Dated snapshot (2026-11-23) — Mercatus (PiațăRo until 2026-11-21) as a deployed demo; live, with a web build of 2026-12-22 (checked 2026-12-25); a line per brief, and the owner's steps.
+updated: 2026-12-25
 ---
 
 # Status — 2026-11-13
 
 Built in April-May 2026 and paused since 2026-05-29; README and docs added 2026-10-16; security
 updates 2026-10-23. On 2026-11-03 the owner decided it becomes a deployed demo
-([decisions.md](decisions.md)), and briefs 02-09 made it one. Not deployed yet: the steps are below.
+([decisions.md](decisions.md)), and briefs 02-09 made it one.
+
+It's live, checked on 2026-12-25: the web app being served was built on 2026-12-22, with the Mercatus name and the Roman
+identity in it, and the API answers. "Ready for deploy" below is what each brief said on the day it was done. Which
+server change is out wasn't checked.
 
 ## Briefs
 

@@ -792,3 +792,9 @@ code before it became a brief. Nothing was built.
   reads sqlite's own time form as utc everywhere, so a listing keeps its last hours on any machine.
 - [Task 94](briefs/todo/94-a-free-listing-passes-the-price-step-again.md), A free listing passes the price step again:
   a listing marked as free goes on from the price step however often it is opened.
+
+## 2026-12-25 — The status page says Mercatus is live
+
+[status.md](wiki/status.md) still said "Not deployed yet". The web app being served was built on 2026-12-22, with the Mercatus
+name and the Roman identity in it, and the API answers `/health` and `/listings`. Which server change is out wasn't checked,
+so the "ready for deploy" notes on the briefs stay as they were written.
