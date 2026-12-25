@@ -722,3 +722,9 @@ that this is a demo, and sign-in ignores capitals in the address.
 reads "Gratuit", and signing in from a listing leads back to it.
 [75](briefs/blocked/75-a-new-password-signs-out-the-other-devices.md) waits in `blocked/` until somebody besides the owner can
 sign in: a new password signs out the other devices.
+
+## 2026-12-25 — The status page says Mercatus is live
+
+[status.md](wiki/status.md) still said "Not deployed yet". The web app being served was built on 2026-12-22, with the Mercatus
+name and the Roman identity in it, and the API answers `/health` and `/listings`. Which server change is out wasn't checked,
+so the "ready for deploy" notes on the briefs stay as they were written.
