@@ -1,12 +1,7 @@
 # README images
 
 How each image was made, so the next refresh is a re-run. Re-take an image
-when the screen it shows changes. All five were retaken on 2026-11-21, after
-the Roman identity and the rename to Mercatus (corpus briefs 21-26), on top of
-the redesign of 2026-11-13 ("The filter band", corpus brief 14). On 2026-12-07
-all five were taken again from `main`: hero, phone-browse and phone-filters
-came out the same and were kept; listing-buy and categories were replaced,
-since the headings and the report link are now in sentence case.
+when the screen it shows changes.
 
 The API ran on a scratch `DATABASE_PATH`, `UPLOADS_DIR` and `ASSETS_DIR`,
 seeded with `npm run seed:samples` and nothing else: the nine sample listings
@@ -16,11 +11,11 @@ real appears. The titles, sellers, reviewers and pictures are invented.
 
 | File | Shows | How to reach that state | Viewport | Taken |
 |---|---|---|---|---|
-| hero.webp | The listings page: the filter band and two rows of results | `/anunturi` | 1440×1052 @2x, the whole viewport, scaled to 1600 px wide | 2026-11-21, checked 2026-12-07 |
-| listing-buy.webp | A paid listing: format, size, licence, the buy box, the locked file and two reviews | `/anunturi/sample-icons`; clipped from 44 px above the "Descriere" heading to 20 px below "Raportează anunțul" | 1440×1500 @2x, clip scaled to 1600 px wide | 2026-12-07 |
-| categories.webp | The home page's category grid | `/`; clipped from 36 px above "Categorii populare" to 46 px below the "Diverse" card (find it with `getByRole("link", { name: /diverse/i })`) | 1440×1000 @2x, clip scaled to 1600 px wide | 2026-12-07 |
-| phone-browse.webp | The listings page on a phone, with the bottom bar | `/anunturi` | Playwright's `iPhone 14` (390×664 @3x), the whole viewport, scaled to 780 px wide | 2026-11-21, checked 2026-12-07 |
-| phone-filters.webp | The phone filter sheet with one pick staged | `/anunturi`, tap **Filtre**, then **Comercială** in the sheet | same as phone-browse | 2026-11-21, checked 2026-12-07 |
+| hero.webp | The listings page: the filter band and two rows of results | `/anunturi` | 1280×980 @2x | 2026-12-25 |
+| listing-buy.webp | A paid listing: preview, price, format, size, licence, the buy box, the locked file and two reviews | `/anunturi/sample-icons` | 1280×1500 @2x | 2026-12-25 |
+| categories.webp | The home page's category grid | `/`; a full-page shot clipped from 36 px above "Categorii populare" to 46 px below the "Diverse" card (find it with `getByRole("link", { name: /diverse/i })`). Clip the full page instead of scrolling: the bar at the top covers the heading | 1280×1000 @2x, the clip | 2026-12-25 |
+| phone-browse.webp | The listings page on a phone, with the bottom bar | `/anunturi` | Playwright's `iPhone 14` (390×664 @3x) | 2026-12-25 |
+| phone-filters.webp | The phone filter sheet with one pick staged | `/anunturi`, tap **Filtre**, then **Comercială** in the sheet | same as phone-browse | 2026-12-25 |
 
 ## Steps
 
@@ -47,7 +42,7 @@ real appears. The titles, sellers, reviewers and pictures are invented.
 4. Convert each PNG:
 
    ```bash
-   ffmpeg -i in.png -vf "scale=1600:-1:flags=lanczos" -c:v libwebp -quality 82 out.webp   # 780 for the phone shots
+   ffmpeg -i in.png -c:v libwebp -quality 82 out.webp
    ```
 
 ## Not taken
