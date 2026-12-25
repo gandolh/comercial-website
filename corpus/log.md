@@ -823,3 +823,9 @@ And two smaller things noticed during brief 93 ([the todo](todos/the-reminder-ma
 
 `backend/app/vendor/ward/` holds ward-auth 1.4.0, byte for byte the libraries repository's copy. No code of the
 marketplace changed: it uses the library's Ward client alone. It deploys with the next backend change.
+
+## 2026-12-25 — The log has each request's path, without its query
+
+A request's line has its method, path, host, caller, status and time. The query stays out, and with it the words of a
+search, what the suggestions are asked for, and the one-time code of the way back from Ward (`loggedRequest` in
+`backend/app/src/app.ts`). `LOG_LEVEL` works as before. `piataro server`.

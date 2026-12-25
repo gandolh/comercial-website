@@ -6,7 +6,7 @@ import { errors } from "./plugins/errors.js";
 import { http } from "./plugins/http.js";
 import { StorageService } from "./lib/storage.js";
 import { serializerCompiler, validatorCompiler } from "@fastify/type-provider-zod";
-import Fastify, { type FastifyInstance, type FastifyServerOptions } from "fastify";
+import Fastify, { type FastifyInstance, type FastifyRequest, type FastifyServerOptions } from "fastify";
 import type { Config } from "./config.js";
 import { getCorsOrigins } from "./config.js";
 import type { AppContext } from "./context.js";
@@ -39,11 +39,29 @@ export interface BuildAppOptions {
   maxUploadBytes?: number;
 }
 
+/** The fields Fastify logs of a request, with the path in place of the whole address. */
+function loggedRequest(request: FastifyRequest) {
+  return {
+    method: request.method,
+    url: request.url.split("?", 1)[0] ?? request.url,
+    version: request.headers["accept-version"]?.toString(),
+    host: request.host,
+    remoteAddress: request.ip,
+    remotePort: request.socket.remotePort,
+  };
+}
+
+function loggerSettings(logger: ServerOptions["logger"]): ServerOptions["logger"] {
+  if (logger === undefined || logger === false) return false;
+  const given = logger === true ? {} : logger;
+  return { ...given, serializers: { ...given.serializers, req: loggedRequest } };
+}
+
 export async function buildApp(
   config: Config,
   options: BuildAppOptions = {},
 ): Promise<{ app: FastifyInstance; ctx: AppContext }> {
-  const app = Fastify(options.server);
+  const app = Fastify({ ...options.server, logger: loggerSettings(options.server?.logger) });
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
 
