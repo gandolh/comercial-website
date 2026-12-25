@@ -818,3 +818,8 @@ With "Gratuit" on, the number in the switched-off price field isn't judged any m
 ## 2026-12-25 — Captured: the reminder mail names the day in the server's zone
 
 And two smaller things noticed during brief 93 ([the todo](todos/the-reminder-mail-names-the-day-in-the-servers-zone.md)).
+
+## 2026-12-25 — ward-auth 1.4.0
+
+`backend/app/vendor/ward/` holds ward-auth 1.4.0, byte for byte the libraries repository's copy. No code of the
+marketplace changed: it uses the library's Ward client alone. It deploys with the next backend change.
