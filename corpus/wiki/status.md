@@ -93,6 +93,7 @@ server change is out wasn't checked.
 - 94 (done, ready for deploy): a listing marked as free passes the price step however often it is opened, and its price saves on the edit page. Needs `piataro deploy`. [Brief 94](../briefs/done/94-a-free-listing-passes-the-price-step-again.md).
 - 95 (done, ready for deploy): the reminder mail names a listing's last day in Romania's time zone, where the server's UTC could date it the day before. Needs `piataro server`. [Brief 95](../briefs/done/95-the-reminder-mail-names-the-day-in-romania.md).
 - 96 (done, ready for deploy): the price section of a listing's edit page is headed "Preț". Needs `piataro deploy`. [Brief 96](../briefs/done/96-the-edit-pages-price-section-is-headed-pret.md).
+- 97 (done, ready for deploy): one function in the server's `lib/` writes the address of a stored picture, in place of four copies; every reply is as before. Needs `piataro server`. [Brief 97](../briefs/done/97-one-function-writes-a-pictures-address.md).
 
 ## Owed by the owner
 

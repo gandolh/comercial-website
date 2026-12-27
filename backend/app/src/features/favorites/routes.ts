@@ -1,7 +1,7 @@
 import type { FastifyPluginAsyncZod } from "@fastify/type-provider-zod";
 import { z } from "zod";
 import type { AppContext } from "../../context.js";
-import type { Config } from "../../config.js";
+import { imageUrl } from "../../lib/image-url.js";
 import { storedDate } from "../../lib/stored-date.js";
 import { listingCardSchema } from "../listings/index.js";
 import { requireUserId } from "../../plugins/auth.js";
@@ -16,16 +16,6 @@ interface ListingCardResponse {
   posted_at: string;
   active: boolean;
   expires_at: string;
-}
-
-function imageUrl(s3Key: string, config: Config): string | null {
-  if (!s3Key) return null;
-  if (s3Key.startsWith("http://") || s3Key.startsWith("https://")) {
-    return s3Key;
-  }
-  const base = config.publicBaseUrl.replace(/\/$/, "");
-  const key = s3Key.replace(/^\//, "");
-  return `${base}/uploads/${key}`;
 }
 
 function toISOString(stored: string): string {
@@ -117,7 +107,7 @@ export const favoritesRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ct
         title: l.title,
         price_ron: l.price_ron,
         category: l.category,
-        cover_url: coverMap.has(l.id) ? imageUrl(coverMap.get(l.id) ?? "", ctx.config) : null,
+        cover_url: coverMap.has(l.id) ? imageUrl(coverMap.get(l.id) ?? "", ctx.config.publicBaseUrl) : null,
         seller_verified: Boolean(sellerMap.get(l.user_id)),
         posted_at: toISOString(l.created_at),
         active: Boolean(l.active),

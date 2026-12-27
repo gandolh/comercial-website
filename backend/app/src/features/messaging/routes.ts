@@ -3,18 +3,9 @@ import { z } from "zod";
 import type { AppContext } from "../../context.js";
 import { AppError, fixedValidationMessage } from "../../lib/api-error.js";
 import { newMessageEmail } from "../../lib/email.js";
+import { imageUrl } from "../../lib/image-url.js";
 import { requireUserId } from "../../plugins/auth.js";
 import { conversationSummarySchema, messageSchema, unreadCountSchema } from "./schemas.js";
-
-function imageUrl(s3KeyOrUrl: string | null, publicBaseUrl: string): string | null {
-  if (!s3KeyOrUrl) return null;
-  if (s3KeyOrUrl.startsWith("http://") || s3KeyOrUrl.startsWith("https://")) {
-    return s3KeyOrUrl;
-  }
-  const baseUrl = publicBaseUrl.replace(/\/$/, "");
-  const key = s3KeyOrUrl.replace(/^\//, "");
-  return `${baseUrl}/uploads/${key}`;
-}
 
 const createConversationSchema = z.object({
   body: z.string().min(1).max(2000),

@@ -2,9 +2,9 @@
 
 Promoted on 2026-12-27 to [task 95](../briefs/done/95-the-reminder-mail-names-the-day-in-romania.md), [task
 96](../briefs/done/96-the-edit-pages-price-section-is-headed-pret.md) and [task
-97](../briefs/todo/97-one-function-writes-a-pictures-address.md).
+97](../briefs/done/97-one-function-writes-a-pictures-address.md).
 
-**Status:** promoted (tasks 95, 96 and 97, filed 2026-12-27)
+**Status:** promoted (briefs 95, 96 and 97, built and closed 2026-12-27)
 
 Captured 2026-12-25, noticed during brief 93. Read in the code, not run.
 

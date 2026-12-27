@@ -1,13 +1,6 @@
 import type { Config } from "../../config.js";
 import type { ListingImageRow, ListingRow, SellerRow } from "../../db/listings-store.js";
-
-export function imageUrl(s3Key: string | null, config: Config): string | null {
-  if (!s3Key) return null;
-  if (s3Key.startsWith("http://") || s3Key.startsWith("https://")) return s3Key;
-  const base = config.publicBaseUrl.replace(/\/$/, "");
-  const key = s3Key.replace(/^\//, "");
-  return `${base}/uploads/${key}`;
-}
+import { imageUrl } from "../../lib/image-url.js";
 
 const CATEGORY_LABELS: Record<string, string> = {
   grafica: "Grafică & Ilustrații",
@@ -53,7 +46,7 @@ export function toListingCardResponse(
     title: listing.title,
     price_ron: listing.price_ron,
     category: listing.category,
-    cover_url: imageUrl(coverImage?.s3_key ?? null, config),
+    cover_url: imageUrl(coverImage?.s3_key ?? null, config.publicBaseUrl),
     seller_verified: sellerVerified,
     posted_at: listing.created_at,
     active: Boolean(listing.active),
@@ -106,7 +99,7 @@ export function toSellerSummary(
   return {
     id: seller.id,
     display_name: seller.display_name,
-    avatar_url: imageUrl(seller.avatar_url, config),
+    avatar_url: imageUrl(seller.avatar_url, config.publicBaseUrl),
     phone_verified: Boolean(seller.phone_verified),
     member_since: seller.created_at,
     active_listings_count: activeListingsCount,
@@ -165,7 +158,7 @@ export function toListingDetailResponse(
     category_label: categoryLabel(listing.category),
     images: images.map((img) => ({
       id: img.id,
-      url: imageUrl(img.s3_key, config),
+      url: imageUrl(img.s3_key, config.publicBaseUrl),
       position: img.position,
     })),
     view_count: listing.view_count,

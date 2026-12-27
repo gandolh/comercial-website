@@ -62,3 +62,17 @@ All settled. None is open.
   of `users` are the same.
 - The server's tests that exist today pass unchanged.
 - `npm run check` exits 0.
+
+## Outcome (2026-12-27)
+
+- `imageUrl` lives in `backend/app/src/lib/image-url.ts` and takes the key or `null` and the public address as a text. The
+  four copies are gone, and all nine places that called one call it.
+- `image-url.test.ts` holds the table. It also has a test that the task didn't ask for, on the whole app. Both addresses
+  the config holds are texts, so a place that passed the site's address instead of the API's would still compile, and
+  the earlier tests missed it in the four places tried. This one reads a listing, the list of listings, a seller's listings, the favourites, the conversations
+  and a changed profile picture. It passes on the old code too.
+- The old and the new server answered 17 calls on copies of one seeded database, once for a public address with no slash
+  at its end and once for one with a path and a slash: `diff` finds nothing. The changed profile picture is stored with
+  the same address on both, and the other five rows of `users` are the same.
+- The full check is run once for tasks 95 to 97, after this one's commit.
+- Deploy, the owner's: `node cli.ts piataro server` from vps-deploy.

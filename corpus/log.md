@@ -840,7 +840,7 @@ code before it became a brief. Nothing was built.
   listing ends in Romania: the reminder mail names the last day in Romania's time zone.
 - [Task 96](briefs/done/96-the-edit-pages-price-section-is-headed-pret.md), The edit page's price section is headed
   "Preț": the edit page's price section is headed "Preț".
-- [Task 97](briefs/todo/97-one-function-writes-a-pictures-address.md), One function writes the address of a stored
+- [Task 97](briefs/done/97-one-function-writes-a-pictures-address.md), One function writes the address of a stored
   picture: the address of a stored picture is written by one function.
 
 ## 2026-12-27 — The reminder mail names the day in Romania
@@ -853,3 +853,9 @@ dated a listing that ends just after midnight in Romania the day before
 
 It said "Locație și preț", and a listing has no location
 ([brief 96](briefs/done/96-the-edit-pages-price-section-is-headed-pret.md)). `piataro deploy`.
+
+## 2026-12-27 — One function writes the address of a stored picture
+
+`imageUrl` in `backend/app/src/lib/image-url.ts` takes the place of four copies, and every reply is as before
+([brief 97](briefs/done/97-one-function-writes-a-pictures-address.md)). `piataro server`, with no hurry: nobody sees a
+difference.

@@ -5,8 +5,8 @@ import { z } from "zod";
 import { sql } from "kysely";
 import type { Selectable, SqlBool, Updateable } from "kysely";
 import type { AppContext } from "../../context.js";
-import type { Config } from "../../config.js";
 import { AppError } from "../../lib/api-error.js";
+import { imageUrl } from "../../lib/image-url.js";
 import { storedDate } from "../../lib/stored-date.js";
 import { verifyPassword, hashPassword } from "../../lib/tokens.js";
 import type { UsersTable } from "../../db/schema.js";
@@ -14,15 +14,6 @@ import { optionalUserId, requireUserId } from "../../plugins/auth.js";
 import { ListingsRepository, expiryIs } from "../../db/listings-store.js";
 import { listingCardSchema } from "../listings/index.js";
 import { avatarSchema, myStatsSchema, publicUserSchema, userSummarySchema } from "./schemas.js";
-function imageUrl(s3Key: string, config: Config): string | null {
-  if (!s3Key) return null;
-  if (s3Key.startsWith("http://") || s3Key.startsWith("https://")) {
-    return s3Key;
-  }
-  const base = config.publicBaseUrl.replace(/\/$/, "");
-  const key = s3Key.replace(/^\//, "");
-  return `${base}/uploads/${key}`;
-}
 
 function toISOString(stored: string): string {
   return storedDate(stored).toISOString();
@@ -146,7 +137,7 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
       }
 
       if (body.avatar_s3_key !== undefined) {
-        updates.avatar_url = imageUrl(body.avatar_s3_key, ctx.config);
+        updates.avatar_url = imageUrl(body.avatar_s3_key, ctx.config.publicBaseUrl);
       }
 
       if (body.email_notifications !== undefined) {
@@ -364,7 +355,7 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
         ctx.db.updateTable("users").set({ avatar_url: s3Key }).where("id", "=", userId).execute(),
       );
 
-      const publicUrl = imageUrl(s3Key, ctx.config) ?? "";
+      const publicUrl = imageUrl(s3Key, ctx.config.publicBaseUrl) ?? "";
 
       return reply.send({ public_url: publicUrl, s3_key: s3Key });
     },
@@ -486,7 +477,7 @@ export const usersRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =
         title: l.title,
         price_ron: l.price_ron,
         category: l.category,
-        cover_url: coverMap.has(l.id) ? imageUrl(coverMap.get(l.id) ?? "", ctx.config) : null,
+        cover_url: coverMap.has(l.id) ? imageUrl(coverMap.get(l.id) ?? "", ctx.config.publicBaseUrl) : null,
         seller_verified,
         posted_at: toISOString(l.created_at),
         active: Boolean(l.active),
