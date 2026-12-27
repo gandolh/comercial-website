@@ -1,6 +1,10 @@
 # The reminder mail names the day in the server's zone
 
-**Status:** open
+Promoted on 2026-12-27 to [task 95](../briefs/todo/95-the-reminder-mail-names-the-day-in-romania.md), [task
+96](../briefs/todo/96-the-edit-pages-price-section-is-headed-pret.md) and [task
+97](../briefs/todo/97-one-function-writes-a-pictures-address.md).
+
+**Status:** promoted (tasks 95, 96 and 97, filed 2026-12-27)
 
 Captured 2026-12-25, noticed during brief 93. Read in the code, not run.
 

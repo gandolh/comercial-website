@@ -829,3 +829,16 @@ marketplace changed: it uses the library's Ward client alone. It deploys with th
 A request's line has its method, path, host, caller, status and time. The query stays out, and with it the words of a
 search, what the suggestions are asked for, and the one-time code of the way back from Ward (`loggedRequest` in
 `backend/app/src/app.ts`). `LOG_LEVEL` works as before. `piataro server`.
+
+## [2026-12-27] todo | Tasks 95 to 97 filed: the open todos become briefs
+
+The owner had the Backlog's open todos read on 2026-12-27 and asked for every item to be built, with two rules: stored
+data stays as it is, and a person sees no difference without an approved drawing. Each item was checked again in the
+code before it became a brief. Nothing was built.
+
+- [Task 95](briefs/todo/95-the-reminder-mail-names-the-day-in-romania.md), The reminder mail names the day on which a
+  listing ends in Romania: the reminder mail names the last day in Romania's time zone.
+- [Task 96](briefs/todo/96-the-edit-pages-price-section-is-headed-pret.md), The edit page's price section is headed
+  "Preț": the edit page's price section is headed "Preț".
+- [Task 97](briefs/todo/97-one-function-writes-a-pictures-address.md), One function writes the address of a stored
+  picture: the address of a stored picture is written by one function.
