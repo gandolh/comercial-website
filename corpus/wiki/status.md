@@ -1,6 +1,6 @@
 ---
 summary: Dated snapshot (2026-11-23) — Mercatus (PiațăRo until 2026-11-21) as a deployed demo; live, with a web build of 2026-12-22 (checked 2026-12-25); a line per brief, and the owner's steps.
-updated: 2026-12-25
+updated: 2026-12-27
 ---
 
 # Status — 2026-11-13
@@ -91,6 +91,7 @@ server change is out wasn't checked.
 - 92 (done, ready for deploy): an expired listing sells nothing, a price of 0 reads "Gratuit", signing in leads back to the listing and Activate says why an expired listing needs renewing. Needs `piataro all`. [Brief 92](../briefs/done/92-buying-and-activating-look-at-the-date.md).
 - 93 (done, ready for deploy): the server reads a stored time without a zone as UTC everywhere, so a listing keeps its last hours on a machine in any zone. Needs `piataro server`; the deployed site runs in UTC and shows no difference. [Brief 93](../briefs/done/93-a-time-without-a-zone-is-read-as-utc.md).
 - 94 (done, ready for deploy): a listing marked as free passes the price step however often it is opened, and its price saves on the edit page. Needs `piataro deploy`. [Brief 94](../briefs/done/94-a-free-listing-passes-the-price-step-again.md).
+- 95 (done, ready for deploy): the reminder mail names a listing's last day in Romania's time zone, where the server's UTC could date it the day before. Needs `piataro server`. [Brief 95](../briefs/done/95-the-reminder-mail-names-the-day-in-romania.md).
 
 ## Owed by the owner
 

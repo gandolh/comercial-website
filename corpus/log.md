@@ -836,9 +836,15 @@ The owner had the Backlog's open todos read on 2026-12-27 and asked for every it
 data stays as it is, and a person sees no difference without an approved drawing. Each item was checked again in the
 code before it became a brief. Nothing was built.
 
-- [Task 95](briefs/todo/95-the-reminder-mail-names-the-day-in-romania.md), The reminder mail names the day on which a
+- [Task 95](briefs/done/95-the-reminder-mail-names-the-day-in-romania.md), The reminder mail names the day on which a
   listing ends in Romania: the reminder mail names the last day in Romania's time zone.
 - [Task 96](briefs/todo/96-the-edit-pages-price-section-is-headed-pret.md), The edit page's price section is headed
   "Preț": the edit page's price section is headed "Preț".
 - [Task 97](briefs/todo/97-one-function-writes-a-pictures-address.md), One function writes the address of a stored
   picture: the address of a stored picture is written by one function.
+
+## 2026-12-27 — The reminder mail names the day in Romania
+
+The mail that says when a listing ends names its last day in Romania's time zone. The deployed server runs in UTC and
+dated a listing that ends just after midnight in Romania the day before
+([brief 95](briefs/done/95-the-reminder-mail-names-the-day-in-romania.md)). `piataro server`.

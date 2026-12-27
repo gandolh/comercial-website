@@ -62,3 +62,17 @@ All settled. None is open.
 - In that run the rows of the other listings are the same before and after.
 - `backend/app/src/features/reminders/service.test.ts` passes unchanged.
 - `npm run check` exits 0.
+
+## Outcome (2026-12-27)
+
+- `expiryReminderEmail` writes the listing's last day with `timeZone: "Europe/Bucharest"`, in the HTML and in the plain
+  text. No other date in `backend/app/src` is written for a person.
+- The three rows of the test changed as decided, and there are three new ones instead of two: a winter end at 22:30 UTC
+  and a summer end at 21:30 UTC, both the next day in Romania, and a winter end at 21:30 UTC, still the same day there.
+  The last one fails if the zone is ever replaced by a fixed three-hour shift.
+- A server in UTC on the development seed, with one listing moved to an end at 23:30 UTC on 28 December, printed this
+  line before: "Anunțul „Pachet 500 Iconițe SVG” va expira pe 28 decembrie 2026." And after: "Anunțul „Pachet 500 Iconițe
+  SVG” va expira pe 29 decembrie 2026." The other 45 listings' rows were the same before and after the mail. The moved one
+  got its `reminder_3day_sent_at` and nothing else.
+- The full check is run once for tasks 95 to 97, after the last of them.
+- Deploy, the owner's: `node cli.ts piataro server` from vps-deploy.

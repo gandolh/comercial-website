@@ -184,6 +184,7 @@ export function expiryReminderEmail(params: {
     year: "numeric",
     month: "long",
     day: "numeric",
+    timeZone: "Europe/Bucharest",
   });
 
   const urgencyText =

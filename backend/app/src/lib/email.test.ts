@@ -158,10 +158,13 @@ describe("EmailService", () => {
     });
 
     it.each([
-      ["UTC", "2026-12-22 23:30:00", "22 decembrie 2026"],
+      ["UTC", "2026-12-22 23:30:00", "23 decembrie 2026"],
       ["Europe/Bucharest", "2026-12-22 23:30:00", "23 decembrie 2026"],
-      ["America/New_York", "2026-12-22 02:00:00", "21 decembrie 2026"],
-    ])("on a server in %s, says the day on which %s UTC falls there", (zone, expiresAt, day) => {
+      ["America/New_York", "2026-12-22 02:00:00", "22 decembrie 2026"],
+      ["UTC", "2026-12-22 22:30:00", "23 decembrie 2026"],
+      ["UTC", "2026-12-22 21:30:00", "22 decembrie 2026"],
+      ["UTC", "2026-07-22 21:30:00", "23 iulie 2026"],
+    ])("on a server in %s, says the day on which %s UTC falls in Romania", (zone, expiresAt, day) => {
       vi.stubEnv("TZ", zone);
       const msg = expiryReminderEmail({ ...params, expiresAt });
       expect(msg.html).toContain(`<strong>${day}</strong>`);

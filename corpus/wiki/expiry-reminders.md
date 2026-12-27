@@ -1,6 +1,6 @@
 ---
 summary: Expiry-reminder emails three days before and on the day a listing expires, with the opt-out and no duplicates.
-updated: 2026-11-12
+updated: 2026-12-27
 ---
 
 # Expiry-Reminder Emails
@@ -17,6 +17,7 @@ twice. This closes the deferred follow-up that [notifications](notifications.md)
 - Romanian copy with correct comma-below diacritics ș ț; same unsubscribe URL pattern as other emails
   (`/setari/notificari?unsubscribe={userId}`). Template `expiryReminderEmail(...)` lives next to the
   existing templates in `app/src/lib/email.ts`; the links take the config's `frontendBaseUrl`.
+- The mail names the listing's last day in Romania's time zone (`Europe/Bucharest`), whatever zone the server runs in.
 
 ## Mechanism (the project's first scheduler)
 
