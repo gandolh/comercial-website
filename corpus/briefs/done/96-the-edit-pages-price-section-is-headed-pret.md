@@ -50,3 +50,14 @@ All settled. None is open.
   heading's own letters, and the headings around it are as before.
 - `git grep "Locație"` finds nothing in `frontend`.
 - `npm run check` exits 0.
+
+## Outcome (2026-12-27)
+
+- The heading reads "Preț". The key `edit.sections.locationPrice` and the names in the code are as they were.
+- In `e2e/listing-publish.spec.ts` the test that opens the edit page of a free listing looks for the heading by its exact
+  name. It failed on the old text and passes on the new one, with the other tests of that file and of
+  `e2e/edit-files.spec.ts`.
+- The edit page was captured at 1280 x 800 and 390 x 844 before and after. All four letters, the ț among them, are drawn
+  in Cinzel, and the page's other ten headings are the same.
+- The full check is run once for tasks 95 to 97, after the last of them.
+- Deploy, the owner's: `node cli.ts piataro deploy` from vps-deploy.

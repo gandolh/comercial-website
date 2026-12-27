@@ -94,6 +94,7 @@ test("a free listing passes the price step again, in the wizard and on the edit 
   const id = sent[0].path.split("/").at(-1);
   await page.goto(`/anunturi/${id}/editeaza`);
   const section = page.locator("section").filter({ has: price });
+  await expect(section.getByRole("heading", { name: "Preț", exact: true })).toBeVisible();
   await expect(section.getByRole("switch", { name: "Gratuit" })).toBeChecked();
   await section.getByRole("button", { name: "Salvează modificările" }).click();
   await expect(page.getByText("Anunț actualizat")).toBeVisible();

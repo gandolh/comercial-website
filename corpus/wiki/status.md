@@ -92,6 +92,7 @@ server change is out wasn't checked.
 - 93 (done, ready for deploy): the server reads a stored time without a zone as UTC everywhere, so a listing keeps its last hours on a machine in any zone. Needs `piataro server`; the deployed site runs in UTC and shows no difference. [Brief 93](../briefs/done/93-a-time-without-a-zone-is-read-as-utc.md).
 - 94 (done, ready for deploy): a listing marked as free passes the price step however often it is opened, and its price saves on the edit page. Needs `piataro deploy`. [Brief 94](../briefs/done/94-a-free-listing-passes-the-price-step-again.md).
 - 95 (done, ready for deploy): the reminder mail names a listing's last day in Romania's time zone, where the server's UTC could date it the day before. Needs `piataro server`. [Brief 95](../briefs/done/95-the-reminder-mail-names-the-day-in-romania.md).
+- 96 (done, ready for deploy): the price section of a listing's edit page is headed "Preț". Needs `piataro deploy`. [Brief 96](../briefs/done/96-the-edit-pages-price-section-is-headed-pret.md).
 
 ## Owed by the owner
 

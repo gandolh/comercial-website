@@ -838,7 +838,7 @@ code before it became a brief. Nothing was built.
 
 - [Task 95](briefs/done/95-the-reminder-mail-names-the-day-in-romania.md), The reminder mail names the day on which a
   listing ends in Romania: the reminder mail names the last day in Romania's time zone.
-- [Task 96](briefs/todo/96-the-edit-pages-price-section-is-headed-pret.md), The edit page's price section is headed
+- [Task 96](briefs/done/96-the-edit-pages-price-section-is-headed-pret.md), The edit page's price section is headed
   "Preț": the edit page's price section is headed "Preț".
 - [Task 97](briefs/todo/97-one-function-writes-a-pictures-address.md), One function writes the address of a stored
   picture: the address of a stored picture is written by one function.
@@ -848,3 +848,8 @@ code before it became a brief. Nothing was built.
 The mail that says when a listing ends names its last day in Romania's time zone. The deployed server runs in UTC and
 dated a listing that ends just after midnight in Romania the day before
 ([brief 95](briefs/done/95-the-reminder-mail-names-the-day-in-romania.md)). `piataro server`.
+
+## 2026-12-27 — The edit page's price section is headed "Preț"
+
+It said "Locație și preț", and a listing has no location
+([brief 96](briefs/done/96-the-edit-pages-price-section-is-headed-pret.md)). `piataro deploy`.
