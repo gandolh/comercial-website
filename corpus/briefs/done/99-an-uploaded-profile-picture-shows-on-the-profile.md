@@ -66,3 +66,17 @@ All settled. None is open.
   was seen to load.
 - The server's tests that exist today pass unchanged.
 - `npm run check` exits 0. Deploy step: server only, the owner's.
+
+## Outcome (2026-12-29)
+
+- `GET /users/me`, `PATCH /users/me`, `GET /users/:id` and the sign-in put `avatar_url` through `imageUrl`. In
+  `features/auth/routes.ts` the function that builds the signed-in user takes the site's public address for it.
+- Three tests in `features/users/routes.test.ts`: after an upload the four replies hold the upload's `public_url`, a `GET`
+  of that address gives the picture's bytes, and the row holds the same bare key before and after; a stored full address
+  and no picture come back as stored. The first one failed on all four replies before the change. The other two passed
+  before it too: they hold what must not change.
+- Seen in headless Chromium on a scratch database with an invented person and a drawn picture sent to the upload: the
+  public profile shows the picture at 1280 and at 390 wide (answered 200, 256 by 256 pixels, the served bytes the same as
+  the ones sent). The row held the bare key at the end.
+- The full check is run once for tasks 98 and 99, after both.
+- Deploy, the owner's: `node cli.ts piataro server` from vps-deploy.

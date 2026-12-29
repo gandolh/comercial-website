@@ -1,6 +1,7 @@
 import type { FastifyPluginAsyncZod } from "@fastify/type-provider-zod";
 import { z } from "zod";
 import { AppError } from "../../lib/api-error.js";
+import { imageUrl } from "../../lib/image-url.js";
 import { verifyPassword, signToken } from "../../lib/tokens.js";
 import type { AppContext } from "../../context.js";
 import { UsersAuthRepository } from "./store.js";
@@ -22,21 +23,24 @@ interface AuthResponse {
   user: UserSummary;
 }
 
-function toUserSummary(user: {
-  id: string;
-  email: string;
-  display_name: string | null;
-  avatar_url: string | null;
-  email_verified: number | boolean;
-  phone: string | null;
-  phone_verified: number | boolean;
-  created_at: string | Date;
-}): UserSummary {
+function toUserSummary(
+  user: {
+    id: string;
+    email: string;
+    display_name: string | null;
+    avatar_url: string | null;
+    email_verified: number | boolean;
+    phone: string | null;
+    phone_verified: number | boolean;
+    created_at: string | Date;
+  },
+  publicBaseUrl: string,
+): UserSummary {
   return {
     id: user.id,
     email: user.email,
     display_name: user.display_name,
-    avatar_url: user.avatar_url,
+    avatar_url: imageUrl(user.avatar_url, publicBaseUrl),
     email_verified: Boolean(user.email_verified),
     phone: user.phone,
     phone_verified: Boolean(user.phone_verified),
@@ -126,7 +130,7 @@ export const authRoutes: FastifyPluginAsyncZod<AppContext> = async (app, ctx) =>
 
       const response: AuthResponse = {
         token: jwtToken,
-        user: toUserSummary(user),
+        user: toUserSummary(user, ctx.config.publicBaseUrl),
       };
 
       return reply.code(200).send(response);

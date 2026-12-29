@@ -1,6 +1,6 @@
 ---
 summary: Seller profiles and the upload flow (2026-05-29), and sign-in since 2026-11-03 — owner only (create-owner), no sign-up or email reset, Sign in with Ward linked by subject.
-updated: 2026-11-19
+updated: 2026-12-29
 ---
 
 # Accounts & Seller Profiles
@@ -33,6 +33,7 @@ to match the current disk-based backend contract:
 - Listing images → single `POST /listings/:id/images`, multipart, field `file`.
 - Create-listing assets → single `POST /listings/:id/assets`, multipart, field `file`.
 - Avatar → `POST /users/me/avatar`, multipart, field `file`.
+- The `users` row holds an uploaded avatar's bare key; every reply gives `avatar_url` as the full address (`imageUrl`).
 - The axios instance must not force `application/json` on FormData (lets the browser set the multipart boundary).
 
 ## Resolved follow-ups (2026-05-29)

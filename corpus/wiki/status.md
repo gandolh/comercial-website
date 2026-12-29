@@ -95,6 +95,7 @@ server change is out wasn't checked.
 - 96 (done, ready for deploy): the price section of a listing's edit page is headed "Preț". Needs `piataro deploy`. [Brief 96](../briefs/done/96-the-edit-pages-price-section-is-headed-pret.md).
 - 97 (done, ready for deploy): one function in the server's `lib/` writes the address of a stored picture, in place of four copies; every reply is as before. Needs `piataro server`. [Brief 97](../briefs/done/97-one-function-writes-a-pictures-address.md).
 - 98 (done, ready for deploy): the button and the plain-text link in the expiry reminder and in the first-download mail lead to the listing's page, `/anunturi/<id>`. Needs `piataro server`; the site prints its mails to its log, so nobody sees a difference yet. [Brief 98](../briefs/done/98-the-mails-button-opens-the-listing.md).
+- 99 (done, ready for deploy): every reply gives a profile picture's full address, so an uploaded one shows on the public profile; the stored rows are as before. Needs `piataro server`; the site has no upload button, so only a picture sent straight to the API shows a difference. [Brief 99](../briefs/done/99-an-uploaded-profile-picture-shows-on-the-profile.md).
 
 ## Owed by the owner
 

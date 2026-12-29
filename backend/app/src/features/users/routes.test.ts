@@ -104,6 +104,69 @@ describe("the avatar upload", () => {
   });
 });
 
+describe("a person's picture in the replies", () => {
+  const password = "a-long-password";
+
+  async function withPicture(avatar_url: string | null) {
+    const t = await startTestApp();
+    await t.ctx.db
+      .insertInto("users")
+      .values({ id: "u1", email: "u1@test.ro", password_hash: await hashPassword(password), avatar_url })
+      .execute();
+    const stored = async () =>
+      (await t.ctx.db.selectFrom("users").select("avatar_url").where("id", "=", "u1").executeTakeFirstOrThrow())
+        .avatar_url;
+    const replies = async () => {
+      const headers = t.bearer("u1");
+      const me = await t.app.inject({ method: "GET", url: "/users/me", headers });
+      const saved = await t.app.inject({ method: "PATCH", url: "/users/me", headers, payload: { bio: "Desenez" } });
+      const profile = await t.app.inject({ method: "GET", url: "/users/u1" });
+      const signIn = await t.app.inject({
+        method: "POST",
+        url: "/auth/login",
+        payload: { email: "u1@test.ro", password },
+      });
+      return {
+        me: me.json().avatar_url,
+        saved: saved.json().avatar_url,
+        profile: profile.json().avatar_url,
+        signIn: signIn.json().user.avatar_url,
+      };
+    };
+    return { t, stored, replies };
+  }
+
+  it("is the address of the uploaded file everywhere, and the row keeps the bare key", async () => {
+    const { t, stored, replies } = await withPicture(null);
+    const { payload, contentType } = multipart("me.png", "image/png", "png-bytes");
+    const upload = await t.app.inject({
+      method: "POST",
+      url: "/users/me/avatar",
+      headers: { ...t.bearer("u1"), "content-type": contentType },
+      payload,
+    });
+    const { public_url, s3_key } = upload.json();
+    expect(await stored()).toBe(s3_key);
+
+    const answered = await replies();
+    expect(answered).toEqual({ me: public_url, saved: public_url, profile: public_url, signIn: public_url });
+    const file = await t.app.inject({ method: "GET", url: new URL(answered.profile).pathname });
+    expect([file.statusCode, file.body]).toEqual([200, "png-bytes"]);
+    expect(await stored()).toBe(s3_key);
+    await t.app.close();
+  });
+
+  it.each([
+    ["a full address", "https://pictures.example.test/me.png"],
+    ["no picture", null],
+  ])("is as stored for %s", async (_name, value) => {
+    const { t, stored, replies } = await withPicture(value);
+    expect(await replies()).toEqual({ me: value, saved: value, profile: value, signIn: value });
+    expect(await stored()).toBe(value);
+    await t.app.close();
+  });
+});
+
 describe("the public profile", () => {
   it("does not hold the person's phone number, signed out or signed in", async () => {
     const t = await startTestApp();

@@ -867,7 +867,7 @@ stays, and the rest became these briefs. Nothing was built.
 
 - [Task 98](briefs/done/98-the-mails-button-opens-the-listing.md), The mails' button opens the listing: the button in
   the reminder mail and in the first-download mail leads to the listing's page.
-- [Task 99](briefs/todo/99-an-uploaded-profile-picture-shows-on-the-profile.md), An uploaded profile picture shows on
+- [Task 99](briefs/done/99-an-uploaded-profile-picture-shows-on-the-profile.md), An uploaded profile picture shows on
   the public profile: the API answers the full address of a profile picture everywhere, so an uploaded one shows on
   the public profile.
 
@@ -876,3 +876,9 @@ stays, and the rest became these briefs. Nothing was built.
 The button and the plain-text link in the expiry reminder and in the mail about a first download led to `/anunt/<id>`,
 which the site doesn't have. They lead to the listing's page, `/anunturi/<id>`, and a test ties the link to the web
 app's route file ([brief 98](briefs/done/98-the-mails-button-opens-the-listing.md)). `piataro server`.
+
+## 2026-12-29 — An uploaded profile picture shows on the public profile
+
+The server answered the stored key of an uploaded picture, so the public profile showed a broken one. The two replies
+about oneself, the public profile's and the sign-in's give the full address now; the stored rows are as before
+([brief 99](briefs/done/99-an-uploaded-profile-picture-shows-on-the-profile.md)). `piataro server`.
