@@ -91,7 +91,7 @@ The frontend calls the API at `VITE_API_URL` (default `http://localhost:8080` in
 - **No secrets.** Never read, print or commit a `.env` file; name a secret by its variable.
 - **Exact version pins** in every `package.json`; `.npmrc` sets `save-exact=true`.
 - **No CI.** Don't add GitHub Actions, runners or other GitHub-specific automation.
-- **No pushes.** Commit locally; the owner pushes.
+- **Builders commit locally.** Pushing is the controller's job, after a secret scan.
 - **Deploys are owner steps.** Write the exact commands down and hand them over.
 - Fix a house-rule finding in code; a rule that looks wrong here is reported, not patched.
 
