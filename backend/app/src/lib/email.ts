@@ -177,7 +177,7 @@ export function expiryReminderEmail(params: {
   const { ownerEmail, ownerName, listingTitle, listingId, expiresAt, variant, unsubscribeUserId, baseUrl } = params;
 
   const greeting = ownerName ? `Bună, ${ownerName}!` : "Bună!";
-  const listingLink = `${baseUrl}/anunt/${listingId}`;
+  const listingLink = `${baseUrl}/anunturi/${listingId}`;
   const unsubscribeUrl = `${baseUrl}/setari/notificari?unsubscribe=${unsubscribeUserId}`;
 
   const expiryDate = storedDate(expiresAt).toLocaleDateString("ro-RO", {
@@ -240,7 +240,7 @@ export function firstDownloadEmail(params: {
   const { ownerEmail, ownerName, listingTitle, listingId, downloadCount, unsubscribeUserId, baseUrl } = params;
 
   const greeting = ownerName ? `Bună, ${ownerName}!` : "Bună!";
-  const listingLink = `${baseUrl}/anunt/${listingId}`;
+  const listingLink = `${baseUrl}/anunturi/${listingId}`;
   const unsubscribeUrl = `${baseUrl}/setari/notificari?unsubscribe=${unsubscribeUserId}`;
 
   const html = `

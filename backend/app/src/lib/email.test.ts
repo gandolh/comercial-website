@@ -1,6 +1,13 @@
+import { readFileSync } from "node:fs";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import type { EmailMessage, EmailService } from "./email.js";
-import { SmtpEmailService, LogEmailService, createEmailService, expiryReminderEmail } from "./email.js";
+import {
+  SmtpEmailService,
+  LogEmailService,
+  createEmailService,
+  expiryReminderEmail,
+  firstDownloadEmail,
+} from "./email.js";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -169,6 +176,49 @@ describe("EmailService", () => {
       const msg = expiryReminderEmail({ ...params, expiresAt });
       expect(msg.html).toContain(`<strong>${day}</strong>`);
       expect(msg.text).toContain(`va expira pe ${day}.`);
+    });
+  });
+
+  describe("the link to the listing", () => {
+    const common = { ownerEmail: "o@example.com", ownerName: null, listingTitle: "Pachet de icoane", listingId: "abc" };
+    const mails = {
+      "the expiry reminder": (baseUrl: string) =>
+        expiryReminderEmail({
+          ...common,
+          expiresAt: "2026-12-20T00:00:00.000Z",
+          variant: "azi",
+          unsubscribeUserId: "u1",
+          baseUrl,
+        }),
+      "the first download": (baseUrl: string) =>
+        firstDownloadEmail({ ...common, downloadCount: 1, unsubscribeUserId: "u1", baseUrl }),
+    };
+
+    function links(msg: EmailMessage) {
+      return {
+        button: /<a href="([^"]*)"[^>]*>\s*Vezi anunțul\s*<\/a>/.exec(msg.html)?.[1],
+        text: /^Vezi anunțul: (.*)$/m.exec(msg.text ?? "")?.[1],
+      };
+    }
+
+    // The two projects share no package, so the web app's route file is read as text.
+    const routeFile = new URL("../../../../frontend/src/app/modules/listings/routes/index.tsx", import.meta.url);
+    const routes = [...readFileSync(routeFile, "utf8").matchAll(/path: "([^"]+)"/g)].map(
+      ([, path = ""]) => new RegExp(`^${path.replace(/:\w+/g, "[^/]+")}$`),
+    );
+
+    describe.each(Object.entries(mails))("in %s", (_name, mail) => {
+      it.each([
+        ["https://example.test", "https://example.test/anunturi/abc"],
+        ["https://example.test/piataro", "https://example.test/piataro/anunturi/abc"],
+      ])("leads to the listing's page under %s, from the button and from the plain text", (baseUrl, address) => {
+        expect(links(mail(baseUrl))).toEqual({ button: address, text: address });
+      });
+
+      it("is a page the web app has", () => {
+        const path = new URL(links(mail("https://example.test")).button ?? "").pathname;
+        expect(routes.filter((route) => route.test(path))).toHaveLength(1);
+      });
     });
   });
 });

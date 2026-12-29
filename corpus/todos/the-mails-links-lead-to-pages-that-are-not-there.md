@@ -17,7 +17,7 @@ Captured 2026-12-27, noticed during tasks 95 to 97. The first point was opened i
   (`frontend/src/app/modules/public-profile/pages/PublicProfilePage.tsx`), so an uploaded picture shows there as a broken
   picture. No page reads the one from `GET /users/me`.
 
-**Sorted on 2026-12-29.** The first point is [task 98](../briefs/todo/98-the-mails-button-opens-the-listing.md), and the third is
+**Sorted on 2026-12-29.** The first point is [task 98](../briefs/done/98-the-mails-button-opens-the-listing.md), and the third is
 [task 99](../briefs/todo/99-an-uploaded-profile-picture-shows-on-the-profile.md), which also takes the reply to a sign-in. The second point, the
 unsubscribe link, stays: it waits until the site sends mail (today it prints each mail to its log), and what the link
 does then needs a drawing and the owner's yes.

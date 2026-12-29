@@ -53,3 +53,17 @@ All settled. None is open.
   commit.
 - Nothing else in the two mails changed, compared as text before and after.
 - `npm run check` exits 0. Deploy step: server only, the owner's.
+
+## Outcome (2026-12-29)
+
+- The link in `expiryReminderEmail` and in `firstDownloadEmail` is `/anunturi/<id>`. Each mail uses the one link for its
+  button and for its plain text.
+- The test in `email.test.ts` holds the whole address in both places, for a site address without a path and for one with
+  a path of its own. It also reads the web app's route file for listings and holds that exactly one path in it takes the
+  link. The six new cases failed on the old path. With the route renamed in the web app's file for a moment, the two
+  route cases failed.
+- The mails as text before and after, with and without a path in the site's address: the only difference is the path of
+  the link. The mail about a new message is the same.
+- No mail was sent. The unsubscribe link and the sentence "expiră astăzi" are as they were.
+- The full check is run once for tasks 98 and 99, after both.
+- Deploy, the owner's: `node cli.ts piataro server` from vps-deploy.

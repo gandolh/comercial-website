@@ -1,6 +1,6 @@
 ---
 summary: Dated snapshot (2026-11-23) — Mercatus (PiațăRo until 2026-11-21) as a deployed demo; live, with a web build of 2026-12-22 (checked 2026-12-25); a line per brief, and the owner's steps.
-updated: 2026-12-27
+updated: 2026-12-29
 ---
 
 # Status — 2026-11-13
@@ -94,6 +94,7 @@ server change is out wasn't checked.
 - 95 (done, ready for deploy): the reminder mail names a listing's last day in Romania's time zone, where the server's UTC could date it the day before. Needs `piataro server`. [Brief 95](../briefs/done/95-the-reminder-mail-names-the-day-in-romania.md).
 - 96 (done, ready for deploy): the price section of a listing's edit page is headed "Preț". Needs `piataro deploy`. [Brief 96](../briefs/done/96-the-edit-pages-price-section-is-headed-pret.md).
 - 97 (done, ready for deploy): one function in the server's `lib/` writes the address of a stored picture, in place of four copies; every reply is as before. Needs `piataro server`. [Brief 97](../briefs/done/97-one-function-writes-a-pictures-address.md).
+- 98 (done, ready for deploy): the button and the plain-text link in the expiry reminder and in the first-download mail lead to the listing's page, `/anunturi/<id>`. Needs `piataro server`; the site prints its mails to its log, so nobody sees a difference yet. [Brief 98](../briefs/done/98-the-mails-button-opens-the-listing.md).
 
 ## Owed by the owner
 

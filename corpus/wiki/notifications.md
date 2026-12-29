@@ -1,6 +1,6 @@
 ---
 summary: Transactional email on a new message and on a sale, and the opt-out.
-updated: 2026-11-12
+updated: 2026-12-29
 ---
 
 # Email Notifications
@@ -12,6 +12,8 @@ Transactional emails fire on two events; users can opt out. Originated from todo
 - **New message** → email to the counterparty (not the sender), from `features/messaging/routes.ts`.
 - **First download** of an asset → email to the listing owner, from `features/assets/routes.ts` (fires only
   when `download_count` reaches 1).
+- The first-download mail and the expiry reminder link to the listing's page, `/anunturi/<id>`; a test holds that the web
+  app has that page.
 - Both are **fire-and-forget async** with try/catch logging — a failed send never breaks the HTTP
   request that triggered it. No job queue (deliberate scope decision).
 - **Opt-out:** `email_notifications` boolean column on users (migration

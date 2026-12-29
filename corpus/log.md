@@ -865,8 +865,14 @@ difference.
 Every open todo was read against today's code. What was already repaired is closed, what waits on something outside
 stays, and the rest became these briefs. Nothing was built.
 
-- [Task 98](briefs/todo/98-the-mails-button-opens-the-listing.md), The mails' button opens the listing: the button in
+- [Task 98](briefs/done/98-the-mails-button-opens-the-listing.md), The mails' button opens the listing: the button in
   the reminder mail and in the first-download mail leads to the listing's page.
 - [Task 99](briefs/todo/99-an-uploaded-profile-picture-shows-on-the-profile.md), An uploaded profile picture shows on
   the public profile: the API answers the full address of a profile picture everywhere, so an uploaded one shows on
   the public profile.
+
+## 2026-12-29 — The mails' button opens the listing
+
+The button and the plain-text link in the expiry reminder and in the mail about a first download led to `/anunt/<id>`,
+which the site doesn't have. They lead to the listing's page, `/anunturi/<id>`, and a test ties the link to the web
+app's route file ([brief 98](briefs/done/98-the-mails-button-opens-the-listing.md)). `piataro server`.
