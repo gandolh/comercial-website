@@ -859,3 +859,14 @@ It said "Locație și preț", and a listing has no location
 `imageUrl` in `backend/app/src/lib/image-url.ts` takes the place of four copies, and every reply is as before
 ([brief 97](briefs/done/97-one-function-writes-a-pictures-address.md)). `piataro server`, with no hurry: nobody sees a
 difference.
+
+## [2026-12-29] todo | Tasks 98 to 99 filed: the open todos, sorted
+
+Every open todo was read against today's code. What was already repaired is closed, what waits on something outside
+stays, and the rest became these briefs. Nothing was built.
+
+- [Task 98](briefs/todo/98-the-mails-button-opens-the-listing.md), The mails' button opens the listing: the button in
+  the reminder mail and in the first-download mail leads to the listing's page.
+- [Task 99](briefs/todo/99-an-uploaded-profile-picture-shows-on-the-profile.md), An uploaded profile picture shows on
+  the public profile: the API answers the full address of a profile picture everywhere, so an uploaded one shows on
+  the public profile.

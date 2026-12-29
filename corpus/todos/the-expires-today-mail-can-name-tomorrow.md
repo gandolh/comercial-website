@@ -10,3 +10,6 @@ Captured 2026-12-27, while the reminder mail's date became task 95. Read in the 
   morning the two disagree: "today" above tomorrow's date.
 - A repair changes a sentence that people read, or the hour at which the mail goes out. Either needs a drawing and
   the owner's yes first.
+
+**Sorted on 2026-12-29.** The whole card stays. It waits until the site sends mail (today it prints each mail to its log),
+and then needs a drawing of the subject and the first two lines.
