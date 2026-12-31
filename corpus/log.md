@@ -882,3 +882,8 @@ app's route file ([brief 98](briefs/done/98-the-mails-button-opens-the-listing.m
 The server answered the stored key of an uploaded picture, so the public profile showed a broken one. The two replies
 about oneself, the public profile's and the sign-in's give the full address now; the stored rows are as before
 ([brief 99](briefs/done/99-an-uploaded-profile-picture-shows-on-the-profile.md)). `piataro server`.
+
+## [2026-12-31] maintenance | mise.toml beside .nvmrc
+
+`mise.toml` names Node 26.15.0 beside `.nvmrc`, because mise doesn't read that file by itself. `mise install` and
+`nvm install` now give the same Node, and a change of the version changes both files.
